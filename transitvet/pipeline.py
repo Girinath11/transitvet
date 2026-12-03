@@ -171,8 +171,9 @@ def flatten_for_search(segs):
 
 def _bls_chunk(args):
     from astropy.timeseries import BoxLeastSquares
-    t, f, sd, periods = args
-    r = BoxLeastSquares(t, f, dy=np.full(t.size, sd)).power(periods, SEARCH_DURATIONS, objective='snr')
+    t, f, sd, periods = args[:4]
+    ov = args[4] if len(args) > 4 else 10
+    r = BoxLeastSquares(t, f, dy=np.full(t.size, sd)).power(periods, SEARCH_DURATIONS, objective='snr', oversample=ov)
     return (np.asarray(r.period), np.asarray(r.power), np.asarray(r.depth), np.asarray(r.depth_snr),
             np.asarray(r.duration), np.asarray(r.transit_time))
 
@@ -199,22 +200,22 @@ def cpus():
     return max(1, n)
 
 
-def _power(t, f, sd, periods, workers=None, on_chunk=None):
+def _power(t, f, sd, periods, workers=None, on_chunk=None, oversample=10):
     """BLS power, split over CPU cores by period chunks (same result as one call).
     on_chunk(parts_so_far) is called after each chunk, for the live view (results are identical)."""
     workers = workers or int(os.environ.get('TV_BLS_WORKERS', max(1, min(8, cpus()))))
     if on_chunk is None and (workers == 1 or periods.size < 20000):
-        return _R([_bls_chunk((t, f, sd, periods))])
+        return _R([_bls_chunk((t, f, sd, periods, oversample))])
     chunks = np.array_split(periods, max(8, workers * 2))
     parts = []
     if workers == 1:
         for c in chunks:
-            parts.append(_bls_chunk((t, f, sd, c)))
+            parts.append(_bls_chunk((t, f, sd, c, oversample)))
             if on_chunk: on_chunk(parts)
         return _R(parts)
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
-        for part in ex.map(_bls_chunk, [(t, f, sd, c) for c in chunks]):
+        for part in ex.map(_bls_chunk, [(t, f, sd, c, oversample) for c in chunks]):
             parts.append(part)
             if on_chunk: on_chunk(parts)
     return _R(parts)
@@ -357,6 +358,24 @@ def transit_timing(t, f, sig, min_pts=4):
                 chi2=round(chi2, 2), dof=int(dof), sigma=round(sigma, 2))
 
 
+N_PERIODS_MAX, COARSE_OVERSAMPLE = 150000, 3
+
+
+def period_grid(span, max_p):
+    """Trial periods for the BLS search. Returns (periods, long_data).
+    Short data sets (TESS, a few sectors): log-spaced periods so a dip drifts by <= ~0.03 d over the whole span.
+    Long data sets (Kepler, years), where that would need more than N_PERIODS_MAX periods: the periods are spaced
+    evenly in P^(-1/3) instead (Ofir 2014). A transit lasts longer at longer periods (duration ~ P^(1/3)), so the
+    allowed drift grows with period: the grid is finer than before below ~9 d and coarser at long periods, where
+    each trial costs most. Same number of periods, about 3x less work on a 4-year Kepler light curve."""
+    n_need = span * np.log(max_p / MIN_PERIOD) / 0.03
+    if n_need <= N_PERIODS_MAX:
+        n = int(max(n_need, 20000))
+        return np.exp(np.linspace(np.log(MIN_PERIOD), np.log(max_p), n)), False
+    x = np.linspace(MIN_PERIOD ** (-1 / 3), max_p ** (-1 / 3), N_PERIODS_MAX)
+    return np.sort(x ** -3), True
+
+
 def bls_search(t, f, max_signals=MAX_SIGNALS, min_snr=MIN_SNR, progress=None, on_chunk=None):
     """Box Least Squares, repeated: find the best dip, record it, remove its points, search again."""
     found, keep, periodograms = [], np.ones(t.size, bool), []
@@ -367,10 +386,9 @@ def bls_search(t, f, max_signals=MAX_SIGNALS, min_snr=MIN_SNR, progress=None, on
         if tt.size < 100:
             break
         sd = 1.4826 * np.median(np.abs(ff - np.median(ff)))
-        # log-spaced periods; spacing chosen so a dip drifts by <= ~0.03 d over the whole span (capped for speed)
-        n = int(np.clip(span * np.log(max_p / MIN_PERIOD) / 0.03, 20000, 150000))
-        periods = np.exp(np.linspace(np.log(MIN_PERIOD), np.log(max_p), n))
-        r = _power(tt, ff, sd, periods, on_chunk=(lambda parts, k=k: on_chunk(k, parts, periods.size)) if on_chunk else None)
+        periods, long_ = period_grid(span, max_p)
+        r = _power(tt, ff, sd, periods, on_chunk=(lambda parts, k=k: on_chunk(k, parts, periods.size)) if on_chunk else None,
+                   oversample=COARSE_OVERSAMPLE if long_ else 10)
         snr = np.asarray(r.depth_snr)
         coarse = (np.asarray(r.period), np.asarray(r.power))
         # take the strongest peak that has at least 3 separate dips with data (rejects one-off glitches)
@@ -382,7 +400,8 @@ def bls_search(t, f, max_signals=MAX_SIGNALS, min_snr=MIN_SNR, progress=None, on
             if np.unique(np.round((tt[ph] - T0_) / P_)).size >= 3 and r.depth[cand] > 0:
                 i = int(cand); break
         # refine the period around the chosen peak with a much finer grid
-        step = np.log(periods[1] / periods[0])
+        j_ = int(np.clip(np.searchsorted(periods, r.period[i]), 1, periods.size - 1))
+        step = np.log(periods[j_] / periods[j_ - 1])          # local grid step around the peak
         fine = r.period[i] * np.exp(np.linspace(-3 * step, 3 * step, 600))
         rf = _power(tt, ff, sd, fine, workers=1); j = int(np.nanargmax(rf.power))
         if rf.power[j] >= r.power[i] and rf.depth[j] > 0:
