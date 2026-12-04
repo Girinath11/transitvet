@@ -1,44 +1,49 @@
 \documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
 \usepackage[utf8]{inputenc}
 \usepackage{url}
-\makeatletter
-\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
-\makeatother
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
 \title{Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning}
 
-\author{\IEEEauthorblockN{\makebox[\textwidth][c]{\parbox[t]{0.32\textwidth}{\centering Girinath A\\[3pt]
-\footnotesize Register No: URK23EC4018\\
-\textit{Dept. of Electronics and Communication Engg.}\\
+\author{\IEEEauthorblockN{Girinath A}
+\IEEEauthorblockA{\textit{Dept. of ECE} \\
 \textit{Karunya Institute of Technology and Sciences}\\
-Coimbatore, Tamil Nadu, India\\
-girinatha@karunya.edu.in}\hspace{0.02\textwidth}\parbox[t]{0.32\textwidth}{\centering Akilan S\\[3pt]
-\footnotesize Register No: URK23EC1001\\
-\textit{Dept. of Electronics and Communication Engg.}\\
+Coimbatore, India \\
+girinatha@karunya.edu.in}
+\and
+\IEEEauthorblockN{Akilan S}
+\IEEEauthorblockA{\textit{Dept. of ECE} \\
 \textit{Karunya Institute of Technology and Sciences}\\
-Coimbatore, Tamil Nadu, India\\
-akilans@karunya.edu.in}\hspace{0.02\textwidth}\parbox[t]{0.32\textwidth}{\centering Misham Samuel Daystar\\[3pt]
-\footnotesize Register No: URK23EC4004\\
-\textit{Dept. of Electronics and Communication Engg.}\\
+Coimbatore, India \\
+akilans@karunya.edu.in}
+\and
+\IEEEauthorblockN{Misham Samuel Daystar}
+\IEEEauthorblockA{\textit{Dept. of ECE} \\
 \textit{Karunya Institute of Technology and Sciences}\\
-Coimbatore, Tamil Nadu, India\\
-mishamsamueldaystar@karunya.edu.in}}\\[10pt]
-\makebox[\textwidth][c]{\parbox[t]{0.32\textwidth}{\centering Sachin Sarlin K R S\\[3pt]
-\footnotesize Register No: URK23EC4009\\
-\textit{Dept. of Electronics and Communication Engg.}\\
+Coimbatore, India \\
+mishamsamueldaystar@karunya.edu.in}
+\and
+\IEEEauthorblockN{Sachin Sarlin K R S}
+\IEEEauthorblockA{\textit{Dept. of ECE} \\
 \textit{Karunya Institute of Technology and Sciences}\\
-Coimbatore, Tamil Nadu, India\\
-sachinsarlin@karunya.edu.in}\hspace{0.04\textwidth}\parbox[t]{0.32\textwidth}{\centering Mrs. R. A. Rakhi\\[3pt]
-\footnotesize Assistant Professor / Faculty Project Guide\\
-\textit{Dept. of Electronics and Communication Engg.}\\
+Coimbatore, India \\
+sachinsarlin@karunya.edu.in}
+\and
+\IEEEauthorblockN{R. A. Rakhi}
+\IEEEauthorblockA{\textit{Dept. of ECE} \\
 \textit{Karunya Institute of Technology and Sciences}\\
-Coimbatore, Tamil Nadu, India\\
-rakhira@karunya.edu.in}}}}
+Coimbatore, India \\
+rakhira@karunya.edu.in}}
 
 \maketitle
 

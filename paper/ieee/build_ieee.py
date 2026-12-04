@@ -124,27 +124,27 @@ def latex():
             out.append(f'\\begin{{{env}}}[{pos}]\n\\caption{{{tex_inline(cap)}}}\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{4pt}}\n'
                        f'\\begin{{tabular}}{{{spec}}}\n\\hline\n' + ' & '.join('\\textbf{' + tex_inline(h) + '}' for h in head) +
                        ' \\\\\n\\hline\n' + body + ' \\\\\n\\hline\n\\end{tabular}\n' + f'\\end{{{env}}}')
-    blocks_ = []
+    # author blocks exactly as in the IEEE conference template: name, then dept, organisation, city/country, e-mail
+    ab = []
     for a in META['authors']:
-        name, *aff = a
-        lines = [('\\textit{' + tex_inline(x) + '}') if 'Dept.' in x or 'Institute' in x else tex_inline(x) for x in aff]
-        blocks_.append('\\parbox[t]{0.32\\textwidth}{\\centering ' + tex_inline(name) + '\\\\[3pt]\n\\footnotesize ' +
-                       '\\\\\n'.join(lines) + '}')
-    row1 = '\\hspace{0.02\\textwidth}'.join(blocks_[:3])
-    row2 = '\\hspace{0.04\\textwidth}'.join(blocks_[3:])
-    authors_tex = ('\\IEEEauthorblockN{\\makebox[\\textwidth][c]{' + row1 + '}\\\\[10pt]\n'
-                   '\\makebox[\\textwidth][c]{' + row2 + '}}')
+        name, dept, org, city, mail = a
+        ab.append('\\IEEEauthorblockN{' + tex_inline(name) + '}\n\\IEEEauthorblockA{\\textit{' + tex_inline(dept) + '} \\\\\n\\textit{' +
+                  tex_inline(org) + '}\\\\\n' + tex_inline(city) + ' \\\\\n' + tex_inline(mail) + '}')
+    authors_tex = '\n\\and\n'.join(ab)
     refs = '\n'.join(f'\\bibitem{{r{i + 1}}} {ref_tex(r)}' for i, r in enumerate(META['refs']))
     return r"""\documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
 \usepackage[utf8]{inputenc}
 \usepackage{url}
-\makeatletter
-\newcommand{\linebreakand}{\end{@IEEEauthorhalign}\hfill\mbox{}\par\mbox{}\hfill\begin{@IEEEauthorhalign}}
-\makeatother
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
 \title{""" + tex_inline(META['title']) + r"""}
@@ -298,6 +298,15 @@ def build_docx(template, out):
     for rid, rel in list(d.part.rels.items()):
         if 'image' in rel.reltype and rid not in used:
             d.part.drop_rel(rid)
+    # page set-up of the IEEE A4 conference template: margins top 19 mm, bottom 43 mm, left/right 14.32 mm;
+    # two columns of 88.9 mm with 4.22 mm between them
+    from docx.shared import Mm
+    for sec in d.sections:
+        sec.page_width, sec.page_height = Mm(210), Mm(297)
+        sec.top_margin, sec.bottom_margin, sec.left_margin, sec.right_margin = Mm(19), Mm(43), Mm(14.32), Mm(14.32)
+    for cols in d.element.body.iter(qn('w:cols')):
+        if cols.get(qn('w:num')) == '2':
+            cols.set(qn('w:space'), str(int(4.22 / 25.4 * 1440)))
     d.core_properties.author = 'Girinath A'
     d.core_properties.title = META['title']
     d.save(out)
