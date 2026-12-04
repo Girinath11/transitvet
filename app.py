@@ -271,6 +271,19 @@ def _pick(t):
     st.session_state['_go'] = True
 
 
+def _stop_one():
+    # runs before the rerun that a click starts; the running analysis is dropped instead of being restarted
+    st.session_state.pop('_job_one', None)
+    st.session_state.pop('_go', None)
+    st.session_state['_stopped_one'] = True
+
+
+def _back_one():
+    for k in ('res_one', 'res_saved', '_job_one', '_go'):
+        st.session_state.pop(k, None)
+    st.session_state['target'] = ''
+
+
 # a link like https://transitvet.streamlit.app/?star=TIC+219508169 opens that star at once (used by the website's candidate list)
 _qs = st.query_params.get('star')
 if _qs and st.session_state.get('_qs_done') != _qs:
@@ -284,18 +297,28 @@ with tab1:
     target = c1.text_input('Star', placeholder='e.g. TIC 1333933 or KIC 11442793', key='target')
     mission = c2.selectbox('Mission', ['auto', 'kepler', 'tess'])
     go = c3.button('Analyse', type='primary', width='stretch') or st.session_state.pop('_go', False)
-    if 'res_one' not in st.session_state and not go:
-        st.markdown(UI.WELCOME, unsafe_allow_html=True)
-        st.caption('Try an example:')
+    if st.session_state.pop('_stopped_one', None):
+        st.info('Analysis stopped. Pick another star, or press Analyse to start again.')
+
+    def _examples():
         ex = st.columns(5) + st.columns(4)
         for col, (tid, what, dur) in zip(ex, EXAMPLES):
             col.button(f'{tid}', key=f'ex_{tid}', help=f'{what} ({dur})', on_click=_pick, args=(tid,), width='stretch')
             col.caption(f'{what} · {dur}')
+    busy = bool(go and target) or bool(st.session_state.get('_job_one'))
+    if 'res_one' not in st.session_state and not busy:
+        st.markdown(UI.WELCOME, unsafe_allow_html=True)
+        st.caption('Try an example:')
+        _examples()
+    nav = st.empty()       # filled below once a result is on screen (also right after an analysis finishes)
     if go and target:
         st.session_state['_job_one'] = (target, None if mission == 'auto' else mission, st.session_state.pop('_live', False))
     job = st.session_state.get('_job_one')
-    if job:        # kept until it finishes: if the page reruns mid-way (any click), the analysis simply starts again
+    if job:        # kept until it finishes or is stopped: if the page reruns mid-way, the analysis starts again
         tgt, mis, live = job
+        stop_ph = st.empty()
+        stop_ph.button(f'⏹ Stop analysing {tgt}', key='stop_one', on_click=_stop_one,
+                  help='Stops this analysis at the next step. Nothing is lost; you can start it again later.')
         try:
             blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
             st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
@@ -304,6 +327,14 @@ with tab1:
             st.session_state.pop('res_one', None)
             _fail(f'Could not analyse {tgt}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
         st.session_state.pop('_job_one', None)
+        stop_ph.empty()
+    if 'res_one' in st.session_state:
+        # a result is on screen: go back to the start page, or open another example star straight away
+        with nav.container():
+            b1, b2 = st.columns([1, 4], vertical_alignment='top')
+            b1.button('← Back to start', key='back_one', on_click=_back_one, width='stretch')
+            with b2.expander('Try another example star', expanded=False):
+                _examples()
     if 'res_one' in st.session_state:          # kept across reruns, so the result stays while you use other controls
         if st.session_state.get('res_saved'):
             a, b = st.columns([4, 1], vertical_alignment='center')
@@ -321,14 +352,21 @@ with tab1:
     up_m = st.selectbox('Mission of the uploaded file (CSV only; a KIC or TIC number in the file name sets it for you)', ['kepler', 'tess'], key='one_m')
     if up is not None and st.button('Analyse file'):
         st.session_state['_job_file'] = (up.name, up.getvalue(), up_m if up.name.lower().endswith(('csv', 'txt')) else None)
+    if st.session_state.pop('_stopped_file', None):
+        st.info('Analysis of the file stopped.')
     job = st.session_state.get('_job_file')
     if job:        # the file is kept with the job, so a rerun (any click) restarts it instead of losing it
+        stop_fph = st.empty()
+        stop_fph.button(f'⏹ Stop analysing {job[0]}', key='stop_file',
+                  on_click=lambda: (st.session_state.pop('_job_file', None), st.session_state.update(_stopped_file=True)),
+                  help='Stops this analysis at the next step.')
         try:
             st.session_state['res_file'] = analyse(P.load_file, *job)
         except Exception as e:
             st.session_state.pop('res_file', None)
             _fail(f'Could not analyse {job[0]}: {e}')
         st.session_state.pop('_job_file', None)
+        stop_fph.empty()
     if 'res_file' in st.session_state:         # kept across reruns, like the star result above
         try:
             show_result(st.session_state['res_file'], 'file')
