@@ -4,7 +4,7 @@ os.environ.setdefault('TV_LAZY_MODELS', '1')   # load only the networks a star n
 import numpy as np, pandas as pd, streamlit as st
 
 sys.path.insert(0, os.path.dirname(__file__))
-from transitvet import pipeline as P, plots, extras as E, planner as PL, ui_theme as UI, live as LV, examples as EX, sonify, system_view, sensitivity as SENS
+from transitvet import pipeline as P, plots, extras as E, planner as PL, ui_theme as UI, live as LV, examples as EX, sonify, system_view, sensitivity as SENS, places as PLACES
 import streamlit.components.v1 as components
 
 st.set_page_config(page_title='TransitVet', page_icon='🪐', layout='wide')
@@ -24,6 +24,12 @@ with st.sidebar:
                     tz_hours=st.number_input('Time zone (hours from UTC)', -12.0, 14.0, 5.5, 0.5, key='tz'),
                     nights=int(st.slider('Nights ahead', 1, 60, 14, key='nights')))
         st.form_submit_button('Update planner', width='stretch')
+    _where = st.cache_data(show_spinner=False)(PLACES.describe)(round(SITE['lat'], 2), round(SITE['lon'], 2))
+    SITE['place'] = _where
+    if _where:
+        st.markdown(f"📍 **Your site:** {_where}")
+        st.caption(f"Latitude {SITE['lat']:.2f}°, longitude {SITE['lon']:.2f}° · {SITE['aperture_cm']:.0f} cm telescope · "
+                   f"next {SITE['nights']} nights · place names from GeoNames")
     st.caption('Planning estimates only: weather, the moon, comparison stars and your camera also matter.')
     st.header('Checks')
     PIXEL = st.checkbox('Pixel check (camera images)', value=True,
@@ -219,7 +225,7 @@ def show_result(res, key):
             except Exception as e:
                 st.caption(f'Share image unavailable: {e}')
             if r['verdict'] != 'false alarm':
-                st.markdown(f"**Can you observe the next dips?** ({SITE['aperture_cm']:.0f} cm telescope, next {SITE['nights']} nights)")
+                st.markdown(f"**Can you observe the next dips?** ({SITE['aperture_cm']:.0f} cm telescope{', ' + SITE['place'] if SITE.get('place') else ''}, next {SITE['nights']} nights)")
                 try:
                     ev, why = plan_signal(res, r)
                     if ev is None or not ev:
@@ -369,7 +375,7 @@ with tab2:
         if plans:
             st.subheader('Observing plan: dips you can catch')
             pl = pd.concat(plans).sort_values(['mid_local'])
-            st.caption(f"From latitude {SITE['lat']:.2f}, longitude {SITE['lon']:.2f}, {SITE['aperture_cm']:.0f} cm telescope. Sorted by date; 'clear' dips first are the best targets.")
+            st.caption(f"From latitude {SITE['lat']:.2f}, longitude {SITE['lon']:.2f} ({SITE.get('place') or 'your site'}), {SITE['aperture_cm']:.0f} cm telescope. Sorted by date; 'clear' dips first are the best targets.")
             st.dataframe(pl, hide_index=True, width='stretch')
         st.download_button('Download ranked table (CSV)', allt.to_csv(index=False), 'transitvet_batch.csv', on_click='ignore')
 
