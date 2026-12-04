@@ -168,7 +168,9 @@ def latex():
         nm = [tex_inline(n).replace(' ', '~') for n in names]
         authors_tex = (', '.join(nm[:-1]) + ', and ' + nm[-1] +
                        '%\n\\thanks{The authors are with the ' + tex_inline(META['authors'][0][1]) + ', ' + tex_inline(META['authors'][0][2]) +
-                       ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + tex_inline(mails) + ').}')
+                       ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + tex_inline(mails) + ').' +
+                       ''.join(' ' + tex_inline(a[0]).replace(' ', '~') + ' is an ' + tex_inline(a[1].split(',')[0]) + ' in the department.'
+                               for a in META['authors'] if 'Professor' in a[1]) + '}')
     refs = '\n'.join(f'\\bibitem{{r{i + 1}}} {ref_tex(r)}' for i, r in enumerate(META['refs']))
     return r"""\documentclass[""" + ("journal" if MODE == "journal" else "conference") + r""",letterpaper]{IEEEtran}
 \IEEEoverridecommandlockouts
