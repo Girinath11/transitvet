@@ -1,8 +1,8 @@
 # TransitVet paper, IEEE journal (Transactions) format
 
-Journal version in the official IEEE journal template (IEEEtran class v1.8b, `journal` and `a4paper` options): author line with the affiliation footnote, running head, drop cap, Abstract and Index Terms, Roman-numeral sections, Roman table numbers, "Fig." figure labels, appendix, and numbered IEEE-style references.
+Journal version in the official IEEE journal template (IEEEtran class v1.8b, `journal` and `letterpaper` options): author line with the affiliation footnote, running head, drop cap, Abstract and Index Terms, Roman-numeral sections, Roman table numbers, "Fig." figure labels, appendix, and numbered IEEE-style references.
 
-- `transitvet_ieee_journal.pdf`: LaTeX build (A4, two columns).
+- `transitvet_ieee_journal.pdf`: LaTeX build (US Letter, two columns, 12 pages).
 - `transitvet_ieee_journal.docx`: Word build with the IEEE Word styles.
 - `transitvet_ieee_journal_overleaf.zip`: tex, class and figures; upload to Overleaf with New Project > Upload Project.
 - Source: `../journal/manuscript.md`. Rebuild with

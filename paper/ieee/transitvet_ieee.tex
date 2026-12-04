@@ -1,4 +1,4 @@
-\documentclass[conference,a4paper]{IEEEtran}
+\documentclass[conference,letterpaper]{IEEEtran}
 \IEEEoverridecommandlockouts
 % The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
@@ -101,14 +101,8 @@ We keep only points with quality flag 0. TESS data are binned to 30 minutes so t
 Repeating dips are found with the box least squares (BLS) method \cite{r14}, which fits a box-shaped dip at every trial period from 0.6 days to a third of the data span. A signal must reach a BLS signal-to-noise ratio of at least 7.1. Up to five signals are kept per star, and each is masked before the next search.
 
 \subsection{Folded Views and Vetting Statistics}
-Each signal is folded at its period. As in AstroNet \cite{r3}, a global view of 2,001 bins covers the whole orbit and a local view of 201 bins covers $\pm$4 transit durations (Fig. 2). From the detrended curve we also compute ten statistics that a human vetter would check: depth and signal-to-noise, odd/even depth difference, a dip at half an orbit (secondary eclipse), a U-versus-V shape ratio, number of dips, period, duration and coverage.
+Each signal is folded at its period. As in AstroNet \cite{r3}, a global view of 2,001 bins covers the whole orbit and a local view of 201 bins covers $\pm$4 transit durations. From the detrended curve we also compute ten statistics that a human vetter would check: depth and signal-to-noise, odd/even depth difference, a dip at half an orbit (secondary eclipse), a U-versus-V shape ratio, number of dips, period, duration and coverage.
 
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_views.png}
-\caption{Global and local views of two Kepler test signals: a planet candidate (top) and a false alarm on a variable star (bottom).}
-\label{fig:views}
-\end{figure}
 \subsection{Star and Pixel Context}
 For context we add the star radius and the contamination ratio from the TESS Input Catalog, an estimated planet size, and the shift of the light centre during the dip. For TESS stars we also query Gaia DR2 \cite{r15} and add 13 numbers about the star and its neighbours, such as how many sources lie within one and two TESS pixels and how deep a dip the brightest neighbour would need to fake the signal. A difference-image check fits the out-of-dip minus in-dip image to find where the dip comes from; it is used as a rule, not as a score input.
 
@@ -167,7 +161,7 @@ The main metric is the area under the precision-recall curve (PR-AUC), which is 
 Under AstroNet's own split by signal (test 1,574 signals), the average of our 10 PyTorch models reaches accuracy 0.955 and ROC-AUC 0.989, against 0.960 and 0.988 in the original paper \cite{r3}. Under a split by star with the same proportions, the same setup gives accuracy 0.951, ROC-AUC 0.982 and PR-AUC 0.943 (0.948 under the split by signal). The two test sets differ, so this is not a paired comparison, but the drop is in the direction expected if a split by signal leaks information through shared stars.
 
 \subsection{Kepler Results}
-Table III gives the Kepler test results. Light-curve-only gradient boosting reaches 0.885. Adding star and pixel context lifts it to 0.947. The AstroNet CNN is the best single neural model (0.941). The combined score reaches 0.963 (95\% interval 0.945--0.980). At the 0.5 rule it rejects 1,804 of 1,854 false signals and keeps 482 of 519 planet candidates. Fig. 3 shows the precision-recall curves.
+Table III gives the Kepler test results. Light-curve-only gradient boosting reaches 0.885. Adding star and pixel context lifts it to 0.947. The AstroNet CNN is the best single neural model (0.941). The combined score reaches 0.963 (95\% interval 0.945--0.980). At the 0.5 rule it rejects 1,804 of 1,854 false signals and keeps 482 of 519 planet candidates. Fig. 2 shows the precision-recall curves.
 
 \begin{table*}[!t]
 \caption{Kepler Test PR-AUC (2,373 Signals, Split by Star)}
@@ -215,7 +209,7 @@ Mamba-2 & 0.840 & 0.852 & 0.808 \\
 On TESS, star context does most of the work: planet size and contamination alone lift GB from 0.883 to 0.940, and the 13 Gaia numbers lift it to 0.947. The combined score reaches 0.950 (95\% interval 0.933--0.964). With Gaia, false signals rejected at the 0.5 rule rise from 363 to 382 of 458, while planets kept go from 492 to 493 of 542. The difference-image check flags 113 of 458 false signals but only 19 of 542 planets; used as a rule, it moves 19 of the 76 false signals called candidates to uncertain, at the cost of 16 of 493 planet candidates.
 
 \subsection{The 95\% Check}
-Table V shows the check on test stars. Coverage meets the 95\% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6\% of keep calls are planet candidates and 98.9\% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6\% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal rather than giving a confident answer it cannot back up (Fig. 4).
+Table V shows the check on test stars. Coverage meets the 95\% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6\% of keep calls are planet candidates and 98.9\% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6\% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal rather than giving a confident answer it cannot back up.
 
 \begin{table}[!ht]
 \caption{95\% Check on Test Stars ($\alpha$ = 0.05)}
@@ -229,12 +223,6 @@ TESS & 98.0\% & 96.3\% & 387 & 295 & 318 \\
 \hline
 \end{tabular}
 \end{table}
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig_conformal.png}
-\caption{Left and centre: conformal-combiner scores of test planets and false signals with the two cut-offs (dashed). Right: share of test signals called keep, needs a person, or drop.}
-\label{fig:conformal}
-\end{figure*}
 \subsection{Comparison with ExoMiner++}
 ExoMiner++ \cite{r7} publishes scores for TESS 2-minute signals. We matched 542 of our 1,000 TESS test signals (347 planets, 195 false signals) by star and period. On these, TransitVet reaches a PR-AUC of 0.968 and ExoMiner++ 0.973; the difference of $-$0.005 has a bootstrap interval of $-$0.019 to +0.010, so the two are within the uncertainty. The comparison is not like for like: ExoMiner++ uses the mission's own pixel-level products, while TransitVet starts from light-curve files and catalogues and also scores its own detections.
 
@@ -256,7 +244,7 @@ TESS & 2,502 (2,357) & 0.957 (0.949--0.964) & 0.957 $\pm$ 0.004 & 0.951 & 0.860 
 Pooled over all labelled stars, the combined score reaches a PR-AUC of 0.966 on Kepler and 0.957 on TESS. This is close to the held-out results (0.963 and 0.950), and the folds vary little (standard deviation 0.004 and 0.004), so the main results do not rest on one lucky split. As on the test sets, the combined score is above every single model, and gradient boosting is the strongest single model. Coverage is 94.5\% for Kepler false signals, a little under the 95\% target. Split conformal prediction promises 95\% on average over calibration sets, and with about 1,105 Kepler calibration signals per fold, a shortfall of under one point is about the spread expected by chance. Under the tool's rule, 3,783 Kepler signals are kept, 11,560 dropped and 394 sent to a person; on TESS the counts are 1,089, 773 and 640. The Kepler Mamba-2 and Transformer columns come from one seed per fold, so they sit slightly below the 5-model averages of Table III.
 
 \subsection{Injection-Recovery Test}
-To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model \cite{r18}, and ran everything unchanged. After leaving out planets with fewer than 3 dips in the data and planets on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 5 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90\% at about 16, and above 15 it found 36 of 37.
+To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model \cite{r18}, and ran everything unchanged. After leaving out planets with fewer than 3 dips in the data and planets on one giant star, 90 synthetic planets on 18 stars remained. Table VII shows the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90\% at about 16, and above 15 it found 36 of 37.
 
 \begin{table}[!ht]
 \caption{Injection-Recovery Result}
@@ -272,23 +260,11 @@ below 7.1 & 37 & 2 & 0 \\
 \hline
 \end{tabular}
 \end{table}
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig_sensitivity.png}
-\caption{Left: share of synthetic planets recovered by the search (blue, logistic fit) and recovered and called candidate (green) against expected signal-to-noise ratio. Right: each synthetic planet by period and size.}
-\label{fig:sensitivity}
-\end{figure*}
 The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
 
 \subsection{Open TESS Signals and the Web Tool}
-We scored all 4,408 TESS signals that were still open on 1 November 2026 (Fig. 6). The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72\% on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with new NASA dispositions as a forward test.
+We scored all 4,408 TESS signals that were still open on 1 November 2026. The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72\% on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with new NASA dispositions as a forward test.
 
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_open_signals.png}
-\caption{Combined score against estimated planet size for the open TESS signals, coloured by verdict (636 signals without a size estimate not shown).}
-\label{fig:open_signals}
-\end{figure}
 The Streamlit dashboard takes a star number and runs the full pipeline with a step-by-step view. It gives a plain-language summary and a report card for each signal, plays each dip as sound for accessibility, and shows the detection chance, upcoming dips and the ExoMiner++ score where one exists. Per signal, inference takes 7 $\mu$s for GB and 0.68 ms for the Transformer on a CPU; a whole star takes a few minutes, mostly for download, detrending and search (medians 2.2 min for TESS and 4.9 min for Kepler on one core).
 
 To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random and not used in any earlier tool test). All 48 finished without error. Table VIII matches each labelled signal to our signals by period. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person; the combined score reaches a PR-AUC of 0.935 on these 43. The sample is small, so this is a check that the tool behaves as the test-set results predict, not a new measurement.

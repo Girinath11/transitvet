@@ -170,7 +170,7 @@ def latex():
                        '%\n\\thanks{The authors are with the ' + tex_inline(META['authors'][0][1]) + ', ' + tex_inline(META['authors'][0][2]) +
                        ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + tex_inline(mails) + ').}')
     refs = '\n'.join(f'\\bibitem{{r{i + 1}}} {ref_tex(r)}' for i, r in enumerate(META['refs']))
-    return r"""\documentclass[""" + ("journal" if MODE == "journal" else "conference") + r""",a4paper]{IEEEtran}
+    return r"""\documentclass[""" + ("journal" if MODE == "journal" else "conference") + r""",letterpaper]{IEEEtran}
 \IEEEoverridecommandlockouts
 % The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
@@ -343,15 +343,15 @@ def build_docx(template, out):
     for rid, rel in list(d.part.rels.items()):
         if 'image' in rel.reltype and rid not in used:
             d.part.drop_rel(rid)
-    # page set-up of the IEEE A4 conference template: margins top 19 mm, bottom 43 mm, left/right 14.32 mm;
-    # two columns of 88.9 mm with 4.22 mm between them
-    from docx.shared import Mm
+    # page set-up of the IEEE US Letter conference template (IEEE's default): margins top 0.75 in, bottom 1 in,
+    # left/right 0.625 in; two columns of 3.5 in with 0.25 in between them
+    from docx.shared import Inches
     for sec in d.sections:
-        sec.page_width, sec.page_height = Mm(210), Mm(297)
-        sec.top_margin, sec.bottom_margin, sec.left_margin, sec.right_margin = Mm(19), Mm(43), Mm(14.32), Mm(14.32)
+        sec.page_width, sec.page_height = Inches(8.5), Inches(11)
+        sec.top_margin, sec.bottom_margin, sec.left_margin, sec.right_margin = Inches(0.75), Inches(1), Inches(0.625), Inches(0.625)
     for cols in d.element.body.iter(qn('w:cols')):
         if cols.get(qn('w:num')) == '2':
-            cols.set(qn('w:space'), str(int(4.22 / 25.4 * 1440)))
+            cols.set(qn("w:space"), str(int(0.25 * 1440)))
     d.core_properties.author = 'Girinath A'
     d.core_properties.title = META['title']
     d.save(out)
