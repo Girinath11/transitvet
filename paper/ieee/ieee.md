@@ -83,7 +83,7 @@ TABLE|Models Compared
 | Patch Transformer | 89 patches of the views | 4 layers, width 128, 0.55 M parameters, masked pretraining |
 | Mamba-2 | same 89 patches | 4 bidirectional blocks, width 64, state 32 |
 
-The Transformer cuts the two views into 63 global and 26 local patches. It is first pretrained without labels by hiding 40% of the patches and learning to rebuild them, using 15,456 views from Kepler training signals and open TESS signals. Mamba-2 was written in plain PyTorch in its matrix form; it matches the step-by-step recurrence to 1.5×10⁻⁸. Because a folded light curve has no arrow of time, each block runs in both directions. For TESS, the neural models are trained on Kepler and then fine-tuned on TESS training stars.
+The Transformer cuts the two views into 63 global and 26 local patches. It is first pretrained without labels by hiding 40% of the patches and learning to rebuild them, using 15,456 views from Kepler training signals and open TESS signals. Mamba-2 was written in plain PyTorch in its matrix form; on the released weights it agrees with the step-by-step recurrence to within 2×10⁻¹⁵ in double precision. It has 0.16 M parameters, against 9.9 M for the CNN and 0.55 M for the Transformer. Because a folded light curve has no arrow of time, each block runs in both directions. For TESS, the neural models are trained on Kepler and then fine-tuned on TESS training stars.
 
 ## Combined Score and Verdict
 
@@ -187,7 +187,17 @@ We scored all 4,408 TESS signals that were still open on 1 November 2026 (Fig. 6
 
 FIG|fig_open_signals.png|col|Combined score against estimated planet size for the open TESS signals, coloured by verdict (636 signals without a size estimate not shown).
 
-The Streamlit dashboard takes a star number and runs the full pipeline with a step-by-step view. It gives a plain-language summary and a report card for each signal, plays each dip as sound for accessibility, and shows the detection chance, upcoming dips and the ExoMiner++ score where one exists. Per signal, inference takes 7 µs for GB and 0.68 ms for the Transformer on a CPU; a whole star takes a few minutes, mostly for download, detrending and search.
+The Streamlit dashboard takes a star number and runs the full pipeline with a step-by-step view. It gives a plain-language summary and a report card for each signal, plays each dip as sound for accessibility, and shows the detection chance, upcoming dips and the ExoMiner++ score where one exists. Per signal, inference takes 7 µs for GB and 0.68 ms for the Transformer on a CPU; a whole star takes a few minutes, mostly for download, detrending and search (medians 2.2 min for TESS and 4.9 min for Kepler on one core).
+
+To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random and not used in any earlier tool test). All 48 finished without error. Table VIII matches each labelled signal to our signals by period. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person; the combined score reaches a PR-AUC of 0.935 on these 43. The sample is small, so this is a check that the tool behaves as the test-set results predict, not a new measurement.
+
+TABLE|End-to-End Run of the Released Tool on 48 Unseen Test Stars
+| Label | Signals | Found | Candidate | Uncertain | False alarm |
+|---|---|---|---|---|---|
+| Kepler planet cand. | 4 | 3 | 2 | 0 | 1 |
+| Kepler false pos. | 15 | 8 | 0 | 1 | 7 |
+| TESS planets | 20 | 17 | 13 | 3 | 1 |
+| TESS false pos. | 16 | 15 | 1 | 4 | 10 |
 
 # Discussion
 

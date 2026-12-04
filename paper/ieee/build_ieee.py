@@ -78,7 +78,7 @@ def tex_inline(t):
     t = re.sub(r'"(.+?)"', r"``\1''", t)
     t = re.sub(r'\[(\d+)\]', r'\\cite{r\1}', t)
     t = t.replace('\\cite{r', '\\cite{r')
-    t = re.sub(r'(\d)×10⁻⁸', r'\1$\\times10^{-8}$', t)
+    t = re.sub(r'(\d)×10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)', lambda m: m.group(1) + '$\\times10^{-' + m.group(2).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')) + '}$', t)
     rep = {'±': '$\\pm$', 'α': '$\\alpha$', '×': '$\\times$', '−': '$-$', '–': '--', 'µ': '$\\mu$', 'ō': '\\={o}',
            'á': "\\'a", '≥': '$\\geq$'}
     for a, b in rep.items():

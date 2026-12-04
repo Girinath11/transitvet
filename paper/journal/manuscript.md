@@ -107,13 +107,13 @@ Heavy-tailed statistics are passed through a signed logarithm. A further check m
 | Gradient boosting (GB) | vetting statistics, star and pixel context (+ Gaia on TESS) | histogram GB (scikit-learn), up to 500 iterations, learning rate 0.05, early stopping; 5 seeds averaged |
 | AstroNet CNN | both views | as Shallue & Vanderburg (2018): 9.9 M parameters, Adam 2×10⁻⁴, batch 256; checkpoint chosen on validation PR-AUC |
 | Patch Transformer | 63 global patches of 32 bins + 26 local patches of 8 bins | 4 layers, width 128, 4 heads, pre-norm, 0.55 M parameters; pretraining AdamW 3×10⁻⁴, fine-tuning AdamW 10⁻⁴, both with a one-cycle schedule |
-| Mamba-2 | the same 89 patches | 4 bidirectional Mamba-2 blocks in the state-space-duality form, width 64, state 32, dropout 0.2, weight decay 0.1, time-flip and noise augmentation; AdamW 10⁻³ |
+| Mamba-2 | the same 89 patches | 4 bidirectional Mamba-2 blocks in the state-space-duality form, width 64, state 32, 0.16 M parameters, dropout 0.2, weight decay 0.1, time-flip and noise augmentation; AdamW 10⁻³ |
 
 **Pretraining.** The Transformer is pretrained by masking 40 per cent of patches and reconstructing them (mean squared error). This uses 15,456 views without labels: the 11,053 Kepler training signals and 4,403 open TESS TOIs. No validation or test star is used.
 
 **TESS training.** The neural models are trained on Kepler and fine-tuned on TESS training stars. GB is trained on TESS training stars directly.
 
-**Mamba-2 implementation.** We wrote Mamba-2 in plain PyTorch using its matrix ("state-space duality") form. It matches the step-by-step recurrence to 1.5×10⁻⁸. Because a folded light curve has no arrow of time, each block runs in both directions.
+**Mamba-2 implementation.** We wrote Mamba-2 in plain PyTorch using its matrix ("state-space duality") form. On the released weights it agrees with the step-by-step recurrence to within 2×10⁻¹⁵ in double precision. It has 0.16 M parameters, against 9.9 M for the AstroNet CNN and 0.55 M for the Transformer. Because a folded light curve has no arrow of time, each block runs in both directions.
 
 ## 3.6 Combined score and the 95 per cent check
 
@@ -234,7 +234,7 @@ The comparison is not like for like. ExoMiner++ uses SPOC data-validation produc
 
 - **Errors.** On the Kepler test set, the CNN's 75 false positives are mostly clean, single, planet-like dips (inspected by eye for the 6 most confident). They were probably rejected for information it does not see, such as centroid motion. This is the gap the context inputs close.
 - **Attention.** In the last layer, the pretrained Transformer puts 21 per cent of its attention on the local view for planet candidates, against 38 per cent for false positives. Attention maps show where a model looks, not why it decides.
-- **Speed.** On four CPU cores, per-signal inference takes 7 µs for GB, 0.68 ms for the Transformer and 1.37 ms for the CNN. A whole-star run is dominated by download, detrending and the BLS search: about 2.5 minutes per TESS star and 6.6 minutes per Kepler star on one core (medians from a 50-star end-to-end test with an earlier tool version).
+- **Speed.** On four CPU cores, per-signal inference takes 7 µs for GB, 0.68 ms for the Transformer and 1.37 ms for the CNN. A whole-star run is dominated by download, detrending and the BLS search: with the released version, about 2.2 minutes per TESS star and 4.9 minutes per Kepler star on one core, including the difference-image check (medians from the 48-star test in Section 8).
 
 ## 5.8 Cross-validation over all labelled stars
 
@@ -304,7 +304,18 @@ TransitVet is released under the MIT licence. A Streamlit dashboard takes a KIC 
 - the next observable dips for a user's site and telescope
 - the ExoMiner++ score as a second opinion where one exists
 
-A batch mode writes the same results for many stars. Repeat runs of a star are served from a cache. The code has 43 automated tests, and the repository includes all validation scripts and notes.
+A batch mode writes the same results for many stars. Repeat runs of a star are served from a cache. The code has 45 automated tests, and the repository includes all validation scripts and notes.
+
+**End-to-end check on unseen stars.** To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random and not used in any earlier tool test), with the difference-image check on and the coverage check at 95 per cent. All 48 finished without error, in 38 minutes with four workers. Each labelled signal was matched to a TransitVet signal by period (within 1 per cent, or at half or double the period). Table 9 gives the calls. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person. The PR-AUC of the combined score over the 43 found signals is 0.935. The sample is small, so these numbers are only a check that the released tool behaves as the test-set results predict. Most Kepler false positives that were not found are not transit-shaped, and the search is designed to skip them.
+
+**Table 9.** End-to-end run of the released tool on 48 unseen test stars.
+
+| Label | Signals | Found | Candidate | Uncertain | False alarm |
+|---|---|---|---|---|---|
+| Kepler planet candidates | 4 | 3 | 2 | 0 | 1 |
+| Kepler false positives | 15 | 8 | 0 | 1 | 7 |
+| TESS planets (CP, KP) | 20 | 17 | 13 | 3 | 1 |
+| TESS false positives (FP, FA) | 16 | 15 | 1 | 4 | 10 |
 
 # 9 Discussion and limits
 
@@ -319,7 +330,7 @@ A batch mode writes the same results for many stars. Repeat runs of a star are s
 
 # 10 Conclusions
 
-Under one strict protocol (split by star, choices on validation stars, test stars used once), a light, open pipeline reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS. That puts it within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds its 95 per cent coverage on test stars and tells users which signals it cannot place. An injection-recovery test of the whole pipeline measures what the search can find and exposes a host-star effect in what the classifier then calls it. The tool, the scores for 4,408 open TESS signals and the frozen forward test are public, so others can check these results and extend them.
+Under one strict protocol (split by star, choices on validation stars, test stars used once), a light, open pipeline reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS. That puts it within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds its 95 per cent coverage on test stars and tells users which signals it cannot place. An injection-recovery test of the whole pipeline measures what the search can find and exposes a host-star effect in what the classifier then calls it. Run from scratch on 48 unseen test stars, the released tool finished every star and made 32 right calls out of 35 firm ones. The tool, the scores for 4,408 open TESS signals and the frozen forward test are public, so others can check these results and extend them.
 
 # Acknowledgements
 

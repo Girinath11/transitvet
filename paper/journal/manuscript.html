@@ -369,8 +369,8 @@ schedule</td>
 <td>Mamba-2</td>
 <td>the same 89 patches</td>
 <td>4 bidirectional Mamba-2 blocks in the state-space-duality form,
-width 64, state 32, dropout 0.2, weight decay 0.1, time-flip and noise
-augmentation; AdamW 10⁻³</td>
+width 64, state 32, 0.16 M parameters, dropout 0.2, weight decay 0.1,
+time-flip and noise augmentation; AdamW 10⁻³</td>
 </tr>
 </tbody>
 </table>
@@ -383,9 +383,11 @@ used.</p>
 Kepler and fine-tuned on TESS training stars. GB is trained on TESS
 training stars directly.</p>
 <p><strong>Mamba-2 implementation.</strong> We wrote Mamba-2 in plain
-PyTorch using its matrix (“state-space duality”) form. It matches the
-step-by-step recurrence to 1.5×10⁻⁸. Because a folded light curve has no
-arrow of time, each block runs in both directions.</p>
+PyTorch using its matrix (“state-space duality”) form. On the released
+weights it agrees with the step-by-step recurrence to within 2×10⁻¹⁵ in
+double precision. It has 0.16 M parameters, against 9.9 M for the
+AstroNet CNN and 0.55 M for the Transformer. Because a folded light
+curve has no arrow of time, each block runs in both directions.</p>
 <h2 id="combined-score-and-the-95-per-cent-check">3.6 Combined score and
 the 95 per cent check</h2>
 <p>Each model’s output is calibrated with isotonic regression on
@@ -812,9 +814,9 @@ maps show where a model looks, not why it decides.</li>
 <li><strong>Speed.</strong> On four CPU cores, per-signal inference
 takes 7 µs for GB, 0.68 ms for the Transformer and 1.37 ms for the CNN.
 A whole-star run is dominated by download, detrending and the BLS
-search: about 2.5 minutes per TESS star and 6.6 minutes per Kepler star
-on one core (medians from a 50-star end-to-end test with an earlier tool
-version).</li>
+search: with the released version, about 2.2 minutes per TESS star and
+4.9 minutes per Kepler star on one core, including the difference-image
+check (medians from the 48-star test in Section 8).</li>
 </ul>
 <h2 id="cross-validation-over-all-labelled-stars">5.8 Cross-validation
 over all labelled stars</h2>
@@ -1068,8 +1070,70 @@ and the checks behind them). It also shows:</p>
 <li>the ExoMiner++ score as a second opinion where one exists</li>
 </ul>
 <p>A batch mode writes the same results for many stars. Repeat runs of a
-star are served from a cache. The code has 43 automated tests, and the
+star are served from a cache. The code has 45 automated tests, and the
 repository includes all validation scripts and notes.</p>
+<p><strong>End-to-end check on unseen stars.</strong> To check the
+released tool as a user runs it, we analysed 48 held-out test stars from
+scratch (12 Kepler and 36 TESS, drawn at random and not used in any
+earlier tool test), with the difference-image check on and the coverage
+check at 95 per cent. All 48 finished without error, in 38 minutes with
+four workers. Each labelled signal was matched to a TransitVet signal by
+period (within 1 per cent, or at half or double the period). Table 9
+gives the calls. Of the 43 labelled signals found, the tool made 35 firm
+calls, 32 of them right, and sent 8 to a person. The PR-AUC of the
+combined score over the 43 found signals is 0.935. The sample is small,
+so these numbers are only a check that the released tool behaves as the
+test-set results predict. Most Kepler false positives that were not
+found are not transit-shaped, and the search is designed to skip
+them.</p>
+<p><strong>Table 9.</strong> End-to-end run of the released tool on 48
+unseen test stars.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Label</th>
+<th>Signals</th>
+<th>Found</th>
+<th>Candidate</th>
+<th>Uncertain</th>
+<th>False alarm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Kepler planet candidates</td>
+<td>4</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Kepler false positives</td>
+<td>15</td>
+<td>8</td>
+<td>0</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>TESS planets (CP, KP)</td>
+<td>20</td>
+<td>17</td>
+<td>13</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>TESS false positives (FP, FA)</td>
+<td>16</td>
+<td>15</td>
+<td>1</td>
+<td>4</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
 <h1 id="discussion-and-limits">9 Discussion and limits</h1>
 <ul>
 <li><strong>Labels share our checks.</strong> Official dispositions were
@@ -1115,9 +1179,11 @@ of ExoMiner++ on shared TESS signals. A class-conditional conformal
 check holds its 95 per cent coverage on test stars and tells users which
 signals it cannot place. An injection-recovery test of the whole
 pipeline measures what the search can find and exposes a host-star
-effect in what the classifier then calls it. The tool, the scores for
-4,408 open TESS signals and the frozen forward test are public, so
-others can check these results and extend them.</p>
+effect in what the classifier then calls it. Run from scratch on 48
+unseen test stars, the released tool finished every star and made 32
+right calls out of 35 firm ones. The tool, the scores for 4,408 open
+TESS signals and the frozen forward test are public, so others can check
+these results and extend them.</p>
 <h1 id="acknowledgements">Acknowledgements</h1>
 <p>We thank the ExoMiner++ team for publishing their scores. This paper
 includes data collected by the Kepler mission and obtained from the MAST
