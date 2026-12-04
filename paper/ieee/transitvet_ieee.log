@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:49
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -291,35 +291,40 @@ Package: tabularx 2023/07/08 v2.11c `tabularx' package (DPC)
 Package: balance 1999/02/23 4.3 (PWD)
 \oldvsize=\dimen182
 )
+(/usr/share/texlive/texmf-dist/tex/latex/placeins/placeins.sty
+Package: placeins 2005/04/18  v 2.2
+)
+\tvtab=\box57
+
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count285
-\l__pdf_internal_box=\box57
+\l__pdf_internal_box=\box58
 )
 (./transitvet_ieee.aux)
 \openout1 = `transitvet_ieee.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
 
 -- Lines per column: 56 (exact).
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count286
 \scratchdimen=\dimen183
-\scratchbox=\box58
+\scratchbox=\box59
 \nofMPsegments=\count287
 \nofMParguments=\count288
 \everyMPshowfont=\toks28
@@ -337,38 +342,36 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Font Info:    Trying to load font information for U+msa on input line 75.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 84.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 75.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 84.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-Underfull \vbox (badness 1968) has occurred while \output is active []
-
- [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf
--dist/fonts/enc/dvips/base/8r.enc}
+) [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texm
+f-dist/fonts/enc/dvips/base/8r.enc}
 
 
 ]
+Underfull \hbox (badness 2680) in paragraph at lines 95--96
+[]\OT1/ptm/m/n/10 Transformers have also been ap-plied to vet-ting [8].
+ []
+
 <figures/fig_pipeline.png, id=11, 630.55576pt x 371.10645pt>
 File: figures/fig_pipeline.png Graphic file (type png)
 <use figures/fig_pipeline.png>
-Package pdftex.def Info: figures/fig_pipeline.png  used on input line 93.
+Package pdftex.def Info: figures/fig_pipeline.png  used on input line 102.
 (pdftex.def)             Requested size: 412.80157pt x 242.95474pt.
- [2]
-Underfull \vbox (badness 1394) has occurred while \output is active []
-
- [3 <./figures/fig_pipeline.png>]
+[2] [3 <./figures/fig_pipeline.png>]
 <figures/fig_pr_curves.png, id=24, 520.344pt x 231.264pt>
 File: figures/fig_pr_curves.png Graphic file (type png)
 <use figures/fig_pr_curves.png>
-Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 186.
+Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 269.
 (pdftex.def)             Requested size: 252.0pt x 112.00056pt.
  [4 <./figures/fig_pr_curves.png>] [5]
 
@@ -393,13 +396,13 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4475 strings out of 476106
- 69967 string characters out of 5793933
+ 4501 strings out of 476106
+ 70567 string characters out of 5793933
  1948975 words of memory out of 5000000
- 26434 multiletter control sequences out of 15000+600000
+ 26456 multiletter control sequences out of 15000+600000
  596202 words of font info for 108 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 57i,10n,65p,1364b,308s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,9n,65p,1378b,272s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texliv
@@ -410,7 +413,7 @@ pe1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
 /times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.
 pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on transitvet_ieee.pdf (6 pages, 479908 bytes).
+Output written on transitvet_ieee.pdf (6 pages, 479817 bytes).
 PDF statistics:
  84 PDF objects out of 1000 (max. 8388607)
  49 compressed objects within 1 object stream

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:51
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:57
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -291,35 +291,40 @@ Package: tabularx 2023/07/08 v2.11c `tabularx' package (DPC)
 Package: balance 1999/02/23 4.3 (PWD)
 \oldvsize=\dimen182
 )
+(/usr/share/texlive/texmf-dist/tex/latex/placeins/placeins.sty
+Package: placeins 2005/04/18  v 2.2
+)
+\tvtab=\box57
+
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count285
-\l__pdf_internal_box=\box57
+\l__pdf_internal_box=\box58
 )
 (./transitvet_ieee_journal.aux)
 \openout1 = `transitvet_ieee_journal.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 17.
-LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
 
 -- Lines per column: 58 (exact).
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count286
 \scratchdimen=\dimen183
-\scratchbox=\box58
+\scratchbox=\box59
 \nofMPsegments=\count287
 \nofMParguments=\count288
 \everyMPshowfont=\toks28
@@ -337,22 +342,13 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Underfull \hbox (badness 10000) in paragraph at lines 28--28
-\OT1/ptm/m/n/8 In-dia (e-mail: giri-natha@karunya.edu.in, sachin-sar-lin@karuny
-a.edu.in,
- []
+LaTeX Font Info:    Trying to load font information for U+msa on input line 37.
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 28--28
-\OT1/ptm/m/n/8 ak-i-lans@karunya.edu.in, misham-samuel-daystar@karunya.edu.in,
- []
-
-LaTeX Font Info:    Trying to load font information for U+msa on input line 46.
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 46.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 37.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -365,78 +361,68 @@ f-dist/fonts/enc/dvips/base/8r.enc}
 <figures/fig_pipeline.png, id=10, 630.55576pt x 371.10645pt>
 File: figures/fig_pipeline.png Graphic file (type png)
 <use figures/fig_pipeline.png>
-Package pdftex.def Info: figures/fig_pipeline.png  used on input line 90.
+Package pdftex.def Info: figures/fig_pipeline.png  used on input line 119.
 (pdftex.def)             Requested size: 412.80157pt x 242.95474pt.
 <figures/fig_views.png, id=12, 520.344pt x 303.534pt>
 File: figures/fig_views.png Graphic file (type png)
 <use figures/fig_views.png>
-Package pdftex.def Info: figures/fig_views.png  used on input line 102.
+Package pdftex.def Info: figures/fig_views.png  used on input line 131.
 (pdftex.def)             Requested size: 252.0pt x 147.00075pt.
- [2]
-Underfull \vbox (badness 2310) has occurred while \output is active []
-
- [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>]
-Underfull \hbox (badness 1796) in paragraph at lines 180--181
-[]\OT1/ptm/b/n/10 Cross-validation. \OT1/ptm/m/n/10 As an ex-tra check, 5-fold 
-cross-
+ [2] [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>]
+Underfull \hbox (badness 1796) in paragraph at lines 233--234
+[]\OT1/ptm/b/n/10 Cross-validation. \OT1/ptm/m/n/10 As an ex-tra check, [] cros
+s-
  []
 
-
-Underfull \vbox (badness 4217) has occurred while \output is active []
-
- [4]
+[4]
 <figures/fig_pr_curves.png, id=33, 520.344pt x 231.264pt>
 File: figures/fig_pr_curves.png Graphic file (type png)
 <use figures/fig_pr_curves.png>
-Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 209.
+Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 292.
 (pdftex.def)             Requested size: 490.19843pt x 217.87515pt.
+
+Underfull \hbox (badness 1509) in paragraph at lines 377--378
+[]\OT1/ptm/m/n/10 The tool's TESS mod-els are the fine-tuned net-works
+ []
+
 <figures/fig_conformal.png, id=34, 534.798pt x 195.129pt>
 File: figures/fig_conformal.png Graphic file (type png)
 <use figures/fig_conformal.png>
-Package pdftex.def Info: figures/fig_conformal.png  used on input line 280.
+Package pdftex.def Info: figures/fig_conformal.png  used on input line 425.
 (pdftex.def)             Requested size: 490.19843pt x 178.85985pt.
-
-[5]
-
-LaTeX Warning: Text page 6 contains only floats.
-
-
-LaTeX Warning: Text page 6 contains only floats.
-
-[6 <./figures/fig_pr_curves.png>] [7 <./figures/fig_conformal.png>]
+[5] [6 <./figures/fig_pr_curves.png>] [7 <./figures/fig_conformal.png>]
 <figures/fig_sensitivity.png, id=48, 794.97pt x 310.761pt>
 File: figures/fig_sensitivity.png Graphic file (type png)
 <use figures/fig_sensitivity.png>
-Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 338.
+Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 529.
 (pdftex.def)             Requested size: 490.19843pt x 191.62662pt.
 <figures/fig_open_signals.png, id=49, 462.528pt x 245.718pt>
 File: figures/fig_open_signals.png Graphic file (type png)
 <use figures/fig_open_signals.png>
-Package pdftex.def Info: figures/fig_open_signals.png  used on input line 361.
+Package pdftex.def Info: figures/fig_open_signals.png  used on input line 552.
 (pdftex.def)             Requested size: 252.0pt x 133.87802pt.
- [8]
-Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [9 <./figures/fig_sensitivity.png> <./figures/fig_open_signals.png>]
+[8] [9 <./figures/fig_sensitivity.png> <./figures/fig_open_signals.png>]
 <figures/fig_reliability.png, id=58, 578.16pt x 260.172pt>
 File: figures/fig_reliability.png Graphic file (type png)
 <use figures/fig_reliability.png>
-Package pdftex.def Info: figures/fig_reliability.png  used on input line 458.
+Package pdftex.def Info: figures/fig_reliability.png  used on input line 731.
 (pdftex.def)             Requested size: 490.19843pt x 220.58746pt.
 <figures/fig_gaia_importance.png, id=59, 397.485pt x 274.626pt>
 File: figures/fig_gaia_importance.png Graphic file (type png)
 <use figures/fig_gaia_importance.png>
-Package pdftex.def Info: figures/fig_gaia_importance.png  used on input line 46
-4.
+Package pdftex.def Info: figures/fig_gaia_importance.png  used on input line 73
+7.
 (pdftex.def)             Requested size: 252.0pt x 174.11319pt.
 <figures/fig_kepler90_timing.png, id=60, 433.62pt x 245.718pt>
 File: figures/fig_kepler90_timing.png Graphic file (type png)
 <use figures/fig_kepler90_timing.png>
-Package pdftex.def Info: figures/fig_kepler90_timing.png  used on input line 47
-0.
+Package pdftex.def Info: figures/fig_kepler90_timing.png  used on input line 74
+3.
 (pdftex.def)             Requested size: 252.0pt x 142.80148pt.
- [10] [11 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <
-./figures/fig_kepler90_timing.png>] [12
+
+[10] [11 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <.
+/figures/fig_kepler90_timing.png>] [12
 
 ] (./transitvet_ieee_journal.aux)
  ***********
@@ -445,13 +431,13 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4532 strings out of 476106
- 71739 string characters out of 5793933
+ 4560 strings out of 476106
+ 72399 string characters out of 5793933
  1949975 words of memory out of 5000000
- 26488 multiletter control sequences out of 15000+600000
+ 26512 multiletter control sequences out of 15000+600000
  600532 words of font info for 113 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 57i,12n,65p,1520b,312s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 57i,12n,65p,1534b,382s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texliv
@@ -465,7 +451,7 @@ cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr
 /share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive
 /texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fon
 ts/type1/urw/times/utmri8a.pfb>
-Output written on transitvet_ieee_journal.pdf (12 pages, 1266603 bytes).
+Output written on transitvet_ieee_journal.pdf (12 pages, 1266161 bytes).
 PDF statistics:
  133 PDF objects out of 1000 (max. 8388607)
  72 compressed objects within 1 object stream

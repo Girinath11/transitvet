@@ -91,6 +91,12 @@ def tex_inline(t):
            'á': "\\'a", '≥': '$\\geq$', '≤': '$\\leq$', 'σ': '$\\sigma$', '≈': '$\\approx$', '→': '$\\rightarrow$'}
     for a, b in rep.items():
         t = t.replace(a, b)
+    # no line break inside or before a cross-reference ("Section V-F", "Table III", "Fig. 2"), and normal word space after "et al." / "e.g."
+    t = re.sub(r'\b([IVX]+)-([A-H])\b', r'\\mbox{\1-\2}', t)
+    # keep short hyphenated terms on one line: Mamba-2, MOMENT-1, 2-minute, 1-day, 5-fold, 0.16 M
+    t = re.sub(r'(?<![\w{\\])([A-Za-z]+-\d+|\d+-[a-z]+)(?![\w}])', r'\\mbox{\1}', t)
+    t = re.sub(r'\b(Sections?|Tables?|Figs?\.|Eq\.) (?=\\mbox|[IVX]+\b|\d)', r'\1~', t)
+    t = re.sub(r'\b(et al|e\.g|i\.e|vs)\. ', r'\1.\\ ', t)
     t = re.sub(r'^\[', '{[}', t)
     return t
 
@@ -128,7 +134,7 @@ def latex():
             width = '0.95\\textwidth' if w == 'full' else '\\columnwidth'
             if f == 'fig_pipeline.png':
                 width = '0.8\\textwidth'
-            pos = '!t' if w == 'full' else '!ht'
+            pos = 'tp' if w == 'full' else '!htbp'
             out.append(f'\\begin{{{env}}}[{pos}]\n\\centering\n\\includegraphics[width={width}]{{figures/{f}}}\n'
                        f'\\caption{{{tex_inline(cap)}}}\n\\label{{fig:{f[4:-4]}}}\n\\end{{{env}}}')
         elif kind == 'table':
@@ -136,22 +142,24 @@ def latex():
             n = len(head)
             wide = sum(max(len(r[j]) for r in [head] + rows) for j in range(n)) > 62
             env = 'table*' if wide else 'table'
-            num = [all(re.fullmatch(r'[\d.,%±–\-\s*]+|–|', r[j]) for r in rows) for j in range(n)]
+            num = [all(re.fullmatch(r'[\d.,%±–\-\s*()]+|–|', r[j]) for r in rows) for j in range(n)]
             spec = ''.join('c' if num[j] and j else 'l' for j in range(n))
             lens = [max(len(r[j]) for r in [head] + rows) for j in range(n)]
             total = sum(lens)
-            # tables that would not fit: let the long text columns wrap (tabularx X columns) at the full width
-            fit = 120 if wide else 58
-            use_x = total > fit
-            if use_x:
-                spec = ''.join(('>{\\raggedright\\arraybackslash}X' if not num[j] else '>{\\centering\\arraybackslash}X') if lens[j] > 18 else ('c' if num[j] and j else 'l') for j in range(n))
-                if 'X' not in spec:
-                    spec = '>{\\raggedright\\arraybackslash}X' + spec[1:]
+            # set the table at its natural width; only if that is wider than the column (or page) let the long
+            # text columns wrap (tabularx X columns). LaTeX measures the natural width, so nothing is guessed.
+            xspec = ''.join(('>{\\raggedright\\arraybackslash}X' if not num[j] else '>{\\centering\\arraybackslash}X') if lens[j] > 18 else ('c' if num[j] and j else 'l') for j in range(n))
+            if 'X' not in xspec:
+                xspec = '>{\\raggedright\\arraybackslash}X' + xspec[1:]
             body = ' \\\\\n'.join(' & '.join(tex_inline(c) for c in r) for r in rows)
-            pos = '!t' if wide else '!ht'
-            out.append(f'\\begin{{{env}}}[{pos}]\n\\caption{{{tex_inline(cap)}}}\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{4pt}}\n' +
-                       (f'\\begin{{tabularx}}{{{"\\textwidth" if wide else "\\columnwidth"}}}{{{spec}}}\n\\hline\n' if use_x else f'\\begin{{tabular}}{{{spec}}}\n\\hline\n') + ' & '.join('\\textbf{' + tex_inline(h) + '}' for h in head) +
-                       ' \\\\\n\\hline\n' + body + ' \\\\\n\\hline\n' + ('\\end{tabularx}\n' if use_x else '\\end{tabular}\n') + f'\\end{{{env}}}')
+            inner = '\\hline\n' + ' & '.join('\\textbf{' + tex_inline(h) + '}' for h in head) + ' \\\\\n\\hline\n' + body + ' \\\\\n\\hline\n'
+            target = '\\textwidth' if wide else '\\columnwidth'
+            pos = 'tp' if wide else '!htbp'
+            out.append(f'\\begin{{{env}}}[{pos}]\n\\caption{{{tex_inline(cap)}}}\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{4pt}}\n'
+                       f'\\sbox\\tvtab{{\\begin{{tabular}}{{{spec}}}\n{inner}\\end{{tabular}}}}\n'
+                       f'\\ifdim\\wd\\tvtab>{target}\\setlength{{\\tabcolsep}}{{2.5pt}}\\sbox\\tvtab{{\\begin{{tabular}}{{{spec}}}\n{inner}\\end{{tabular}}}}\\fi\n'
+                       f'\\ifdim\\wd\\tvtab>{target}\n\\begin{{tabularx}}{{{target}}}{{{xspec}}}\n{inner}\\end{{tabularx}}\n'
+                       f'\\else\\usebox\\tvtab\\fi\n\\end{{{env}}}')
     # author blocks exactly as in the IEEE conference template: name, then dept, organisation, city/country, e-mail
     ab = []
     for a in META['authors']:
@@ -164,11 +172,11 @@ def latex():
     authors_tex = '\n\\and[\\hfill\\mbox{}\\par\\vspace{4mm}\\mbox{}\\hfill]\n'.join('\n\\and\n'.join(r) for r in rows)
     if MODE == 'journal':
         names = [a[0] for a in META['authors']]
-        mails = ', '.join(a[-1] for a in META['authors'])
+        mails = ', '.join('\\protect\\url{' + a[-1] + '}' for a in META['authors'])
         nm = [tex_inline(n).replace(' ', '~') for n in names]
         authors_tex = (', '.join(nm[:-1]) + ', and ' + nm[-1] +
                        '%\n\\thanks{The authors are with the ' + tex_inline(META['authors'][0][1]) + ', ' + tex_inline(META['authors'][0][2]) +
-                       ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + tex_inline(mails) + ').' +
+                       ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + mails + ').' +
                        ''.join(' ' + tex_inline(a[0]).replace(' ', '~') + ' is an ' + tex_inline(a[1].split(',')[0]) + ' in the department.'
                                for a in META['authors'] if 'Professor' in a[1]) + '}')
     refs = '\n'.join(f'\\bibitem{{r{i + 1}}} {ref_tex(r)}' for i, r in enumerate(META['refs']))
@@ -185,6 +193,15 @@ def latex():
 \usepackage{url}
 \usepackage{array,tabularx}
 \usepackage{balance}
+\usepackage{placeins}
+\newsavebox\tvtab
+\raggedbottom
+% no page with only a line or two of text between floats: such pages become float-only pages
+\renewcommand{\textfraction}{0.2}
+\renewcommand{\topfraction}{0.8}
+\renewcommand{\dbltopfraction}{0.8}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
 \renewcommand{\arraystretch}{1.12}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
@@ -213,7 +230,7 @@ def latex():
 \section*{Acknowledgment}
 """ + tex_inline(META['ack']) + r"""
 
-""" + ('\\balance\n' if MODE != 'journal' else '') + r"""\begin{thebibliography}{00}
+""" + ('\\balance\n' if MODE != 'journal' else '\\FloatBarrier\n') + r"""\begin{thebibliography}{00}
 """ + refs + r"""
 \end{thebibliography}
 

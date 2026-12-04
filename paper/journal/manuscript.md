@@ -213,9 +213,9 @@ The difference-image check could be measured for about 70 per cent of TESS test 
 
 ## 5.5 The 95 per cent check
 
-**Table 6.** Class-conditional split conformal prediction at α = 0.05 on test stars. Coverage is that of the conformal sets. The keep, drop and person counts are the tool's calls, which also send score/check disagreements to a person.
+**Table 6.** Class-conditional split conformal prediction at α = 0.05 on test stars. Planet cov. and false cov. are the shares of planets with "planet" and of false signals with "false alarm" in their conformal set. The keep, drop and person counts are the tool's calls, which also send score/check disagreements to a person.
 
-| Mission (test signals) | Planets with "planet" in set | False signals with "false alarm" in set | Keep | Drop | Needs a person | Planets dropped |
+| Mission (test signals) | Planet cov. | False cov. | Keep | Drop | Needs a person | Planets dropped |
 |---|---|---|---|---|---|---|
 | Kepler (2,373) | 95.8% | 95.3% | 532 | 1,786 | 55 | 19 |
 | TESS (1,000) | 98.0% | 96.3% | 387 | 295 | 318 | 11 |
@@ -240,9 +240,9 @@ The comparison is not like for like. ExoMiner++ uses SPOC data-validation produc
 
 The test sets above hold 15 per cent of the Kepler stars and 40 per cent of the labelled TESS stars. To use every labelled star once as a test star, we also ran 5-fold cross-validation by star. Stars were shuffled with a fixed seed and cut into five folds. Each fold in turn was the test set; 15 per cent of the remaining stars were validation stars and the rest were training stars. Everything was refitted for each fold on these stars only. On Kepler this meant gradient boosting (5 seeds), masked pretraining and fine-tuning of the Transformer, and Mamba-2, with one seed for each neural model to keep the run to about 7 hours on 4 CPU cores. On TESS it meant gradient boosting with the Gaia numbers (5 seeds) and fine-tuning of both neural models (5 seeds each) from the Kepler-trained weights, which never saw a TESS star. The combiner and the 95 per cent check were refitted on each fold's validation stars. The scores of the five test folds were then pooled. Table 7 gives the result.
 
-**Table 7.** Five-fold cross-validation by star over all labelled signals. PR-AUC is computed on the pooled test-fold scores; the interval comes from 2,000 bootstrap resamples of stars. "Per fold" is the mean ± s.d. of the five fold PR-AUCs. Coverage is that of the 95 per cent check (α = 0.05).
+**Table 7.** Five-fold cross-validation by star over all labelled signals. PR-AUC is computed on the pooled test-fold scores; the interval comes from 2,000 bootstrap resamples of stars. "Per fold" is the mean ± s.d. of the five fold PR-AUCs. Planet cov. and false cov. are the shares of planets with "planet" and of false signals with "false alarm" in their 95 per cent check set (α = 0.05).
 
-| Mission | Signals (stars) | Combined PR-AUC (95% interval) | Per fold | GB | Mamba-2 | Transformer | Planets with "planet" in set | False signals with "false alarm" in set |
+| Mission | Signals (stars) | Combined PR-AUC (95% interval) | Per fold | GB | Mamba-2 | Transformer | Planet cov. | False cov. |
 |---|---|---|---|---|---|---|---|---|
 | Kepler | 15,737 (9,865) | 0.966 (0.960–0.971) | 0.966 ± 0.004 | 0.950 | 0.926 | 0.921 | 95.0% | 94.5% |
 | TESS | 2,502 (2,357) | 0.957 (0.949–0.964) | 0.957 ± 0.004 | 0.951 | 0.860 | 0.846 | 96.0% | 95.2% |
