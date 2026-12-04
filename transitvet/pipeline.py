@@ -128,7 +128,12 @@ def load_file(name, data, mission=None):
             m = mission or ('tess' if 'tess' in tel else 'kepler')
             fcol = 'PDCSAP_FLUX' if 'PDCSAP_FLUX' in cols else ('FLUX' if 'FLUX' in cols else 'SAP_FLUX')
             q = np.asarray(d['QUALITY']) if 'QUALITY' in cols else None
-            seg = _clean_segment(np.asarray(d['TIME'], float), np.asarray(d[fcol], float), q, m)
+            tt, ff = np.asarray(d['TIME'], float), np.asarray(d[fcol], float)
+            # a stitched file (several quarters/sectors in one table): clean each part on its own, as for CSV
+            o = np.argsort(tt); cuts = np.where(np.diff(tt[o]) > 2.0)[0] + 1
+            parts = [_clean_segment(a, b, None if q is None else c, m)
+                     for a, b, c in zip(np.split(tt[o], cuts), np.split(ff[o], cuts), np.split(q[o] if q is not None else np.zeros(tt.size), cuts))]
+            segs_f = [x for x in parts if x]
             cen = None
             if 'MOM_CENTR1' in cols and 'MOM_CENTR2' in cols:
                 cen = _cen_segment(d['TIME'], d[fcol], d['MOM_CENTR1'], d['MOM_CENTR2'], q, m)
@@ -136,7 +141,7 @@ def load_file(name, data, mission=None):
             kid = hdr.get('KEPLERID') or hdr.get('TICID')
             if kid:
                 obj = f"{'KIC' if hdr.get('KEPLERID') else 'TIC'} {int(kid)}"
-        return ([seg] if seg else []), dict(target=str(obj), mission=m, n_files=1, source=f'uploaded {name}', _cen=[cen] if cen else [])
+        return segs_f, dict(target=str(obj), mission=m, n_files=1, source=f'uploaded {name}', _cen=[cen] if cen else [])
     import pandas as pd
     df = pd.read_csv(io.BytesIO(data), sep=None, engine='python', comment='#')
     cols = {c.lower().strip(): c for c in df.columns}
