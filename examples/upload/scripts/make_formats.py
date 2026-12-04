@@ -25,8 +25,8 @@ for path in sorted(glob.glob(os.path.join(SRC, '*.csv'))):
     kepler = kind == 'KIC'
     # FITS
     cols = [fits.Column(name='TIME', format='D', unit='BKJD' if kepler else 'BTJD', array=df['time'].values),
-            fits.Column(name='PDCSAP_FLUX', format='E', array=df['flux'].values.astype(np.float32)),
-            fits.Column(name='PDCSAP_FLUX_ERR', format='E', array=df['flux_err'].values.astype(np.float32)),
+            fits.Column(name='PDCSAP_FLUX', format='D', array=df['flux'].values),
+            fits.Column(name='PDCSAP_FLUX_ERR', format='D', array=df['flux_err'].values),
             fits.Column(name='QUALITY', format='J', array=np.zeros(len(df), np.int32))]
     p = fits.PrimaryHDU()
     p.header['TELESCOP'] = 'Kepler' if kepler else 'TESS'
