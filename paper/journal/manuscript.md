@@ -1,7 +1,7 @@
 ---
 title: "TransitVet: Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning"
 author:
-  - "Girinath A, Akilan S, Misham Samuel Daystar, Sachin Sarlin K R S, and R. A. Rakhi"
+  - "Girinath A, Sachin Sarlin K R S, Akilan S, Misham Samuel Daystar, and R. A. Rakhi"
   - "Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India [CHECK affiliation wording and emails]"
 date: "Manuscript draft, 17 November 2026"
 ---

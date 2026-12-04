@@ -158,7 +158,10 @@ def latex():
         name, dept, org, city, mail = a
         ab.append('\\IEEEauthorblockN{' + tex_inline(name) + '}\n\\IEEEauthorblockA{\\textit{' + tex_inline(dept) + '} \\\\\n\\textit{' +
                   tex_inline(org) + '}\\\\\n' + tex_inline(city) + ' \\\\\n' + tex_inline(mail) + '}')
-    authors_tex = '\n\\and\n'.join(ab)
+    # three blocks per row, each row centred with equal gaps (the long college name goes on two lines so three fit across)
+    ab = [b.replace('Institute of Technology and Sciences}', 'Institute of Technology}\\\\\n\\textit{and Sciences}') for b in ab]
+    rows = [ab[i:i + 3] for i in range(0, len(ab), 3)]
+    authors_tex = '\n\\and[\\hfill\\mbox{}\\par\\vspace{4mm}\\mbox{}\\hfill]\n'.join('\n\\and\n'.join(r) for r in rows)
     if MODE == 'journal':
         names = [a[0] for a in META['authors']]
         mails = ', '.join(a[-1] for a in META['authors'])
