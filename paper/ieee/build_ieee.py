@@ -8,7 +8,12 @@ Run:  python3 build_ieee.py && pdflatex transitvet_ieee && pdflatex transitvet_i
 import re, os, copy, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = open(os.path.join(HERE, 'ieee.md'), encoding='utf-8').read()
+# IEEE_MODE=journal builds the IEEE journal (Transactions) layout from another source file into another folder
+MODE = os.environ.get('IEEE_MODE', 'conference')
+SRC_PATH = os.environ.get('IEEE_SRC', os.path.join(HERE, 'ieee.md'))
+OUT_DIR = os.environ.get('IEEE_OUT_DIR', HERE)
+OUT_NAME = os.environ.get('IEEE_OUT_NAME', 'transitvet_ieee')
+SRC = open(SRC_PATH, encoding='utf-8').read()
 
 
 # ---------------- parse ----------------
@@ -33,6 +38,8 @@ def parse(src):
             meta['abstract'] = l[9:]
         elif l.startswith('KEYWORDS|'):
             meta['keywords'] = l[9:]
+        elif l.startswith('SHORT|'):
+            meta['short'] = l[6:]
         elif l.startswith('ACK|'):
             meta['ack'] = l[4:]
         elif l.startswith('REF|'):
@@ -79,8 +86,9 @@ def tex_inline(t):
     t = re.sub(r'\[(\d+)\]', r'\\cite{r\1}', t)
     t = t.replace('\\cite{r', '\\cite{r')
     t = re.sub(r'(\d)×10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)', lambda m: m.group(1) + '$\\times10^{-' + m.group(2).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')) + '}$', t)
+    t = re.sub(r'10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)', lambda m: '$10^{-' + m.group(1).translate(str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹', '0123456789')) + '}$', t)
     rep = {'±': '$\\pm$', 'α': '$\\alpha$', '×': '$\\times$', '−': '$-$', '–': '--', 'µ': '$\\mu$', 'ō': '\\={o}',
-           'á': "\\'a", '≥': '$\\geq$'}
+           'á': "\\'a", '≥': '$\\geq$', '≤': '$\\leq$', 'σ': '$\\sigma$', '≈': '$\\approx$', '→': '$\\rightarrow$'}
     for a, b in rep.items():
         t = t.replace(a, b)
     t = re.sub(r'^\[', '{[}', t)
@@ -94,13 +102,24 @@ def ref_tex(r):
 
 def latex():
     out = []
+    first_par = [False]
     for kind, d in BLOCKS:
         if kind == 'h1':
-            out.append(f'\\section{{{tex_inline(d)}}}')
+            if d.lower().startswith('appendix'):
+                title = d.split(':', 1)[1].strip() if ':' in d else d
+                out.append('\\appendices\n' + f'\\section{{{tex_inline(title)}}}')
+            else:
+                out.append(f'\\section{{{tex_inline(d)}}}')
+            first_par[0] = MODE == 'journal' and len(out) == 1
         elif kind == 'h2':
             out.append(f'\\subsection{{{tex_inline(d)}}}')
         elif kind == 'p':
-            out.append(tex_inline(d) + '\n')
+            t = tex_inline(d)
+            if first_par[0]:            # IEEE journal template: drop cap on the first word of the paper
+                w, rest = (t.split(' ', 1) + [''])[:2]
+                t = '\\IEEEPARstart{' + w[0] + '}{' + w[1:] + '} ' + rest
+                first_par[0] = False
+            out.append(t + '\n')
         elif kind == 'ul':
             out.append('\\begin{itemize}\n' + '\n'.join('\\item ' + tex_inline(x) for x in d) + '\n\\end{itemize}')
         elif kind == 'fig':
@@ -119,11 +138,20 @@ def latex():
             env = 'table*' if wide else 'table'
             num = [all(re.fullmatch(r'[\d.,%±–\-\s*]+|–|', r[j]) for r in rows) for j in range(n)]
             spec = ''.join('c' if num[j] and j else 'l' for j in range(n))
+            lens = [max(len(r[j]) for r in [head] + rows) for j in range(n)]
+            total = sum(lens)
+            # tables that would not fit: let the long text columns wrap (tabularx X columns) at the full width
+            fit = 120 if wide else 58
+            use_x = total > fit
+            if use_x:
+                spec = ''.join(('>{\\raggedright\\arraybackslash}X' if not num[j] else '>{\\centering\\arraybackslash}X') if lens[j] > 18 else ('c' if num[j] and j else 'l') for j in range(n))
+                if 'X' not in spec:
+                    spec = '>{\\raggedright\\arraybackslash}X' + spec[1:]
             body = ' \\\\\n'.join(' & '.join(tex_inline(c) for c in r) for r in rows)
             pos = '!t' if wide else '!ht'
-            out.append(f'\\begin{{{env}}}[{pos}]\n\\caption{{{tex_inline(cap)}}}\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{4pt}}\n'
-                       f'\\begin{{tabular}}{{{spec}}}\n\\hline\n' + ' & '.join('\\textbf{' + tex_inline(h) + '}' for h in head) +
-                       ' \\\\\n\\hline\n' + body + ' \\\\\n\\hline\n\\end{tabular}\n' + f'\\end{{{env}}}')
+            out.append(f'\\begin{{{env}}}[{pos}]\n\\caption{{{tex_inline(cap)}}}\n\\centering\\footnotesize\\setlength{{\\tabcolsep}}{{4pt}}\n' +
+                       (f'\\begin{{tabularx}}{{{"\\textwidth" if wide else "\\columnwidth"}}}{{{spec}}}\n\\hline\n' if use_x else f'\\begin{{tabular}}{{{spec}}}\n\\hline\n') + ' & '.join('\\textbf{' + tex_inline(h) + '}' for h in head) +
+                       ' \\\\\n\\hline\n' + body + ' \\\\\n\\hline\n' + ('\\end{tabularx}\n' if use_x else '\\end{tabular}\n') + f'\\end{{{env}}}')
     # author blocks exactly as in the IEEE conference template: name, then dept, organisation, city/country, e-mail
     ab = []
     for a in META['authors']:
@@ -131,8 +159,15 @@ def latex():
         ab.append('\\IEEEauthorblockN{' + tex_inline(name) + '}\n\\IEEEauthorblockA{\\textit{' + tex_inline(dept) + '} \\\\\n\\textit{' +
                   tex_inline(org) + '}\\\\\n' + tex_inline(city) + ' \\\\\n' + tex_inline(mail) + '}')
     authors_tex = '\n\\and\n'.join(ab)
+    if MODE == 'journal':
+        names = [a[0] for a in META['authors']]
+        mails = ', '.join(a[-1] for a in META['authors'])
+        nm = [tex_inline(n).replace(' ', '~') for n in names]
+        authors_tex = (', '.join(nm[:-1]) + ', and ' + nm[-1] +
+                       '%\n\\thanks{The authors are with the ' + tex_inline(META['authors'][0][1]) + ', ' + tex_inline(META['authors'][0][2]) +
+                       ', ' + tex_inline(META['authors'][0][3]) + ' (e-mail: ' + tex_inline(mails) + ').}')
     refs = '\n'.join(f'\\bibitem{{r{i + 1}}} {ref_tex(r)}' for i, r in enumerate(META['refs']))
-    return r"""\documentclass[conference,a4paper]{IEEEtran}
+    return r"""\documentclass[""" + ("journal" if MODE == "journal" else "conference") + r""",a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
 % The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
 \usepackage{cite}
@@ -143,6 +178,7 @@ def latex():
 \usepackage{xcolor}
 \usepackage[utf8]{inputenc}
 \usepackage{url}
+\usepackage{array,tabularx}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -150,6 +186,10 @@ def latex():
 \title{""" + tex_inline(META['title']) + r"""}
 
 \author{""" + authors_tex + r"""}
+""" + (r"""
+\markboth{Manuscript submitted for review}%
+{""" + tex_inline(META['authors'][0][0].split()[0]) + r""" \MakeLowercase{\textit{et al.}}: """ + tex_inline(META.get('short', 'TransitVet')) + r"""}
+""" if MODE == 'journal' else '') + r"""
 
 \maketitle
 
@@ -174,7 +214,7 @@ def latex():
 """
 
 
-open(os.path.join(HERE, 'transitvet_ieee.tex'), 'w', encoding='utf-8').write(latex())
+open(os.path.join(OUT_DIR, OUT_NAME + '.tex'), 'w', encoding='utf-8').write(latex())
 print('tex ok')
 
 
@@ -244,7 +284,7 @@ def build_docx(template, out):
     r = p.add_run('Keywords—'); r.bold = True; r.italic = True
     r = p.add_run(META['keywords']); r.bold = True; r.italic = True
 
-    figdir = os.path.join(HERE, 'figures')
+    figdir = os.path.join(OUT_DIR, 'figures')
     for kind, dd in BLOCKS:
         if kind == 'h1':
             runs(para('Heading1'), dd)
@@ -315,5 +355,5 @@ def build_docx(template, out):
 if __name__ == '__main__':
     tpl = os.path.join(HERE, 'ieee_template.docx')
     if os.path.exists(tpl):
-        build_docx(tpl, os.path.join(HERE, 'transitvet_ieee.docx'))
+        build_docx(tpl, os.path.join(OUT_DIR, OUT_NAME + '.docx'))
         print('docx ok')

@@ -9,6 +9,7 @@
 \usepackage{xcolor}
 \usepackage[utf8]{inputenc}
 \usepackage{url}
+\usepackage{array,tabularx}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -44,6 +45,7 @@ sachinsarlin@karunya.edu.in}
 \textit{Karunya Institute of Technology and Sciences}\\
 Coimbatore, India \\
 rakhira@karunya.edu.in}}
+
 
 \maketitle
 
@@ -111,7 +113,7 @@ All splits are by star: every signal of a star goes to the same part. Signals on
 \begin{table}[!ht]
 \caption{Data Sets and Split by Star}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccl}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xcc>{\raggedright\arraybackslash}X}
 \hline
 \textbf{Set} & \textbf{Signals} & \textbf{Stars} & \textbf{Split (train / val / test)} \\
 \hline
@@ -119,7 +121,7 @@ Kepler DR24 & 15,737 & 9,865 & 11,053 / 2,311 / 2,373 \\
 TESS labelled & 2,502 & 2,357 & 1,243 / 259 / 1,000 \\
 TESS open (unlabelled) & 4,408 & 4,294 & scored only \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 The Kepler test set holds 519 planet candidates and 1,854 false signals on 1,480 stars. The TESS test set holds 542 planets and 458 false signals on 943 stars. TESS uses a 40\% test share so that its results have usable error bars.
 
@@ -192,7 +194,7 @@ Table IV shows that for the neural models, training on Kepler and fine-tuning on
 \begin{table}[!ht]
 \caption{TESS Test PR-AUC (1,000 Signals; Random = 0.542)}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccc}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xccc}
 \hline
 \textbf{Model} & \textbf{Kepler, unchanged} & \textbf{Fine-tuned} & \textbf{TESS only} \\
 \hline
@@ -201,7 +203,7 @@ AstroNet CNN & 0.835 & 0.858 & 0.822 \\
 Transformer, pretrained & 0.819 & 0.842 & 0.795 \\
 Mamba-2 & 0.840 & 0.852 & 0.808 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 On TESS, star context does most of the work: planet size and contamination alone lift GB from 0.883 to 0.940, and the 13 Gaia numbers lift it to 0.947. The combined score reaches 0.950 (95\% interval 0.933--0.964). With Gaia, false signals rejected at the 0.5 rule rise from 363 to 382 of 458, while planets kept go from 492 to 493 of 542. The difference-image check flags 113 of 458 false signals but only 19 of 542 planets; used as a rule, it moves 19 of the 76 false signals called candidates to uncertain, at the cost of 16 of 493 planet candidates.
 
@@ -287,7 +289,7 @@ To check the released tool as a user runs it, we analysed 48 held-out test stars
 \begin{table}[!ht]
 \caption{End-to-End Run of the Released Tool on 48 Unseen Test Stars}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccc}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xccccc}
 \hline
 \textbf{Label} & \textbf{Signals} & \textbf{Found} & \textbf{Candidate} & \textbf{Uncertain} & \textbf{False alarm} \\
 \hline
@@ -296,7 +298,7 @@ Kepler false pos. & 15 & 8 & 0 & 1 & 7 \\
 TESS planets & 20 & 17 & 13 & 3 & 1 \\
 TESS false pos. & 16 & 15 & 1 & 4 & 10 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 \section{Discussion}
 The results show that a light, open pipeline can reach PR-AUC values close to a large published system when star context is added, and that a split by star gives more realistic numbers than a split by signal. On TESS, gradient boosting with star context does most of the work; the TESS combiner gives Mamba-2 a weight of only 0.01. Newer architectures (Transformer, Mamba-2) did not beat the CNN at this data size; we ship Mamba-2 for its small size and equal combined performance, not because it is better on its own.
