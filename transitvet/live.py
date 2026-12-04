@@ -10,6 +10,15 @@ from . import anim, plots
 from .pipeline import MAX_SIGNALS as MAXS
 from .plots import plt, ICE, STAR, MUTE, INK, COL
 
+def html_frame(html, height):
+    """Show an HTML page in an iframe: st.iframe on current Streamlit (components.html is deprecated), else the old call."""
+    import streamlit as st
+    if hasattr(st, 'iframe'):
+        return st.iframe(html, height=max(int(height), 1))
+    import streamlit.components.v1 as components
+    return components.html(html, height=height, scrolling=False)
+
+
 STAGES = [('download', 'Download', 'Fetch the light curve from NASA MAST'),
           ('clean', 'Clean', 'Drop flagged points, join the pieces'),
           ('flatten', 'Flatten', "Take out the star's slow drift"),
@@ -123,9 +132,8 @@ class LiveView:
         self.replay_clock = None    # set when a saved run is replayed: shows the original run's elapsed time
         self.set('download', 'Asking NASA MAST for every light curve of this star. Bigger stars with years of data take longer.')
         try:   # bring the live view into sight (same-origin iframe; harmless if it fails)
-            import streamlit.components.v1 as components
-            components.html("<script>setTimeout(()=>{const d=window.parent.document;const e=[...d.querySelectorAll('.lv-track')].pop();"
-                            "if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)</script>", height=0)
+            html_frame("<script>setTimeout(()=>{const d=window.parent.document;const e=[...d.querySelectorAll('.lv-track')].pop();"
+                            "if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},400)</script>", 1)
         except Exception:
             pass
 
@@ -153,10 +161,9 @@ class LiveView:
         if wait > 0:
             time.sleep(wait)
         try:
-            import streamlit.components.v1 as components
             h = height or self.H.get(kind, 400)
             with self.anim.container():
-                components.html(anim.page(kind, title, data, h), height=anim.frame_height(h), scrolling=False)
+                html_frame(anim.page(kind, title, data, h), anim.frame_height(h))
         except Exception as e:      # the animation is a picture only: never stop an analysis because of it
             self.add(f'(animation skipped: {e})', 'warn')
             return

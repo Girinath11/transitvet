@@ -5,7 +5,6 @@ import numpy as np, pandas as pd, streamlit as st
 
 sys.path.insert(0, os.path.dirname(__file__))
 from transitvet import pipeline as P, plots, extras as E, planner as PL, ui_theme as UI, live as LV, examples as EX, sonify, system_view, sensitivity as SENS, places as PLACES
-import streamlit.components.v1 as components
 
 st.set_page_config(page_title='TransitVet', page_icon='🪐', layout='wide')
 st.markdown(UI.CSS, unsafe_allow_html=True)
@@ -171,7 +170,7 @@ def show_result(res, key):
         sv = system_view.page(res)
         if sv:
             st.markdown('**The system from above**')
-            components.html(sv, height=400)
+            LV.html_frame(sv, 400)
     _show(plots.lightcurve_figure(res))
     _detect_chance(res)
     for i, r in enumerate(res['signals'], 1):
