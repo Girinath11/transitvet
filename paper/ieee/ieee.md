@@ -179,7 +179,7 @@ TABLE|Injection-Recovery Result
 
 FIG|fig_sensitivity.png|full|Left: share of synthetic planets recovered by the search (blue, logistic fit) and recovered and called candidate (green) against expected signal-to-noise ratio. Right: each synthetic planet by period and size.
 
-The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known [CHECK]. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
+The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
 
 ## Open TESS Signals and the Web Tool
 
@@ -192,12 +192,12 @@ The Streamlit dashboard takes a star number and runs the full pipeline with a st
 To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random and not used in any earlier tool test). All 48 finished without error. Table VIII matches each labelled signal to our signals by period. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person; the combined score reaches a PR-AUC of 0.935 on these 43. The sample is small, so this is a check that the tool behaves as the test-set results predict, not a new measurement.
 
 TABLE|End-to-End Run of the Released Tool on 48 Unseen Test Stars
-| Label | Signals | Found | Candidate | Uncertain | False alarm |
+| True label | Signals | Found | Candidate | Uncertain | False alarm |
 |---|---|---|---|---|---|
-| Kepler planet cand. | 4 | 3 | 2 | 0 | 1 |
-| Kepler false pos. | 15 | 8 | 0 | 1 | 7 |
+| Kepler planets | 4 | 3 | 2 | 0 | 1 |
+| Kepler false | 15 | 8 | 0 | 1 | 7 |
 | TESS planets | 20 | 17 | 13 | 3 | 1 |
-| TESS false pos. | 16 | 15 | 1 | 4 | 10 |
+| TESS false | 16 | 15 | 1 | 4 | 10 |
 
 # Discussion
 

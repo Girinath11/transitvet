@@ -10,6 +10,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{url}
 \usepackage{array,tabularx}
+\usepackage{balance}
+\renewcommand{\arraystretch}{1.12}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -345,7 +347,7 @@ What a recovered planet was then called depends strongly on the host star:
 \item On 7 stars whose own TOI is a confirmed or known planet, 13 of 20 recovered planets were called candidates. Three more were uncertain, 4 were called false alarms, and the coverage check said keep for 14.
 \item On 10 stars whose own TOI is a false positive, only 3 of 27 were called candidates. Six were uncertain, 18 were called false alarms, and the coverage check said keep for 1.
 \end{itemize}
-We re-ran four of these cases with and without the Gaia inputs. All three models scored the injected planets low, not only the GB model that reads Gaia, and removing Gaia made the score lower, not higher. Several of these hosts are hot stars (about 7,000 to 10,000 K). There, pulsation and other eclipses may make any folded dip look less like a planet, but we have not verified this [CHECK]. One possible reading is that the models have learned that some kinds of stars rarely host planets.
+We re-ran four of these cases with and without the Gaia inputs. All three models scored the injected planets low, not only the GB model that reads Gaia, and removing Gaia made the score lower, not higher. Several of these hosts are hot stars (about 7,000 to 10,000 K). There, pulsation and other eclipses may make any folded dip look less like a planet, but we have not verified this. One possible reading is that the models have learned that some kinds of stars rarely host planets.
 
 This is a real limit. A planet around such a star may be missed by the score even when the search finds it. By size, 9 of 20 recovered planets under 4 Earth radii were called candidates, 7 of 19 between 4 and 10, and 0 of 8 between 10 and 16. The test is small (90 planets, 18 stars), and the curve is poorly constrained between signal-to-noise 7 and 15.
 

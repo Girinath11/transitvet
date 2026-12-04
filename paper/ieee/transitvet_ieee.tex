@@ -10,6 +10,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{url}
 \usepackage{array,tabularx}
+\usepackage{balance}
+\renewcommand{\arraystretch}{1.12}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -276,7 +278,7 @@ below 7.1 & 37 & 2 & 0 \\
 \caption{Left: share of synthetic planets recovered by the search (blue, logistic fit) and recovered and called candidate (green) against expected signal-to-noise ratio. Right: each synthetic planet by period and size.}
 \label{fig:sensitivity}
 \end{figure*}
-The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known [CHECK]. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
+The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
 
 \subsection{Open TESS Signals and the Web Tool}
 We scored all 4,408 TESS signals that were still open on 1 November 2026 (Fig. 6). The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72\% on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with new NASA dispositions as a forward test.
@@ -294,16 +296,16 @@ To check the released tool as a user runs it, we analysed 48 held-out test stars
 \begin{table}[!ht]
 \caption{End-to-End Run of the Released Tool on 48 Unseen Test Stars}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xccccc}
+\begin{tabular}{lccccc}
 \hline
-\textbf{Label} & \textbf{Signals} & \textbf{Found} & \textbf{Candidate} & \textbf{Uncertain} & \textbf{False alarm} \\
+\textbf{True label} & \textbf{Signals} & \textbf{Found} & \textbf{Candidate} & \textbf{Uncertain} & \textbf{False alarm} \\
 \hline
-Kepler planet cand. & 4 & 3 & 2 & 0 & 1 \\
-Kepler false pos. & 15 & 8 & 0 & 1 & 7 \\
+Kepler planets & 4 & 3 & 2 & 0 & 1 \\
+Kepler false & 15 & 8 & 0 & 1 & 7 \\
 TESS planets & 20 & 17 & 13 & 3 & 1 \\
-TESS false pos. & 16 & 15 & 1 & 4 & 10 \\
+TESS false & 16 & 15 & 1 & 4 & 10 \\
 \hline
-\end{tabularx}
+\end{tabular}
 \end{table}
 \section{Discussion}
 The results show that a light, open pipeline can reach PR-AUC values close to a large published system when star context is added, and that a split by star gives more realistic numbers than a split by signal. On TESS, gradient boosting with star context does most of the work; the TESS combiner gives Mamba-2 a weight of only 0.01. Newer architectures (Transformer, Mamba-2) did not beat the CNN at this data size; we ship Mamba-2 for its small size and equal combined performance, not because it is better on its own.
@@ -317,6 +319,7 @@ Under one strict protocol (split by star, choices on validation stars, test star
 \section*{Acknowledgment}
 We thank our guide and the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, for their support, and the ExoMiner++ team for publishing their scores. This paper uses data from the Kepler and TESS missions obtained from the MAST archive at the Space Telescope Science Institute; funding for Kepler and TESS is provided by the NASA Science Mission Directorate. It also uses the NASA Exoplanet Archive and ExoFOP, operated by the California Institute of Technology under contract with NASA, and data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
 
+\balance
 \begin{thebibliography}{00}
 \bibitem{r1} W. J. Borucki et al., ``Kepler planet-detection mission: introduction and first results,'' \textit{Science}, vol. 327, no. 5968, pp. 977--980, 2010.
 \bibitem{r2} G. R. Ricker et al., ``Transiting Exoplanet Survey Satellite,'' \textit{J. Astron. Telesc. Instrum. Syst.}, vol. 1, no. 1, p. 014003, 2015.

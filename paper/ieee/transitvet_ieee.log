@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:40
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -287,6 +287,10 @@ Package: tabularx 2023/07/08 v2.11c `tabularx' package (DPC)
 \TX@cols=\count284
 \TX@ftn=\toks27
 )
+(/usr/share/texlive/texmf-dist/tex/latex/preprint/balance.sty
+Package: balance 1999/02/23 4.3 (PWD)
+\oldvsize=\dimen182
+)
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count285
@@ -295,32 +299,32 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 (./transitvet_ieee.aux)
 \openout1 = `transitvet_ieee.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 15.
-LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 17.
+LaTeX Font Info:    ... okay on input line 17.
 
 -- Lines per column: 56 (exact).
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count286
-\scratchdimen=\dimen182
+\scratchdimen=\dimen183
 \scratchbox=\box58
 \nofMPsegments=\count287
 \nofMParguments=\count288
 \everyMPshowfont=\toks28
 \MPscratchCnt=\count289
-\MPscratchDim=\dimen183
+\MPscratchDim=\dimen184
 \MPnumerator=\count290
 \makeMPintoPDFobject=\count291
 \everyMPtoPDFconversion=\toks29
@@ -333,13 +337,13 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Font Info:    Trying to load font information for U+msa on input line 73.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 75.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 73.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 75.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -355,39 +359,39 @@ Underfull \vbox (badness 1968) has occurred while \output is active []
 <figures/fig_pipeline.png, id=11, 630.55576pt x 371.10645pt>
 File: figures/fig_pipeline.png Graphic file (type png)
 <use figures/fig_pipeline.png>
-Package pdftex.def Info: figures/fig_pipeline.png  used on input line 91.
+Package pdftex.def Info: figures/fig_pipeline.png  used on input line 93.
 (pdftex.def)             Requested size: 412.80157pt x 242.95474pt.
 <figures/fig_views.png, id=13, 520.344pt x 303.534pt>
 File: figures/fig_views.png Graphic file (type png)
 <use figures/fig_views.png>
-Package pdftex.def Info: figures/fig_views.png  used on input line 106.
+Package pdftex.def Info: figures/fig_views.png  used on input line 108.
 (pdftex.def)             Requested size: 252.0pt x 147.00075pt.
- [2]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>]
+ [2] [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>]
 <figures/fig_pr_curves.png, id=26, 520.344pt x 231.264pt>
 File: figures/fig_pr_curves.png Graphic file (type png)
 <use figures/fig_pr_curves.png>
-Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 190.
+Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 192.
 (pdftex.def)             Requested size: 252.0pt x 112.00056pt.
 <figures/fig_conformal.png, id=27, 534.798pt x 195.129pt>
 File: figures/fig_conformal.png Graphic file (type png)
 <use figures/fig_conformal.png>
-Package pdftex.def Info: figures/fig_conformal.png  used on input line 232.
+Package pdftex.def Info: figures/fig_conformal.png  used on input line 234.
 (pdftex.def)             Requested size: 490.19843pt x 178.85985pt.
  [4 <./figures/fig_pr_curves.png>]
 <figures/fig_sensitivity.png, id=32, 794.97pt x 310.761pt>
 File: figures/fig_sensitivity.png Graphic file (type png)
 <use figures/fig_sensitivity.png>
-Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 275.
+Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 277.
 (pdftex.def)             Requested size: 490.19843pt x 191.62662pt.
  [5 <./figures/fig_conformal.png>]
 <figures/fig_open_signals.png, id=39, 462.528pt x 245.718pt>
 File: figures/fig_open_signals.png Graphic file (type png)
 <use figures/fig_open_signals.png>
-Package pdftex.def Info: figures/fig_open_signals.png  used on input line 286.
+Package pdftex.def Info: figures/fig_open_signals.png  used on input line 288.
 (pdftex.def)             Requested size: 252.0pt x 133.87802pt.
+
+Underfull \vbox (badness 7740) has occurred while \output is active []
+
  [6 <./figures/fig_sensitivity.png> <./figures/fig_open_signals.png>]
 
 ** Conference Paper **
@@ -400,6 +404,10 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
+
+Package balance Warning: You have called \balance in second column
+(balance)                Columns might not be balanced.
+
 [7] (./transitvet_ieee.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
@@ -407,10 +415,10 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4477 strings out of 476106
- 70246 string characters out of 5793933
- 1945975 words of memory out of 5000000
- 26440 multiletter control sequences out of 15000+600000
+ 4507 strings out of 476106
+ 70927 string characters out of 5793933
+ 1944975 words of memory out of 5000000
+ 26466 multiletter control sequences out of 15000+600000
  596202 words of font info for 108 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  57i,10n,65p,1364b,308s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -424,7 +432,7 @@ pe1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
 /times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.
 pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share
 /texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on transitvet_ieee.pdf (7 pages, 1093264 bytes).
+Output written on transitvet_ieee.pdf (7 pages, 1093118 bytes).
 PDF statistics:
  97 PDF objects out of 1000 (max. 8388607)
  53 compressed objects within 1 object stream

@@ -182,6 +182,8 @@ def latex():
 \usepackage[utf8]{inputenc}
 \usepackage{url}
 \usepackage{array,tabularx}
+\usepackage{balance}
+\renewcommand{\arraystretch}{1.12}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
@@ -209,7 +211,7 @@ def latex():
 \section*{Acknowledgment}
 """ + tex_inline(META['ack']) + r"""
 
-\begin{thebibliography}{00}
+""" + ('\\balance\n' if MODE != 'journal' else '') + r"""\begin{thebibliography}{00}
 """ + refs + r"""
 \end{thebibliography}
 
