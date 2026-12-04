@@ -1,5 +1,5 @@
-TITLE|TransitVet: Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning
-SHORT|TransitVet: Detection and Classification of Exoplanet Transit Signals
+TITLE|Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning
+SHORT|Detection and Classification of Exoplanet Transit Signals
 AUTHOR|Girinath A|Department of Electronics and Communication Engineering|Karunya Institute of Technology and Sciences|Coimbatore, India|girinatha@karunya.edu.in
 AUTHOR|Sachin Sarlin K R S|Department of Electronics and Communication Engineering|Karunya Institute of Technology and Sciences|Coimbatore, India|sachinsarlin@karunya.edu.in
 AUTHOR|Akilan S|Department of Electronics and Communication Engineering|Karunya Institute of Technology and Sciences|Coimbatore, India|akilans@karunya.edu.in
@@ -83,11 +83,7 @@ Heavy-tailed statistics are passed through a signed logarithm. A further check m
 
 - **TESS Input Catalog.** We take the star radius and the contamination ratio (light from neighbours) from the TESS Input Catalog v8.2. The planet size is estimated from the depth and the star radius.
 - **Light-position check.** The flux-weighted centroid shift during the dip is measured, and its significance and implied source offset are used as inputs. Its formal significance is inflated by correlated noise (median about 7 sigma even for Kepler planet candidates). The models learn its real scale, but user warnings use thresholds set on training signals (Kepler: shift above 10 sigma and source more than 30 arcsec away).
-- **Gaia DR2 (TESS only).** For each TESS host we query Gaia DR2 [18] at MAST within 60 arcsec. The TIC position is first moved to the Gaia epoch (2015.5) with the star's proper motion. The target is the brightest Gaia source within 3 arcsec, or within 10 arcsec for fast-moving stars. 7,815 of the 7,826 TOI hosts matched. Thirteen numbers enter the TESS model:
-  - the star's astrometric excess noise and its significance, fit quality, radial-velocity error, BP/RP colour excess and parallax signal-to-noise
-  - the number of Gaia sources within 21 and 42 arcsec (one and two TESS pixels) and the light they add
-  - the magnitude difference and distance of the brightest neighbour
-  - the dip depth the brightest neighbour would need to fake the signal (log scale)
+- **Gaia DR2 (TESS only).** For each TESS host we query Gaia DR2 [18] at MAST within 60 arcsec. The TIC position is first moved to the Gaia epoch (2015.5) with the star's proper motion. The target is the brightest Gaia source within 3 arcsec, or within 10 arcsec for fast-moving stars. 7,815 of the 7,826 TOI hosts matched. Thirteen numbers enter the TESS model: the star's astrometric excess noise and its significance, fit quality, radial-velocity error, BP/RP colour excess and parallax signal-to-noise; the number of Gaia sources within 21 and 42 arcsec (one and two TESS pixels) and the light they add; the magnitude difference and distance of the brightest neighbour; and the dip depth the brightest neighbour would need to fake the signal (log scale).
 
   We use DR2 because MAST serves it; it has no RUWE column, so excess noise stands in for it.
 - **Difference images (TESS).** For each sector we form the out-of-dip minus in-dip image from the target pixel file and fit a two-dimensional Gaussian to it. Noise is measured at fake dip times between the real ones. The offsets are combined across sectors (at most two per star). This follows the idea of the pipeline difference-image centroid test, but uses a Gaussian instead of the instrument's real point-spread model. It is used as a verdict rule, not as a score input (Section V-D).
@@ -245,7 +241,7 @@ We added 125 synthetic planets to the raw light curves of 19 held-out test stars
 We left out 31 planets with fewer than 3 dips in the data, which the search cannot find by design. We also left out 4 planets on a giant star (60 solar radii), where the injected depth corresponds to a star-sized companion and a false-alarm call is correct. That leaves 90 planets on 18 stars: 88 on 17 TESS stars and 2 on one Kepler star. Kepler runs took about 17 minutes each.
 
 TABLE|Recovery against expected signal-to-noise ratio
-| Expected SNR | Planets | Recovered | Recovered and called candidate |
+| Expected SNR | Planets | Recovered | Called candidate |
 |---|---|---|---|
 | below 3 | 6 | 0 | 0 |
 | 3–7.1 | 31 | 2 | 0 |

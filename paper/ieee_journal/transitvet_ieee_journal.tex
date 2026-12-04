@@ -16,13 +16,13 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
-\title{TransitVet: Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning}
+\title{Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning}
 
 \author{Girinath~A, Sachin~Sarlin~K~R~S, Akilan~S, Misham~Samuel~Daystar, and R.~A.~Rakhi%
 \thanks{The authors are with the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India (e-mail: girinatha@karunya.edu.in, sachinsarlin@karunya.edu.in, akilans@karunya.edu.in, mishamsamueldaystar@karunya.edu.in, rakhira@karunya.edu.in). R.~A.~Rakhi is an Assistant Professor in the department.}}
 
 \markboth{Manuscript submitted for review}%
-{Girinath \MakeLowercase{\textit{et al.}}: TransitVet: Detection and Classification of Exoplanet Transit Signals}
+{Girinath \MakeLowercase{\textit{et al.}}: Detection and Classification of Exoplanet Transit Signals}
 
 
 \maketitle
@@ -121,10 +121,8 @@ Heavy-tailed statistics are passed through a signed logarithm. A further check m
 \begin{itemize}
 \item \textbf{TESS Input Catalog.} We take the star radius and the contamination ratio (light from neighbours) from the TESS Input Catalog v8.2. The planet size is estimated from the depth and the star radius.
 \item \textbf{Light-position check.} The flux-weighted centroid shift during the dip is measured, and its significance and implied source offset are used as inputs. Its formal significance is inflated by correlated noise (median about 7 sigma even for Kepler planet candidates). The models learn its real scale, but user warnings use thresholds set on training signals (Kepler: shift above 10 sigma and source more than 30 arcsec away).
-\item \textbf{Gaia DR2 (TESS only).} For each TESS host we query Gaia DR2 \cite{r18} at MAST within 60 arcsec. The TIC position is first moved to the Gaia epoch (2015.5) with the star's proper motion. The target is the brightest Gaia source within 3 arcsec, or within 10 arcsec for fast-moving stars. 7,815 of the 7,826 TOI hosts matched. Thirteen numbers enter the TESS model:
+\item \textbf{Gaia DR2 (TESS only).} For each TESS host we query Gaia DR2 \cite{r18} at MAST within 60 arcsec. The TIC position is first moved to the Gaia epoch (2015.5) with the star's proper motion. The target is the brightest Gaia source within 3 arcsec, or within 10 arcsec for fast-moving stars. 7,815 of the 7,826 TOI hosts matched. Thirteen numbers enter the TESS model: the star's astrometric excess noise and its significance, fit quality, radial-velocity error, BP/RP colour excess and parallax signal-to-noise; the number of Gaia sources within 21 and 42 arcsec (one and two TESS pixels) and the light they add; the magnitude difference and distance of the brightest neighbour; and the dip depth the brightest neighbour would need to fake the signal (log scale).
 \end{itemize}
-- the star's astrometric excess noise and its significance, fit quality, radial-velocity error, BP/RP colour excess and parallax signal-to-noise - the number of Gaia sources within 21 and 42 arcsec (one and two TESS pixels) and the light they add - the magnitude difference and distance of the brightest neighbour - the dip depth the brightest neighbour would need to fake the signal (log scale)
-
 We use DR2 because MAST serves it; it has no RUWE column, so excess noise stands in for it.
 
 \begin{itemize}
@@ -321,7 +319,7 @@ We left out 31 planets with fewer than 3 dips in the data, which the search cann
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
 \hline
-\textbf{Expected SNR} & \textbf{Planets} & \textbf{Recovered} & \textbf{Recovered and called candidate} \\
+\textbf{Expected SNR} & \textbf{Planets} & \textbf{Recovered} & \textbf{Called candidate} \\
 \hline
 below 3 & 6 & 0 & 0 \\
 3--7.1 & 31 & 2 & 0 \\

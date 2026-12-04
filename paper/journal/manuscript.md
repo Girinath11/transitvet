@@ -1,5 +1,5 @@
 ---
-title: "TransitVet: Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning"
+title: "Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning"
 author:
   - "Girinath A, Sachin Sarlin K R S, Akilan S, Misham Samuel Daystar, and R. A. Rakhi"
   - "Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India [CHECK affiliation wording and emails]"
@@ -257,7 +257,7 @@ We left out 31 planets with fewer than 3 dips in the data, which the search cann
 
 **Table 8.** Recovery against expected signal-to-noise ratio.
 
-| Expected SNR | Planets | Recovered | Recovered and called candidate |
+| Expected SNR | Planets | Recovered | Called candidate |
 |---|---|---|---|
 | below 3 | 6 | 0 | 0 |
 | 3–7.1 | 31 | 2 | 0 |

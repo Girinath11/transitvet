@@ -156,10 +156,15 @@ authors = [l for l in ieee_src.split('\n') if l.startswith('AUTHOR|')]
 authors = [re.sub(r'\|Dept\. of ECE\|', '|Department of Electronics and Communication Engineering|', a) for a in authors]
 kw = next(l for l in ieee_src.split('\n') if l.startswith('KEYWORDS|'))
 abstract = refs_in_text(cites(' '.join(abstract.split())))
-head = [f'TITLE|{title}', 'SHORT|TransitVet: Detection and Classification of Exoplanet Transit Signals'] + authors + [f'ABSTRACT|{abstract}', kw]
+head = [f'TITLE|{title}', 'SHORT|Detection and Classification of Exoplanet Transit Signals'] + authors + [f'ABSTRACT|{abstract}', kw]
 refs = [f'REF|{REFS[k]}' for k in order]
 missing = [k for k in REFS if k not in order]
 src = '\n'.join(head) + '\n\n' + '\n'.join(out) + '\n\nACK|' + ' '.join(refs_in_text(cites(ack)).split()) + '\n\n' + '\n'.join(refs) + '\n'
+# nested sub-bullets (not supported in the IEEE build): fold them into the parent bullet as one sentence
+def fold(m):
+    items = [x.strip()[2:].strip() for x in m.group(2).strip('\n').split('\n')]
+    return m.group(1) + ' ' + '; '.join(items[:-1]) + '; and ' + items[-1] + '.'
+src = re.sub(r'(^- .*:)((?:\n  - .*)+)', fold, src, flags=re.M)
 src = re.sub(r'(\w) & (\w)', r'\1 and \2', src)
 src = re.sub(r'(\w)-([a-z])', lambda m: m.group(0), src)
 open(os.path.join(HERE, 'ieee_journal.md'), 'w', encoding='utf-8').write(src)
