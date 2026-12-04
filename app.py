@@ -9,17 +9,21 @@ import streamlit.components.v1 as components
 
 st.set_page_config(page_title='TransitVet', page_icon='🪐', layout='wide')
 st.markdown(UI.CSS, unsafe_allow_html=True)
+st.session_state['_plans_tmp'] = []     # planner rows collected during this run only (the batch tab reads them)
 
 
 with st.sidebar:
     st.header('Your telescope')
-    st.caption('Used by the follow-up planner. Default: Coimbatore, India.')
-    SITE = dict(lat=st.number_input('Latitude (°N)', -90.0, 90.0, 10.94, 0.01, key='lat'),
-                lon=st.number_input('Longitude (°E)', -180.0, 180.0, 76.74, 0.01, key='lon'),
-                height_m=st.number_input('Height above sea (m)', 0.0, 5000.0, 450.0, 10.0, key='hgt'),
-                aperture_cm=st.number_input('Telescope aperture (cm)', 5.0, 400.0, 20.0, 1.0, key='ap'),
-                tz_hours=st.number_input('Time zone (hours from UTC)', -12.0, 14.0, 5.5, 0.5, key='tz'),
-                nights=int(st.slider('Nights ahead', 1, 60, 14, key='nights')))
+    st.caption('Used by the follow-up planner. Default: Coimbatore, India. Press "Update planner" after changing a value.')
+    # a form: typing here does not rerun the page, so it can never interrupt an analysis that is running
+    with st.form('site_form', border=False):
+        SITE = dict(lat=st.number_input('Latitude (°N)', -90.0, 90.0, 10.94, 0.01, key='lat'),
+                    lon=st.number_input('Longitude (°E)', -180.0, 180.0, 76.74, 0.01, key='lon'),
+                    height_m=st.number_input('Height above sea (m)', 0.0, 5000.0, 450.0, 10.0, key='hgt'),
+                    aperture_cm=st.number_input('Telescope aperture (cm)', 5.0, 400.0, 20.0, 1.0, key='ap'),
+                    tz_hours=st.number_input('Time zone (hours from UTC)', -12.0, 14.0, 5.5, 0.5, key='tz'),
+                    nights=int(st.slider('Nights ahead', 1, 60, 14, key='nights')))
+        st.form_submit_button('Update planner', width='stretch')
     st.caption('Planning estimates only: weather, the moon, comparison stars and your camera also matter.')
     st.header('Checks')
     PIXEL = st.checkbox('Pixel check (camera images)', value=True,
@@ -29,6 +33,14 @@ with st.sidebar:
     ANIMATE = st.checkbox('Step-by-step animation', value=True,
                           help='Plays an animated scene for every step (download, flatten, search, fold, checks, models), drawn from the '
                                "star's real data. It adds about a minute; untick it to see the results as soon as they are ready.")
+
+
+def _fail(msg):
+    """Show a plain error, with the technical details folded away (copy them when reporting a problem)."""
+    import traceback
+    st.error(msg)
+    with st.expander('Technical details (copy this if you report the problem)'):
+        st.code(traceback.format_exc())
 
 
 def plan_signal(res, r):
@@ -274,15 +286,18 @@ with tab1:
             col.button(f'{tid}', key=f'ex_{tid}', help=f'{what} ({dur})', on_click=_pick, args=(tid,), width='stretch')
             col.caption(f'{what} · {dur}')
     if go and target:
+        st.session_state['_job_one'] = (target, None if mission == 'auto' else mission, st.session_state.pop('_live', False))
+    job = st.session_state.get('_job_one')
+    if job:        # kept until it finishes: if the page reruns mid-way (any click), the analysis simply starts again
+        tgt, mis, live = job
         try:
-            live = st.session_state.pop('_live', False)
-            mis = None if mission == 'auto' else mission
-            blob = None if live else (EX.saved(target) if mis is None else None) or EX.cached(target, mis, PIXEL)
+            blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
             st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
-            st.session_state['res_one'] = replay_saved(blob) if blob else analyse(P.load_star, target, mis, cache=(target, mis, PIXEL))
+            st.session_state['res_one'] = replay_saved(blob) if blob else analyse(P.load_star, tgt, mis, cache=(tgt, mis, PIXEL))
         except Exception as e:
             st.session_state.pop('res_one', None)
-            st.error(f'Could not analyse {target}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
+            _fail(f'Could not analyse {tgt}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
+        st.session_state.pop('_job_one', None)
     if 'res_one' in st.session_state:          # kept across reruns, so the result stays while you use other controls
         if st.session_state.get('res_saved'):
             a, b = st.columns([4, 1], vertical_alignment='center')
@@ -290,16 +305,30 @@ with tab1:
             a.caption((f"Someone analysed this star on this server earlier ({made}), so it opened from that run. " if was_cached else
                        f"This example opened from a saved run of the full analysis ({made}), so you don't wait. ") + 'Same code and models as a live run.')
             b.button('Run it live', key='run_live', on_click=lambda: st.session_state.update(_live=True, _go=True), width='stretch')
-        show_result(st.session_state['res_one'], 'one')
+        try:
+            show_result(st.session_state['res_one'], 'one')
+        except Exception as e:
+            _fail(f'Could not show the result: {e}')
     st.divider()
     up = st.file_uploader('...or upload one light-curve file (Kepler/TESS FITS, or CSV with time and flux columns)',
                           type=['fits', 'fit', 'csv', 'txt'], key='one_up')
     up_m = st.selectbox('Mission of the uploaded file (CSV only; a KIC or TIC number in the file name sets it for you)', ['kepler', 'tess'], key='one_m')
     if up is not None and st.button('Analyse file'):
+        st.session_state['_job_file'] = (up.name, up.getvalue(), up_m if up.name.lower().endswith(('csv', 'txt')) else None)
+    job = st.session_state.get('_job_file')
+    if job:        # the file is kept with the job, so a rerun (any click) restarts it instead of losing it
         try:
-            show_result(analyse(P.load_file, up.name, up.getvalue(), up_m if up.name.lower().endswith(('csv', 'txt')) else None), 'file')
+            st.session_state['res_file'] = analyse(P.load_file, *job)
         except Exception as e:
-            st.error(f'Could not analyse {up.name}: {e}')
+            st.session_state.pop('res_file', None)
+            _fail(f'Could not analyse {job[0]}: {e}')
+        st.session_state.pop('_job_file', None)
+    if 'res_file' in st.session_state:         # kept across reruns, like the star result above
+        try:
+            show_result(st.session_state['res_file'], 'file')
+        except Exception as e:
+            _fail(f'Could not show the result: {e}')
+        st.button('Clear this result', key='clear_file', on_click=lambda: st.session_state.pop('res_file', None))
 
 with tab2:
     st.write('Analyse many stars at once: paste star IDs (one per line), or upload several light-curve files or a ZIP of them.')
@@ -324,7 +353,7 @@ with tab2:
                 if t is not None:
                     tables.append(t)
             except Exception as e:
-                st.error(f'{name}: {e}')
+                _fail(f'{name}: {e}')
             bar.progress((k + 1) / max(len(jobs), 1))
         if tables:
             allt = pd.concat(tables).sort_values('p_main', ascending=False)
