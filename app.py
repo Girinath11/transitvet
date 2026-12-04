@@ -1,5 +1,5 @@
 """TransitVet dashboard.  Run:  streamlit run app.py"""
-import gc, json, os, sys, io, zipfile
+import gc, json, os, sys, io, time, zipfile
 os.environ.setdefault('TV_LAZY_MODELS', '1')   # load only the networks a star needs (less memory, e.g. on Streamlit Cloud)
 import numpy as np, pandas as pd, streamlit as st
 
@@ -312,39 +312,46 @@ with tab1:
     nav = st.empty()       # filled below once a result is on screen (also right after an analysis finishes)
     if go and target:
         st.session_state['_job_one'] = (target, None if mission == 'auto' else mission, st.session_state.pop('_live', False))
-    job = st.session_state.get('_job_one')
-    if job:        # kept until it finishes or is stopped: if the page reruns mid-way, the analysis starts again
-        tgt, mis, live = job
-        stop_ph = st.empty()
-        stop_ph.button(f'⏹ Stop analysing {tgt}', key='stop_one', on_click=_stop_one,
-                  help='Stops this analysis at the next step. Nothing is lost; you can start it again later.')
-        try:
-            blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
-            st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
-            st.session_state['res_one'] = replay_saved(blob) if blob else analyse(P.load_star, tgt, mis, cache=(tgt, mis, PIXEL))
-        except Exception as e:
-            st.session_state.pop('res_one', None)
-            _fail(f'Could not analyse {tgt}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
-        st.session_state.pop('_job_one', None)
-        stop_ph.empty()
-    if 'res_one' in st.session_state:
-        # a result is on screen: go back to the start page, or open another example star straight away
-        with nav.container():
-            b1, b2 = st.columns([1, 4], vertical_alignment='top')
-            b1.button('← Back to start', key='back_one', on_click=_back_one, width='stretch')
-            with b2.expander('Try another example star', expanded=False):
-                _examples()
-    if 'res_one' in st.session_state:          # kept across reruns, so the result stays while you use other controls
-        if st.session_state.get('res_saved'):
-            a, b = st.columns([4, 1], vertical_alignment='center')
-            made, was_cached = st.session_state['res_saved']
-            a.caption((f"Someone analysed this star on this server earlier ({made}), so it opened from that run. " if was_cached else
-                       f"This example opened from a saved run of the full analysis ({made}), so you don't wait. ") + 'Same code and models as a live run.')
-            b.button('Run it live', key='run_live', on_click=lambda: st.session_state.update(_live=True, _go=True), width='stretch')
-        try:
-            show_result(st.session_state['res_one'], 'one')
-        except Exception as e:
-            _fail(f'Could not show the result: {e}')
+    # one slot for the running analysis AND the result: a new run replaces the old result at once
+    # (otherwise the old result stays on screen, greyed out, under the new analysis until it finishes)
+    area_one = st.empty()
+    if st.session_state.get('_job_one'):
+        area_one.empty()          # drop the old result's elements before the new run starts drawing
+        time.sleep(0.05)
+    with area_one.container():
+        job = st.session_state.get('_job_one')
+        if job:        # kept until it finishes or is stopped: if the page reruns mid-way, the analysis starts again
+            tgt, mis, live = job
+            stop_ph = st.empty()
+            stop_ph.button(f'⏹ Stop analysing {tgt}', key='stop_one', on_click=_stop_one,
+                      help='Stops this analysis at the next step. Nothing is lost; you can start it again later.')
+            try:
+                blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
+                st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
+                st.session_state['res_one'] = replay_saved(blob) if blob else analyse(P.load_star, tgt, mis, cache=(tgt, mis, PIXEL))
+            except Exception as e:
+                st.session_state.pop('res_one', None)
+                _fail(f'Could not analyse {tgt}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
+            st.session_state.pop('_job_one', None)
+            stop_ph.empty()
+        if 'res_one' in st.session_state:
+            # a result is on screen: go back to the start page, or open another example star straight away
+            with nav.container():
+                b1, b2 = st.columns([1, 4], vertical_alignment='top')
+                b1.button('← Back to start', key='back_one', on_click=_back_one, width='stretch')
+                with b2.expander('Try another example star', expanded=False):
+                    _examples()
+        if 'res_one' in st.session_state:          # kept across reruns, so the result stays while you use other controls
+            if st.session_state.get('res_saved'):
+                a, b = st.columns([4, 1], vertical_alignment='center')
+                made, was_cached = st.session_state['res_saved']
+                a.caption((f"Someone analysed this star on this server earlier ({made}), so it opened from that run. " if was_cached else
+                           f"This example opened from a saved run of the full analysis ({made}), so you don't wait. ") + 'Same code and models as a live run.')
+                b.button('Run it live', key='run_live', on_click=lambda: st.session_state.update(_live=True, _go=True), width='stretch')
+            try:
+                show_result(st.session_state['res_one'], 'one')
+            except Exception as e:
+                _fail(f'Could not show the result: {e}')
     st.divider()
     up = st.file_uploader('...or upload one light-curve file (Kepler/TESS FITS, or CSV with time and flux columns)',
                           type=['fits', 'fit', 'csv', 'txt'], key='one_up')
@@ -353,25 +360,32 @@ with tab1:
         st.session_state['_job_file'] = (up.name, up.getvalue(), up_m if up.name.lower().endswith(('csv', 'txt')) else None)
     if st.session_state.pop('_stopped_file', None):
         st.info('Analysis of the file stopped.')
-    job = st.session_state.get('_job_file')
-    if job:        # the file is kept with the job, so a rerun (any click) restarts it instead of losing it
-        stop_fph = st.empty()
-        stop_fph.button(f'⏹ Stop analysing {job[0]}', key='stop_file',
-                  on_click=lambda: (st.session_state.pop('_job_file', None), st.session_state.update(_stopped_file=True)),
-                  help='Stops this analysis at the next step.')
-        try:
-            st.session_state['res_file'] = analyse(P.load_file, *job)
-        except Exception as e:
-            st.session_state.pop('res_file', None)
-            _fail(f'Could not analyse {job[0]}: {e}')
-        st.session_state.pop('_job_file', None)
-        stop_fph.empty()
-    if 'res_file' in st.session_state:         # kept across reruns, like the star result above
-        try:
-            show_result(st.session_state['res_file'], 'file')
-        except Exception as e:
-            _fail(f'Could not show the result: {e}')
-        st.button('Clear this result', key='clear_file', on_click=lambda: st.session_state.pop('res_file', None))
+    # one slot for the running analysis AND the result: a new run replaces the old result at once
+    # (otherwise the old result stays on screen, greyed out, under the new analysis until it finishes)
+    area_file = st.empty()
+    if st.session_state.get('_job_file'):
+        area_file.empty()          # drop the old result's elements before the new run starts drawing
+        time.sleep(0.05)
+    with area_file.container():
+        job = st.session_state.get('_job_file')
+        if job:        # the file is kept with the job, so a rerun (any click) restarts it instead of losing it
+            stop_fph = st.empty()
+            stop_fph.button(f'⏹ Stop analysing {job[0]}', key='stop_file',
+                      on_click=lambda: (st.session_state.pop('_job_file', None), st.session_state.update(_stopped_file=True)),
+                      help='Stops this analysis at the next step.')
+            try:
+                st.session_state['res_file'] = analyse(P.load_file, *job)
+            except Exception as e:
+                st.session_state.pop('res_file', None)
+                _fail(f'Could not analyse {job[0]}: {e}')
+            st.session_state.pop('_job_file', None)
+            stop_fph.empty()
+        if 'res_file' in st.session_state:         # kept across reruns, like the star result above
+            try:
+                show_result(st.session_state['res_file'], 'file')
+            except Exception as e:
+                _fail(f'Could not show the result: {e}')
+            st.button('Clear this result', key='clear_file', on_click=lambda: st.session_state.pop('res_file', None))
 
 with tab2:
     st.write('Analyse many stars at once: paste star IDs (one per line), or upload several light-curve files or a ZIP of them.')
