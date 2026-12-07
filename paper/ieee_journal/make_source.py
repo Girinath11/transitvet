@@ -140,6 +140,8 @@ while i < len(lines):
         while i < len(lines) and lines[i].startswith('|'):
             out.append(refs_in_text(cites(lines[i]))); i += 1
         continue
+    elif l.startswith('EQ|'):
+        out.append(l)                       # display equation: passed through unchanged
     elif l.startswith('!['):
         m = re.match(r'!\[(.*)\]\(\.\./figures/(.+?)\)', l)
         cap, f = m.group(1), m.group(2)

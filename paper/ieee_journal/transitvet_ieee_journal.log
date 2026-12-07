@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  4 DEC 2026 14:57
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  7 DEC 2026 04:19
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -304,20 +304,20 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 (./transitvet_ieee_journal.aux)
 \openout1 = `transitvet_ieee_journal.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
-LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 28.
+LaTeX Font Info:    ... okay on input line 28.
 
 -- Lines per column: 58 (exact).
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
@@ -342,13 +342,13 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Font Info:    Trying to load font information for U+msa on input line 37.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 39.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 37.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 39.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -361,68 +361,89 @@ f-dist/fonts/enc/dvips/base/8r.enc}
 <figures/fig_pipeline.png, id=10, 630.55576pt x 371.10645pt>
 File: figures/fig_pipeline.png Graphic file (type png)
 <use figures/fig_pipeline.png>
-Package pdftex.def Info: figures/fig_pipeline.png  used on input line 119.
+Package pdftex.def Info: figures/fig_pipeline.png  used on input line 122.
 (pdftex.def)             Requested size: 412.80157pt x 242.95474pt.
 <figures/fig_views.png, id=12, 520.344pt x 303.534pt>
 File: figures/fig_views.png Graphic file (type png)
 <use figures/fig_views.png>
-Package pdftex.def Info: figures/fig_views.png  used on input line 131.
+Package pdftex.def Info: figures/fig_views.png  used on input line 134.
 (pdftex.def)             Requested size: 252.0pt x 147.00075pt.
  [2] [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>]
-Underfull \hbox (badness 1796) in paragraph at lines 233--234
+Underfull \hbox (badness 2253) in paragraph at lines 241--243
+\OT1/ptm/m/n/10 Here $\OML/cmm/m/it/10 ^^N$ \OT1/ptm/m/n/10 is the frac-tional 
+depth, $\OML/cmm/m/it/10 P$ \OT1/ptm/m/n/10 the pe-riod, $\OML/cmm/m/it/10 t[]$
+ \OT1/ptm/m/n/10 the
+ []
+
+
+Underfull \hbox (badness 6792) in paragraph at lines 241--243
+\OT1/ptm/m/n/10 mid-time of a dip, $\OML/cmm/m/it/10 D$ \OT1/ptm/m/n/10 the du-
+ra-tion, and $\OML/cmm/m/it/10 ^^^\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 t\OT1/cmr/m
+/n/10 ) =
+ []
+
+
+Underfull \hbox (badness 6252) in paragraph at lines 241--243
+[] \OMS/cmsy/m/n/10 ^^@ \OT1/cmr/m/n/10 1\OML/cmm/m/it/10 =\OT1/cmr/m/n/10 2$ \
+OT1/ptm/m/n/10 the or-bital phase in
+ []
+
+[4] [5]
+Underfull \hbox (badness 1796) in paragraph at lines 399--400
 []\OT1/ptm/b/n/10 Cross-validation. \OT1/ptm/m/n/10 As an ex-tra check, [] cros
 s-
  []
 
-[4]
-<figures/fig_pr_curves.png, id=33, 520.344pt x 231.264pt>
+[6]
+<figures/fig_pr_curves.png, id=46, 520.344pt x 231.264pt>
 File: figures/fig_pr_curves.png Graphic file (type png)
 <use figures/fig_pr_curves.png>
-Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 292.
+Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 458.
 (pdftex.def)             Requested size: 490.19843pt x 217.87515pt.
 
-Underfull \hbox (badness 1509) in paragraph at lines 377--378
+Underfull \hbox (badness 1509) in paragraph at lines 543--544
 []\OT1/ptm/m/n/10 The tool's TESS mod-els are the fine-tuned net-works
  []
 
-<figures/fig_conformal.png, id=34, 534.798pt x 195.129pt>
+<figures/fig_conformal.png, id=47, 534.798pt x 195.129pt>
 File: figures/fig_conformal.png Graphic file (type png)
 <use figures/fig_conformal.png>
-Package pdftex.def Info: figures/fig_conformal.png  used on input line 425.
+Package pdftex.def Info: figures/fig_conformal.png  used on input line 591.
 (pdftex.def)             Requested size: 490.19843pt x 178.85985pt.
-[5] [6 <./figures/fig_pr_curves.png>] [7 <./figures/fig_conformal.png>]
-<figures/fig_sensitivity.png, id=48, 794.97pt x 310.761pt>
+[7] [8 <./figures/fig_pr_curves.png>]
+<figures/fig_sensitivity.png, id=57, 794.97pt x 310.761pt>
 File: figures/fig_sensitivity.png Graphic file (type png)
 <use figures/fig_sensitivity.png>
-Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 529.
+Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 695.
 (pdftex.def)             Requested size: 490.19843pt x 191.62662pt.
-<figures/fig_open_signals.png, id=49, 462.528pt x 245.718pt>
+ [9 <./figures/fig_conformal.png>]
+<figures/fig_open_signals.png, id=62, 462.528pt x 245.718pt>
 File: figures/fig_open_signals.png Graphic file (type png)
 <use figures/fig_open_signals.png>
-Package pdftex.def Info: figures/fig_open_signals.png  used on input line 552.
+Package pdftex.def Info: figures/fig_open_signals.png  used on input line 718.
 (pdftex.def)             Requested size: 252.0pt x 133.87802pt.
 
-[8] [9 <./figures/fig_sensitivity.png> <./figures/fig_open_signals.png>]
-<figures/fig_reliability.png, id=58, 578.16pt x 260.172pt>
+[10 <./figures/fig_sensitivity.png>] [11 <./figures/fig_open_signals.png>]
+<figures/fig_reliability.png, id=71, 578.16pt x 260.172pt>
 File: figures/fig_reliability.png Graphic file (type png)
 <use figures/fig_reliability.png>
-Package pdftex.def Info: figures/fig_reliability.png  used on input line 731.
+Package pdftex.def Info: figures/fig_reliability.png  used on input line 897.
 (pdftex.def)             Requested size: 490.19843pt x 220.58746pt.
-<figures/fig_gaia_importance.png, id=59, 397.485pt x 274.626pt>
+<figures/fig_gaia_importance.png, id=72, 397.485pt x 274.626pt>
 File: figures/fig_gaia_importance.png Graphic file (type png)
 <use figures/fig_gaia_importance.png>
-Package pdftex.def Info: figures/fig_gaia_importance.png  used on input line 73
-7.
+Package pdftex.def Info: figures/fig_gaia_importance.png  used on input line 90
+3.
 (pdftex.def)             Requested size: 252.0pt x 174.11319pt.
-<figures/fig_kepler90_timing.png, id=60, 433.62pt x 245.718pt>
+<figures/fig_kepler90_timing.png, id=73, 433.62pt x 245.718pt>
 File: figures/fig_kepler90_timing.png Graphic file (type png)
 <use figures/fig_kepler90_timing.png>
-Package pdftex.def Info: figures/fig_kepler90_timing.png  used on input line 74
-3.
+Package pdftex.def Info: figures/fig_kepler90_timing.png  used on input line 90
+9.
 (pdftex.def)             Requested size: 252.0pt x 142.80148pt.
 
-[10] [11 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <.
-/figures/fig_kepler90_timing.png>] [12
+[12] [13 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <.
+/figures/fig_kepler90_timing.png>] [14
 
 ] (./transitvet_ieee_journal.aux)
  ***********
@@ -431,30 +452,36 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4560 strings out of 476106
- 72399 string characters out of 5793933
+ 4596 strings out of 476106
+ 72779 string characters out of 5793933
  1949975 words of memory out of 5000000
- 26512 multiletter control sequences out of 15000+600000
- 600532 words of font info for 113 fonts, out of 8000000 for 9000
+ 26543 multiletter control sequences out of 15000+600000
+ 602080 words of font info for 118 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 57i,12n,65p,1534b,382s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
-r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share
-/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texliv
-e/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-
-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fon
-ts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1
-/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/publi
-c/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
-nts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/
-cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr
-/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive
-/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fon
-ts/type1/urw/times/utmri8a.pfb>
-Output written on transitvet_ieee_journal.pdf (12 pages, 1266161 bytes).
+ 57i,14n,65p,1534b,382s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texl
+ive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/tex
+mf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist
+/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/
+type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cm/cmr5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
+m/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texli
+ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/
+times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on transitvet_ieee_journal.pdf (14 pages, 1376960 bytes).
 PDF statistics:
- 133 PDF objects out of 1000 (max. 8388607)
- 72 compressed objects within 1 object stream
+ 175 PDF objects out of 1000 (max. 8388607)
+ 98 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  46 words of extra memory for PDF output out of 10000 (max. 10000000)
 

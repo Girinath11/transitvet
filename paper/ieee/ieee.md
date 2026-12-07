@@ -4,20 +4,21 @@ AUTHOR|Sachin Sarlin K R S|Dept. of ECE|Karunya Institute of Technology and Scie
 AUTHOR|Akilan S|Dept. of ECE|Karunya Institute of Technology and Sciences|Coimbatore, India|akilans@karunya.edu.in
 AUTHOR|Misham Samuel Daystar|Dept. of ECE|Karunya Institute of Technology and Sciences|Coimbatore, India|mishamsamueldaystar@karunya.edu.in
 AUTHOR|R. A. Rakhi|Assistant Professor, Dept. of ECE|Karunya Institute of Technology and Sciences|Coimbatore, India|rakhira@karunya.edu.in
-ABSTRACT|Space telescopes such as Kepler and TESS find far more periodic dips in star brightness than people can check by hand, and most of these dips are not planets. In this project we built TransitVet, an open pipeline that takes the light curve of a star, searches it for repeating dips, and gives each signal a calibrated score and a three-way call: keep, drop, or needs a person. We first reproduced the AstroNet convolutional network on Kepler DR24 (accuracy 0.955, ROC-AUC 0.989) and showed that splitting the data by star gives lower, more realistic numbers. Under one strict protocol (split by star, every choice made on validation stars, test stars used once) we compared a threshold rule, gradient boosting, AstroNet, a pretrained Transformer and a Mamba-2 state-space model. The released tool combines gradient boosting, Mamba-2 and the Transformer. On held-out stars it reaches a precision-recall AUC of 0.963 on Kepler (2,373 signals) and 0.950 on TESS (1,000 signals), within the uncertainty of the published ExoMiner++ scores on shared signals. A class-conditional conformal check keeps at least 95% coverage for both classes. An injection-recovery test with 90 synthetic planets shows that the search finds half of them at a signal-to-noise ratio of about 10. We release the code, a web dashboard and scores for 4,408 open TESS signals.
+ABSTRACT|Space telescopes such as Kepler and TESS find far more periodic dips in star brightness than people can check by hand, and most of these dips are not planets. We built TransitVet, an open pipeline that searches a star's light curve for repeating dips and gives each signal a calibrated score and a three-way call: keep, drop, or needs a person. We reproduced the AstroNet convolutional network on Kepler DR24 (accuracy 0.955, ROC-AUC 0.989) and, under one strict protocol (split by star, every choice made on validation stars, test stars used once), compared a threshold rule, gradient boosting, AstroNet, a pretrained Transformer and a Mamba-2 state-space model. The released tool combines gradient boosting, Mamba-2 and the Transformer. On held-out stars it reaches a precision-recall AUC of 0.963 on Kepler (2,373 signals) and 0.950 on TESS (1,000 signals), within the uncertainty of the published ExoMiner++ scores on shared signals. A class-conditional conformal check keeps at least 95% coverage for both classes. An injection-recovery test with 90 synthetic planets shows that the search finds half of them at a signal-to-noise ratio of about 10. We release the code, a web dashboard and scores for 4,408 open TESS signals.
 KEYWORDS|Exoplanets, Transit photometry, Kepler, TESS, Deep learning, Gradient boosting, Mamba-2, Transformer, Conformal prediction, Signal processing.
 
 # Introduction
 
-A planet that passes in front of its star blocks a small part of the starlight. The star's brightness, recorded over time as a light curve, then shows a small dip that repeats once every orbit. The Kepler [1] and TESS [2] space telescopes have measured light curves for hundreds of thousands of stars and found tens of thousands of such periodic signals. Only a minority are planets. The rest are eclipsing binary stars, light from a nearby eclipsing star that falls on the same pixels, star spots and pulsation, or instrument noise. Deciding which signals deserve telescope time is called vetting. Done by hand it is slow, and experts do not always agree.
+A planet that passes in front of its star blocks a small part of the starlight. The star's brightness, recorded over time as a light curve, then shows a small dip that repeats once every orbit. Kepler [1] and TESS [2] have found tens of thousands of such periodic signals, but only a minority are planets; the rest are eclipsing binaries, light from a nearby eclipsing star, stellar variability or instrument noise. Deciding which signals deserve telescope time is called vetting, and by hand it is slow.
 
-From a signal-processing point of view, vetting is a detection and classification problem on a noisy, gappy time series. The signal of interest is a short, shallow, periodic dip; the noise includes slow trends, correlated noise and other periodic signals. Machine learning has become a standard aid. AstroNet [3] showed that a one-dimensional convolutional network on phase-folded light curves separates Kepler planet candidates from false positives well. Two practical questions still get less attention in the papers we read. First, how much do the reported numbers depend on how the data are split? Second, how should a tool show its uncertainty, when a confident wrong answer wastes telescope time?
+From a signal-processing point of view, vetting is detection and classification of a short, shallow, periodic dip in a noisy, gappy time series with slow trends and other periodic signals. AstroNet [3] showed that a one-dimensional convolutional network on phase-folded light curves separates Kepler planet candidates from false positives well. Two practical questions still get less attention in the papers we read. First, how much do the reported numbers depend on how the data are split? Second, how should a tool show its uncertainty, when a confident wrong answer wastes telescope time?
 
 To answer these questions, this project makes the following contributions:
 
 - We reproduce AstroNet on Kepler DR24 with its original split by signal and with a stricter split by star.
 - We compare five models (a rule, gradient boosting, AstroNet, a pretrained Transformer and Mamba-2) on Kepler and TESS under one protocol.
 - We add a class-conditional conformal check that sends signals the models cannot place to a person instead of guessing.
+- We write the full chain as equations, from the light-curve model and the box search to the Mamba-2 recurrence and the conformal guarantee (Section VI).
 - We test the whole pipeline with synthetic planets, measuring both what the search finds and what the classifier then calls it.
 - We release an open web dashboard and scores for 4,408 TESS signals that are still open.
 
@@ -25,7 +26,7 @@ All positive outputs are planet candidates; we make no claim of planet discoveri
 
 # Related Work
 
-Shallue and Vanderburg [3] introduced the global view (whole orbit) and local view (around the dip) and trained a convolutional network on the Kepler DR24 training set, reaching an accuracy of 0.960. The idea was moved to TESS by Yu et al. [4], and Tey et al. [5] improved it for TESS full-frame images, reporting a precision-recall AUC of 0.965. These models see only the light curve. ExoMiner [6] added the diagnostics a human vetter uses (odd and even transits, secondary eclipses, centroid motion) and was used to validate 301 Kepler planets. ExoMiner++ [7] extends this to TESS 2-minute data and publishes scores for all TESS signals; it is our main external comparison.
+Shallue and Vanderburg [3] introduced the global view (whole orbit) and local view (around the dip) and trained a convolutional network on the Kepler DR24 training set, reaching an accuracy of 0.960. The idea was moved to TESS by Yu et al. [4], and Tey et al. [5] improved it for TESS full-frame images, reporting a precision-recall AUC of 0.965. ExoMiner [6] added the diagnostics a human vetter uses and validated 301 Kepler planets. ExoMiner++ [7] extends this to TESS 2-minute data and publishes scores for all TESS signals; it is our main external comparison.
 
 Transformers have also been applied to vetting [8]. Mamba-2 [9] is a newer state-space model whose cost grows only linearly with sequence length. In the vetting papers we read, we did not find it applied to folded light curves. Conformal prediction [10], [11] gives prediction sets with a coverage guarantee that does not depend on the model. ExoVeil [12] used it to rank transit detections; we use its class-conditional form to give a separate guarantee for planets and for false signals. Most vetting papers report classifier metrics on catalogue signals only. We also run injections through the full pipeline, because a planet that is found but then called a false alarm is still lost to the user.
 
@@ -41,7 +42,7 @@ We keep only points with quality flag 0. TESS data are binned to 30 minutes so t
 
 ## Transit Search
 
-Repeating dips are found with the box least squares (BLS) method [14], which fits a box-shaped dip at every trial period from 0.6 days to a third of the data span. A signal must reach a BLS signal-to-noise ratio of at least 7.1. Up to five signals are kept per star, and each is masked before the next search.
+Repeating dips are found with the box least squares (BLS) method [14] at trial periods from 0.6 days to a third of the data span, with a signal-to-noise threshold of 7.1 (Section VI). Up to five signals are kept per star, and each is masked before the next search.
 
 ## Folded Views and Vetting Statistics
 
@@ -51,13 +52,13 @@ FIG|fig_views.png|col|Global and local views of two Kepler test signals: a plane
 
 ## Star and Pixel Context
 
-For context we add the star radius and the contamination ratio from the TESS Input Catalog, an estimated planet size, and the shift of the light centre during the dip. For TESS stars we also query Gaia DR2 [15] and add 13 numbers about the star and its neighbours, such as how many sources lie within one and two TESS pixels and how deep a dip the brightest neighbour would need to fake the signal. A difference-image check fits the out-of-dip minus in-dip image to find where the dip comes from; it is used as a rule, not as a score input.
+We add the star radius and contamination ratio from the TESS Input Catalog, an estimated planet size, and the shift of the light centre during the dip. For TESS stars we add 13 Gaia DR2 [15] numbers about the star and its neighbours, such as how deep a dip the brightest neighbour would need to fake the signal. A difference-image check, used as a rule, finds where the dip comes from.
 
 # Dataset Description
 
-Table I lists the data. For Kepler we use the Q1–Q17 DR24 signals and labels [16]: planet candidate = 1; astrophysical false positive and non-transiting phenomenon = 0. For TESS we use the TESS Objects of Interest table [17] from the NASA Exoplanet Archive (downloaded 1 November 2026) with 2-minute light curves: confirmed and known planets = 1; false positives and false alarms = 0. Signals still marked as candidates have no final label; we use them only for pretraining and score them separately.
+Table I lists the data. For Kepler we use the Q1–Q17 DR24 signals and labels [16]: planet candidate = 1; astrophysical false positive and non-transiting phenomenon = 0. For TESS we use the TESS Objects of Interest table [17] from the NASA Exoplanet Archive (downloaded 1 November 2026) with 2-minute light curves: confirmed and known planets = 1; false positives and false alarms = 0. Open candidates are used only for pretraining and scored separately.
 
-All splits are by star: every signal of a star goes to the same part. Signals on one star share noise and often the same cause (for example, both eclipses of a binary), so a split by signal lets a model learn the star instead of the signal. All 6,910 TESS objects with 2-minute data were processed with no failures.
+All splits are by star: every signal of a star goes to the same part. Signals on one star share noise and often the same cause (for example, both eclipses of a binary), so a split by signal lets a model learn the star instead of the signal.
 
 TABLE|Data Sets and Split by Star
 | Set | Signals | Stars | Split (train / val / test) |
@@ -83,49 +84,99 @@ TABLE|Models Compared
 | Patch Transformer | 89 patches of the views | 4 layers, width 128, 0.55 M parameters, masked pretraining |
 | Mamba-2 | same 89 patches | 4 bidirectional blocks, width 64, state 32 |
 
-The Transformer cuts the two views into 63 global and 26 local patches. It is first pretrained without labels by hiding 40% of the patches and learning to rebuild them, using 15,456 views from Kepler training signals and open TESS signals. Mamba-2 was written in plain PyTorch in its matrix form; on the released weights it agrees with the step-by-step recurrence to within 2×10⁻¹⁵ in double precision. It has 0.16 M parameters, against 9.9 M for the CNN and 0.55 M for the Transformer. Because a folded light curve has no arrow of time, each block runs in both directions. For TESS, the neural models are trained on Kepler and then fine-tuned on TESS training stars.
+The Transformer is first pretrained without labels on 15,456 views from Kepler training signals and open TESS signals. Mamba-2 was written in plain PyTorch in its matrix form (Section VI); on the released weights it agrees with the step-by-step recurrence to within 2×10⁻¹⁵ in double precision. It has 0.16 M parameters, against 9.9 M for the CNN. Because a folded light curve has no arrow of time, each block runs in both directions. For TESS, the neural models are trained on Kepler and then fine-tuned on TESS training stars.
 
 ## Combined Score and Verdict
 
-Each model's output is calibrated with isotonic regression on validation stars, so that a score of 0.8 means about 8 in 10 such signals are planets. A logistic regression on the three calibrated log-odds (GB, Mamba-2, Transformer) gives the combined score. The verdict is candidate if the score is at least 0.5 and false alarm otherwise. It becomes uncertain if the score is between 0.35 and 0.65, all three models disagree with it, fewer than 3 dips are seen, a second dip appears at the same period, the difference image points to a neighbour, or the single dips do not look alike.
+Each model's output is calibrated with isotonic regression on validation stars, so that a score of 0.8 means about 8 in 10 such signals are planets. A logistic regression on the three models' log-odds (GB, Mamba-2, Transformer), fitted on validation stars, gives the combined score. The verdict is candidate if the score is at least 0.5 and false alarm otherwise. It becomes uncertain if the score is between 0.35 and 0.65, all three models disagree with it, fewer than 3 dips are seen, a second dip appears at the same period, the difference image points to a neighbour, or the single dips do not look alike.
 
 ## The 95% Check
 
-We split the validation stars into two halves. Half A fits a second combiner and half B (1,157 Kepler and 129 TESS signals) calibrates it. With class-conditional split conformal prediction at α = 0.05 we set one cut-off per class. For a new signal, "planet" stays in the prediction set if its score passes the planet cut-off, and likewise for "false alarm". If only planet remains the call is keep; if only false alarm remains it is drop; otherwise the signal goes to a person. If new signals behave like the calibration signals, at least 95% of real planets keep "planet" in their set and at least 95% of false signals keep "false alarm". The tool also sends a signal to a person when this call and the combined score disagree.
+We split the validation stars into two halves. Half A fits a second combiner and half B (1,157 Kepler and 129 TESS signals) calibrates it with class-conditional split conformal prediction at α = 0.05 (Section VI). If only "planet" remains in a signal's prediction set the call is keep; if only "false alarm" remains it is drop; otherwise the signal goes to a person. At least 95% of real planets then keep "planet" in their set, and at least 95% of false signals keep "false alarm". The tool also sends a signal to a person when this call and the combined score disagree.
 
-## Evaluation Metric
+# Mathematical Formulation
 
-The main metric is the area under the precision-recall curve (PR-AUC), which is more informative than ROC-AUC when classes are unbalanced. Uncertainties come from 2,000 bootstrap resamples of test stars. Test stars were scored once, at the end.
+This section writes each step of the pipeline as equations, in the order in which the code runs them. The models are known ones; what the equations fix is exactly how they are joined: the box search as a matched filter, the views the networks read, how the three scores are combined, and the guarantee behind the 95% check.
+
+## Signal Model and Detrending
+
+A light curve is a set of samples $f_i$ at times $t_i$. We model it as
+
+EQ|model|f_i = s(t_i)\left[1 - \delta\, b(t_i)\right] + n_i
+
+where $s(t)$ is the slow trend of the star, $\delta$ the fractional depth, $n_i$ the noise and $b(t) = \mathbf{1}\{|\phi(t)|\,P < D/2\}$ a periodic box of period $P$, mid-time $t_0$ and duration $D$, with phase $\phi(t) = \left((t - t_0)/P + 1/2 \bmod 1\right) - 1/2$. The trend $\hat{s}(t)$ is the biweight location of the points within $W/2 = 0.5$ d of each time: a weighted mean with weights $w(u) = (1-u^2)^2$ for $|u| < 1$ and 0 otherwise, where $u = (f_j - \hat{s})/(5\,\mathrm{MAD})$, solved by iteration. Points far from the local level get no weight, so a dip does not pull the trend down; this is a robust low-pass filter. The search uses $g_i = f_i/\hat{s}(t_i)$.
+
+## Box Search and Vetting Statistics
+
+For a trial $(P, t_0, D)$ let $I$ be the $N_I$ points inside the box and $O$ the $N_O$ points outside. BLS estimates the depth and its signal-to-noise ratio as
+
+EQ|bls|\hat{\delta} = \bar{g}_O - \bar{g}_I,\qquad \mathrm{SNR} = \frac{\hat{\delta}}{\sigma\sqrt{1/N_I + 1/N_O}}
+
+where $\sigma = 1.4826\,\mathrm{MAD}(g)$ is a robust noise level. For white noise this is a matched filter with a box template, scanned over $P$, $t_0$ and $D$; a signal is kept if the largest SNR is at least 7.1. The vetting statistics compare depths measured on subsets of the dips. With depths $\delta_k$ and errors $\sigma_k$ measured against points 1.5 to 3 durations from the dip centre,
+
+EQ|oddeven|z_{\mathrm{oe}} = \frac{|\delta_{\mathrm{odd}} - \delta_{\mathrm{even}}|}{\sqrt{\sigma_{\mathrm{odd}}^2 + \sigma_{\mathrm{even}}^2}},\qquad r_{\mathrm{shape}} = \frac{\delta_{\mathrm{full}}}{\delta_{\mathrm{core}}}
+
+where the core is the middle half of the dip. A V-shaped eclipse gives a small $r_{\mathrm{shape}}$; a flat-bottomed transit gives a value near 1.
+
+## Patch Transformer and Mamba-2
+
+The global view (2,001 bins, padded to 2,016) is cut into 63 patches $\mathbf{x}_k$ of 32 bins and the local view (201 bins, padded to 208) into 26 patches of 8 bins. Each patch becomes a token $\mathbf{e}_k = \mathbf{W}_{v}\mathbf{x}_k + \mathbf{c}_{v} + \mathbf{p}_k$, with a weight matrix and an embedding for each view $v$ and a position embedding $\mathbf{p}_k$. The Transformer mixes the tokens by attention, $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^{\top}/\sqrt{d_h})\mathbf{V}$ with $d_h = 32$, and reads its score from an extra class token. In pretraining a random 40% set $M$ of tokens is replaced by a learned mask token and the loss is $\frac{1}{|M|}\sum_{k \in M} \|\hat{\mathbf{x}}_k - \mathbf{x}_k\|^2 / L_k$, with $L_k$ the patch length. Mamba-2 replaces attention by a selective state-space recurrence. For each head, with input $\mathbf{x}_t$ and input-dependent $\Delta_t$, $\mathbf{B}_t$ and $\mathbf{C}_t$,
+
+EQ|ssm|\mathbf{h}_t = e^{\Delta_t a}\,\mathbf{h}_{t-1} + \Delta_t\,\mathbf{B}_t\mathbf{x}_t^{\top},\qquad \mathbf{y}_t = \mathbf{h}_t^{\top}\mathbf{C}_t + D\,\mathbf{x}_t
+
+where $\Delta_t = \mathrm{softplus}(\cdot) > 0$ and $a = -e^{a_{\log}} < 0$, so the state decays at a rate that the input sets. Unrolling the recurrence gives the matrix (state-space duality) form we compute,
+
+EQ|ssd|\mathbf{y}_t = \sum_{s \le t} \exp\!\Big(\sum_{j=s+1}^{t} \Delta_j a\Big)\left(\mathbf{C}_t^{\top}\mathbf{B}_s\right)\Delta_s\,\mathbf{x}_s + D\,\mathbf{x}_t
+
+Each block runs {{ssd}} forwards and on the reversed sequence, merges the two outputs with a linear layer and adds the result to its input. The Mamba-2 score is a linear layer on the mean of the final tokens.
+
+## Calibration, Combination and the 95% Check
+
+Each model's raw score $s_m$ is also calibrated by isotonic regression on validation stars, over the set $\mathcal{G}_{\uparrow}$ of non-decreasing functions,
+
+EQ|iso|\hat{g}_m = \operatorname*{arg\,min}_{g \in \mathcal{G}_{\uparrow}} \sum_i \left(y_i - g(s_{m,i})\right)^2
+
+The combined score is a logistic regression on the models' log-odds,
+
+EQ|comb|p = \sigma\!\Big(\beta_0 + \sum_{m=1}^{3} \beta_m \ln\frac{s_m}{1 - s_m}\Big)
+
+with $\sigma(z) = 1/(1+e^{-z})$ and $m$ running over GB, Mamba-2 and the Transformer. For the 95% check a second combiner gives a score $\tilde{p}$, with nonconformity $r(x, 1) = 1 - \tilde{p}(x)$ for "planet" and $r(x, 0) = \tilde{p}(x)$ for "false alarm". For class $c$ with $n_c$ calibration signals, the cut-off $\hat{q}_c$ is the $\lceil (n_c+1)(1-\alpha) \rceil$-th smallest $r$ among them, and the prediction set and its guarantee [10], [11] are
+
+EQ|conf|\Gamma(x) = \{c : r(x, c) \le \hat{q}_c\}
+
+EQ|guar|\Pr\left(Y \in \Gamma(X) \mid Y = c\right) \ge 1 - \alpha,\quad c \in \{0, 1\}
+
+for signals exchangeable with the calibration signals. The call is keep if $\Gamma = \{1\}$, drop if $\Gamma = \{0\}$, and a person otherwise. The main metric, PR-AUC, is the average precision $\sum_n (R_n - R_{n-1}) P_n$ over score thresholds, with precision $P_n$ and recall $R_n$; it is more informative than ROC-AUC when classes are unbalanced. Intervals come from 2,000 bootstrap resamples of test stars, which were scored once, at the end.
 
 # Experimental Results and Performance Evaluation
 
 ## Reproducing AstroNet
 
-Under AstroNet's own split by signal (test 1,574 signals), the average of our 10 PyTorch models reaches accuracy 0.955 and ROC-AUC 0.989, against 0.960 and 0.988 in the original paper [3]. Under a split by star with the same proportions, the same setup gives accuracy 0.951, ROC-AUC 0.982 and PR-AUC 0.943 (0.948 under the split by signal). The two test sets differ, so this is not a paired comparison, but the drop is in the direction expected if a split by signal leaks information through shared stars.
+Under AstroNet's own split by signal (test 1,574 signals), the average of our 10 PyTorch models reaches accuracy 0.955 and ROC-AUC 0.989, against 0.960 and 0.988 in the original paper [3]. Under a split by star with the same proportions, the same setup gives accuracy 0.951, ROC-AUC 0.982 and PR-AUC 0.943 (0.948 under the split by signal). The test sets differ, but the drop is in the direction expected if a split by signal leaks information through shared stars.
 
 ## Kepler Results
 
 Table III gives the Kepler test results. Light-curve-only gradient boosting reaches 0.885. Adding star and pixel context lifts it to 0.947. The AstroNet CNN is the best single neural model (0.941). The combined score reaches 0.963 (95% interval 0.945–0.980). At the 0.5 rule it rejects 1,804 of 1,854 false signals and keeps 482 of 519 planet candidates. Fig. 3 shows the precision-recall curves.
 
 TABLE|Kepler Test PR-AUC (2,373 Signals, Split by Star)
-| Model | PR-AUC (mean ± s.d.) | 5-model average |
+| Model | Mean ± s.d. | 5-model avg. |
 |---|---|---|
 | Threshold rule | 0.463 | – |
-| GB, light-curve statistics only | 0.885 ± 0.005 | – |
+| GB, light-curve statistics | 0.885 ± 0.005 | – |
 | Transformer, no pretraining | 0.923 ± 0.002 | 0.930 |
 | Mamba-2 | 0.926 ± 0.004 | 0.934 |
 | Transformer, pretrained | 0.931 ± 0.002 | 0.932 |
 | AstroNet CNN | 0.941 ± 0.003 | 0.947 |
-| GB with star and pixel context | – | 0.947 |
-| **Combined (GB + Mamba-2 + Transformer)** | – | **0.963** |
+| GB with star context | – | 0.947 |
+| **Combined (GB, Mamba-2, Transf.)** | – | **0.963** |
 
 FIG|fig_pr_curves.png|col|Precision-recall curves on test stars for the three models in the tool and their combination (PR-AUC in brackets). Left: Kepler. Right: TESS.
 
-Replacing Mamba-2 with the CNN in the combiner gives 0.968; the difference is within the bootstrap uncertainty, so we keep the smaller Mamba-2 model. Masked pretraining helps the Transformer most when labels are scarce: with 10% of the labels it gains 0.026 PR-AUC. At every label fraction the CNN stays ahead, so at this data size neither attention nor a state-space model beats the convolutional baseline on Kepler views.
+Replacing Mamba-2 with the CNN in the combiner gives 0.968, within the bootstrap uncertainty, so we keep the smaller Mamba-2 model. Masked pretraining helps the Transformer most when labels are scarce (+0.026 PR-AUC with 10% of the labels), but at every label fraction the CNN stays ahead.
 
 ## TESS Results and Transfer from Kepler
 
-Table IV shows that for the neural models, training on Kepler and fine-tuning on TESS beats training on TESS alone, as expected with only 1,243 TESS training signals. Models used unchanged from Kepler are poorly calibrated on TESS (calibration error 0.146 for the CNN); isotonic calibration on TESS validation stars brings this to 0.058.
+Table IV shows that for the neural models, training on Kepler and fine-tuning on TESS beats training on TESS alone, as expected with only 1,243 TESS training signals.
 
 TABLE|TESS Test PR-AUC (1,000 Signals; Random = 0.542)
 | Model | Kepler, unchanged | Fine-tuned | TESS only |
@@ -135,11 +186,11 @@ TABLE|TESS Test PR-AUC (1,000 Signals; Random = 0.542)
 | Transformer, pretrained | 0.819 | 0.842 | 0.795 |
 | Mamba-2 | 0.840 | 0.852 | 0.808 |
 
-On TESS, star context does most of the work: planet size and contamination alone lift GB from 0.883 to 0.940, and the 13 Gaia numbers lift it to 0.947. The combined score reaches 0.950 (95% interval 0.933–0.964). With Gaia, false signals rejected at the 0.5 rule rise from 363 to 382 of 458, while planets kept go from 492 to 493 of 542. The difference-image check flags 113 of 458 false signals but only 19 of 542 planets; used as a rule, it moves 19 of the 76 false signals called candidates to uncertain, at the cost of 16 of 493 planet candidates.
+On TESS, star context does most of the work: planet size and contamination alone lift GB from 0.883 to 0.940, and the 13 Gaia numbers lift it to 0.947. The combined score reaches 0.950 (95% interval 0.933–0.964). With Gaia, false signals rejected at the 0.5 rule rise from 363 to 382 of 458, while planets kept go from 492 to 493 of 542. Used as a rule, the difference-image check moves 19 of the 76 false signals called candidates to uncertain, at the cost of 16 of 493 planet candidates.
 
 ## The 95% Check
 
-Table V shows the check on test stars. Coverage meets the 95% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6% of keep calls are planet candidates and 98.9% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal rather than giving a confident answer it cannot back up (Fig. 4).
+Table V shows the check on test stars. Coverage meets the 95% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6% of keep calls are planet candidates and 98.9% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal (Fig. 4).
 
 TABLE|95% Check on Test Stars (α = 0.05)
 | Mission | Planet cov. | False cov. | Keep | Drop | Person |
@@ -151,23 +202,23 @@ FIG|fig_conformal.png|full|Left and centre: conformal-combiner scores of test pl
 
 ## Comparison with ExoMiner++
 
-ExoMiner++ [7] publishes scores for TESS 2-minute signals. We matched 542 of our 1,000 TESS test signals (347 planets, 195 false signals) by star and period. On these, TransitVet reaches a PR-AUC of 0.968 and ExoMiner++ 0.973; the difference of −0.005 has a bootstrap interval of −0.019 to +0.010, so the two are within the uncertainty. The comparison is not like for like: ExoMiner++ uses the mission's own pixel-level products, while TransitVet starts from light-curve files and catalogues and also scores its own detections.
+ExoMiner++ [7] publishes scores for TESS 2-minute signals. We matched 542 of our 1,000 TESS test signals (347 planets, 195 false signals) by star and period. On these, TransitVet reaches a PR-AUC of 0.968 and ExoMiner++ 0.973; the difference of −0.005 has a bootstrap interval of −0.019 to +0.010, so the two are within the uncertainty. The comparison is not like for like: ExoMiner++ uses the mission's pixel-level products, while TransitVet starts from light-curve files and catalogues.
 
 ## Cross-Validation over All Labelled Stars
 
-The test sets above hold 15% of the Kepler stars and 40% of the labelled TESS stars. To use every labelled star once as a test star, we also ran 5-fold cross-validation by star. Stars were shuffled with a fixed seed and cut into five folds. Each fold in turn was the test set; 15% of the remaining stars were validation stars and the rest were training stars. Everything was refitted for each fold on these stars only. On Kepler this meant gradient boosting (5 seeds), masked pretraining and fine-tuning of the Transformer, and Mamba-2, with one seed for each neural model to keep the run to about 7 hours on 4 CPU cores. On TESS it meant gradient boosting with the Gaia numbers (5 seeds) and fine-tuning of both neural models (5 seeds each) from the Kepler-trained weights, which never saw a TESS star. The combiner and the 95% check were refitted on each fold's validation stars. The scores of the five test folds were then pooled. Table VI gives the result.
+To use every labelled star once as a test star, we also ran 5-fold cross-validation by star. Each fold in turn was the test set, 15% of the remaining stars were validation stars, and every model, the combiner and the 95% check were refitted on these stars only (one seed per neural model on Kepler, to keep the run to about 7 hours on 4 CPU cores). Table VI gives the pooled result.
 
-TABLE|Five-Fold Cross-Validation by Star over All Labelled Signals (PR-AUC Pooled over Test Folds; Coverage of the 95% Check)
-| Mission | Signals (stars) | Combined PR-AUC (95% interval) | Per fold | GB | Mamba-2 | Transformer | Planet cov. | False cov. |
-|---|---|---|---|---|---|---|---|---|
-| Kepler | 15,737 (9,865) | 0.966 (0.960–0.971) | 0.966 ± 0.004 | 0.950 | 0.926 | 0.921 | 95.0% | 94.5% |
-| TESS | 2,502 (2,357) | 0.957 (0.949–0.964) | 0.957 ± 0.004 | 0.951 | 0.860 | 0.846 | 96.0% | 95.2% |
+TABLE|Five-Fold Cross-Validation by Star over All Labelled Signals (Combined Score, Pooled over Test Folds; Coverage of the 95% Check)
+| Mission | Signals | PR-AUC (95% int.) | Planet cov. | False cov. |
+|---|---|---|---|---|
+| Kepler | 15,737 | 0.966 (0.960–0.971) | 95.0% | 94.5% |
+| TESS | 2,502 | 0.957 (0.949–0.964) | 96.0% | 95.2% |
 
-Pooled over all labelled stars, the combined score reaches a PR-AUC of 0.966 on Kepler and 0.957 on TESS. This is close to the held-out results (0.963 and 0.950), and the folds vary little (standard deviation 0.004 and 0.004), so the main results do not rest on one lucky split. As on the test sets, the combined score is above every single model, and gradient boosting is the strongest single model. Coverage is 94.5% for Kepler false signals, a little under the 95% target. Split conformal prediction promises 95% on average over calibration sets, and with about 1,105 Kepler calibration signals per fold, a shortfall of under one point is about the spread expected by chance. Under the tool's rule, 3,783 Kepler signals are kept, 11,560 dropped and 394 sent to a person; on TESS the counts are 1,089, 773 and 640. The Kepler Mamba-2 and Transformer columns come from one seed per fold, so they sit slightly below the 5-model averages of Table III.
+The combined score reaches 0.966 on Kepler and 0.957 on TESS, close to the held-out results (0.963 and 0.950), and the folds vary little (standard deviation 0.004 on both), so the main results do not rest on one lucky split. Coverage is 94.5% for Kepler false signals, a little under 95%; the guarantee {{guar}} holds on average over calibration sets, and with about 1,105 calibration signals per fold a shortfall of under one point is within the spread expected by chance.
 
 ## Injection-Recovery Test
 
-To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips in the data and planets on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 5 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
+To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips and those on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 5 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
 
 TABLE|Injection-Recovery Result
 | Expected SNR | Planets | Recovered | Called candidate |
@@ -179,37 +230,30 @@ TABLE|Injection-Recovery Result
 
 FIG|fig_sensitivity.png|full|Left: share of synthetic planets recovered by the search (blue, logistic fit) and recovered and called candidate (green) against expected signal-to-noise ratio. Right: each synthetic planet by period and size.
 
-The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known. The dashboard therefore warns users to read a false-alarm call on such a star with care, and shows each star's chance of catching planets of 1, 2 and 4 Earth radii.
+The call on a recovered planet depends strongly on the host star. On 7 stars whose own signal is a known planet, 13 of 20 recovered planets were called candidates. On 10 stars whose own signal is a false positive, only 3 of 27 were. All three models scored these low, so the Gaia inputs alone are not the cause; the cause is not yet known, and the dashboard warns users about it.
 
 ## Open TESS Signals and the Web Tool
 
-We scored all 4,408 TESS signals that were still open on 1 November 2026 (Fig. 6). The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72% on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with new NASA dispositions as a forward test.
+We scored all 4,408 TESS signals that were still open on 1 November 2026 (Fig. 6). The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72% on the same side of 0.5. These calls were frozen on 17 November 2026 as a forward test.
 
 FIG|fig_open_signals.png|col|Combined score against estimated planet size for the open TESS signals, coloured by verdict (636 signals without a size estimate not shown).
 
-The Streamlit dashboard takes a star number and runs the full pipeline with a step-by-step view. It gives a plain-language summary and a report card for each signal, plays each dip as sound for accessibility, and shows the detection chance, upcoming dips and the ExoMiner++ score where one exists. Per signal, inference takes 7 µs for GB and 0.68 ms for the Transformer on a CPU; a whole star takes a few minutes, mostly for download, detrending and search (medians 2.2 min for TESS and 4.9 min for Kepler on one core).
+The Streamlit dashboard takes a star number, runs the full pipeline with a step-by-step view and gives a plain-language report card for each signal. A whole star takes a few minutes, mostly for download, detrending and search (medians 2.2 min for TESS and 4.9 min for Kepler on one core); scoring a signal takes under a millisecond.
 
-To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random and not used in any earlier tool test). All 48 finished without error. Table VIII matches each labelled signal to our signals by period. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person; the combined score reaches a PR-AUC of 0.935 on these 43. The sample is small, so this is a check that the tool behaves as the test-set results predict, not a new measurement.
+To check the released tool as a user runs it, we analysed 48 held-out test stars from scratch (12 Kepler and 36 TESS, drawn at random). All 48 finished without error. Of the 43 labelled signals found, the tool made 35 firm calls, 32 of them right, and sent 8 to a person. The sample is small, so this only checks that the tool behaves as the test-set results predict.
 
-TABLE|End-to-End Run of the Released Tool on 48 Unseen Test Stars
-| True label | Signals | Found | Candidate | Uncertain | False alarm |
-|---|---|---|---|---|---|
-| Kepler planets | 4 | 3 | 2 | 0 | 1 |
-| Kepler false | 15 | 8 | 0 | 1 | 7 |
-| TESS planets | 20 | 17 | 13 | 3 | 1 |
-| TESS false | 16 | 15 | 1 | 4 | 10 |
 
 # Discussion
 
-The results show that a light, open pipeline can reach PR-AUC values close to a large published system when star context is added, and that a split by star gives more realistic numbers than a split by signal. On TESS, gradient boosting with star context does most of the work; the TESS combiner gives Mamba-2 a weight of only 0.01. Newer architectures (Transformer, Mamba-2) did not beat the CNN at this data size; we ship Mamba-2 for its small size and equal combined performance, not because it is better on its own.
+On TESS, gradient boosting with star context does most of the work; the TESS combiner gives Mamba-2 a weight of only 0.01. Newer architectures did not beat the CNN at this data size; we ship Mamba-2 for its small size and equal combined performance, not because it is better on its own.
 
-The work has limits. The official labels were made partly with the same evidence our context inputs use (centroid shifts, difference images, planet size), so part of the gain measures agreement with official vetting rather than independent proof. TESS has only 2,502 labelled signals, so its intervals are wide. The search needs three dips and does not cover periods below 0.6 days. The pixel checks cannot resolve neighbours closer than about one pixel (21 arcsec on TESS). Finally, the host-star effect found in the injection test means that planets around some stars may be missed by the score even when the search finds them.
+The work has limits. The official labels were made partly with the same evidence our context inputs use, so part of the gain measures agreement with official vetting rather than independent proof. TESS has only 2,502 labelled signals, so its intervals are wide. The search needs three dips and periods above 0.6 days, and the pixel checks cannot resolve neighbours closer than about one TESS pixel (21 arcsec).
 
 # Conclusion and Future Scope
 
-Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. In future work we plan to move to Gaia DR3, find the cause of the host-star effect, extend the search to single-dip signals, and grow the forward test as NASA resolves the open signals. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
+Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. Future work: Gaia DR3, the cause of the host-star effect, single-dip signals, and a growing forward test. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
 
-ACK|We thank our guide and the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, for their support, and the ExoMiner++ team for publishing their scores. This paper uses data from the Kepler and TESS missions obtained from the MAST archive at the Space Telescope Science Institute; funding for Kepler and TESS is provided by the NASA Science Mission Directorate. It also uses the NASA Exoplanet Archive and ExoFOP, operated by the California Institute of Technology under contract with NASA, and data from the ESA mission Gaia, processed by the Gaia Data Processing and Analysis Consortium. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
+ACK|We thank our guide and the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, for their support, and the ExoMiner++ team for publishing their scores. This paper uses Kepler and TESS data from MAST (funded by the NASA Science Mission Directorate), the NASA Exoplanet Archive and ExoFOP (operated by Caltech under contract with NASA), and data from the ESA mission Gaia, processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
 
 REF|W. J. Borucki et al., "Kepler planet-detection mission: introduction and first results," *Science*, vol. 327, no. 5968, pp. 977–980, 2010.
 REF|G. R. Ricker et al., "Transiting Exoplanet Survey Satellite," *J. Astron. Telesc. Instrum. Syst.*, vol. 1, no. 1, p. 014003, 2015.

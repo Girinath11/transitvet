@@ -54,6 +54,8 @@ def parse(src):
             while i < len(lines) and lines[i].startswith('- '):
                 items.append(lines[i][2:].strip()); i += 1
             blocks.append(('ul', items)); continue
+        elif l.startswith('EQ|'):
+            flush(); _, lab, tex = l.split('|', 2); blocks.append(('eq', (lab, tex.strip())))
         elif l.startswith('FIG|'):
             flush(); _, f, w, cap = l.split('|', 3); blocks.append(('fig', (f, w, cap)))
         elif l.startswith('TABLE|'):
@@ -73,10 +75,22 @@ def parse(src):
 
 
 META, BLOCKS = parse(SRC)
+EQNUM = {d[0]: i + 1 for i, d in enumerate(d for k, d in BLOCKS if k == 'eq')}   # equation label -> number
 
 
 # ---------------- LaTeX ----------------
 def tex_inline(t):
+    # inline maths $...$ and equation references {{label}} pass through untouched
+    keep = []
+    def hold(x):
+        keep.append(x); return f'@@{len(keep) - 1}@@'
+    t = re.sub(r'\$(.+?)\$', lambda m: hold('$' + m.group(1) + '$'), t)
+    t = re.sub(r'\{\{(\w+)\}\}', lambda m: hold('\\eqref{eq:' + m.group(1) + '}'), t)
+    t = _tex_text(t)
+    return re.sub(r'@@(\d+)@@', lambda m: keep[int(m.group(1))], t)
+
+
+def _tex_text(t):
     t = t.replace('\\', '\\textbackslash{}')
     for a, b in (('&', '\\&'), ('%', '\\%'), ('#', '\\#'), ('_', '\\_'), ('$', '\\$')):
         t = t.replace(a, b)
@@ -128,10 +142,13 @@ def latex():
             out.append(t + '\n')
         elif kind == 'ul':
             out.append('\\begin{itemize}\n' + '\n'.join('\\item ' + tex_inline(x) for x in d) + '\n\\end{itemize}')
+        elif kind == 'eq':
+            lab, tex = d
+            out.append(f'\\begin{{equation}}\n{tex}\n\\label{{eq:{lab}}}\n\\end{{equation}}')
         elif kind == 'fig':
             f, w, cap = d
             env = 'figure*' if w == 'full' else 'figure'
-            width = '0.95\\textwidth' if w == 'full' else '\\columnwidth'
+            width = ('0.95\\textwidth' if MODE == 'journal' else '0.84\\textwidth') if w == 'full' else '\\columnwidth'
             if f == 'fig_pipeline.png':
                 width = '0.8\\textwidth'
             pos = 'tp' if w == 'full' else '!htbp'
@@ -196,6 +213,8 @@ def latex():
 \usepackage{placeins}
 \newsavebox\tvtab
 \raggedbottom
+% with raggedbottom, the usual bonus for breaking a column before a section heading leaves large gaps; switch it off
+\makeatletter\@secpenalty=0\makeatother
 % no page with only a line or two of text between floats: such pages become float-only pages
 \renewcommand{\textfraction}{0.2}
 \renewcommand{\topfraction}{0.8}
@@ -243,6 +262,42 @@ print('tex ok')
 
 
 # ---------------- Word (IEEE conference template) ----------------
+def omml_all():
+    """Every maths snippet of the paper as a Word equation (OMML), converted by pandoc in one run."""
+    import subprocess, tempfile, zipfile
+    from lxml import etree
+    texts = []
+    def strings(x):
+        if isinstance(x, str):
+            yield x
+        else:
+            for y in x:
+                yield from strings(y)
+    for kind, d in BLOCKS:
+        if kind == 'eq':
+            texts.append(d[1])
+        else:
+            for y in strings(d):
+                texts += re.findall(r'\$(.+?)\$', y)
+    for x in (META.get('abstract', ''), META.get('ack', '')):
+        texts += re.findall(r'\$(.+?)\$', x)
+    texts = list(dict.fromkeys(texts))
+    if not texts:
+        return {}
+    with tempfile.TemporaryDirectory() as td:
+        md = os.path.join(td, 'm.md'); dx = os.path.join(td, 'm.docx')
+        open(md, 'w', encoding='utf-8').write('\n\n'.join(f'MATHPARA\n\n${t}$' for t in texts) + '\n')
+        subprocess.run(['pandoc', md, '-f', 'markdown', '-o', dx], check=True)
+        xml = zipfile.ZipFile(dx).read('word/document.xml')
+    ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+          'm': 'http://schemas.openxmlformats.org/officeDocument/2006/math'}
+    root = etree.fromstring(xml)
+    found = [p.find('.//m:oMath', ns) for p in root.iter('{%s}p' % ns['w'])
+             if p.find('.//m:oMath', ns) is not None]
+    assert len(found) == len(texts), (len(found), len(texts))
+    return dict(zip(texts, found))
+
+
 def build_docx(template, out):
     import docx
     from docx.shared import Pt, Inches
@@ -262,8 +317,21 @@ def build_docx(template, out):
             p.alignment = align
         return p
 
+    MATH = omml_all()
+
+    def add_math(p, tex):
+        p._p.append(copy.deepcopy(MATH[tex]))
+
     def runs(p, text, size=None):
-        # **bold**, *italic*
+        # inline maths $...$ (Word equations), equation references {{label}}, **bold**, *italic*
+        for chunk in re.split(r'(\$.+?\$)', text):
+            if chunk.startswith('$') and chunk.endswith('$') and len(chunk) > 1:
+                add_math(p, chunk[1:-1]); continue
+            chunk = re.sub(r'\{\{(\w+)\}\}', lambda m: f'({EQNUM[m.group(1)]})', chunk)
+            _runs(p, chunk, size)
+        return p
+
+    def _runs(p, text, size=None):
         for part in re.split(r'(\*\*.+?\*\*|\*.+?\*)', text):
             if not part:
                 continue
@@ -319,6 +387,13 @@ def build_docx(template, out):
         elif kind == 'ul':
             for x in dd:
                 runs(para('bulletlist'), x)
+        elif kind == 'eq':
+            lab, tex = dd
+            p = para('BodyText')
+            pf = p.paragraph_format; pf.first_line_indent = 0; pf.left_indent = 0
+            pf.tab_stops.add_tab_stop(Inches(1.7), docx.enum.text.WD_TAB_ALIGNMENT.CENTER)
+            pf.tab_stops.add_tab_stop(Inches(3.45), docx.enum.text.WD_TAB_ALIGNMENT.RIGHT)
+            p.add_run('\t'); add_math(p, tex); p.add_run(f'\t({EQNUM[lab]})')
         elif kind == 'fig':
             f, w, cap = dd
             p = para(None, WD_ALIGN_PARAGRAPH.CENTER)

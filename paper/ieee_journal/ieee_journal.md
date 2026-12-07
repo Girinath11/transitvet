@@ -21,6 +21,7 @@ This paper describes TransitVet, a light pipeline that runs from a downloaded li
 - **A combined score with a coverage check.** Class-conditional split conformal prediction sends signals the models cannot place to a person instead of guessing (Sections III-F and V-E).
 - **Context inputs for TESS** from Gaia DR2 and the TESS Input Catalog, and a difference-image check (Sections III-D and V-D).
 - **An injection-recovery test of the whole pipeline**, which measures both what the search finds and what the classifier then calls it (Section VI).
+- **The full chain as equations**, from the light-curve model and the box search (a matched filter) to the bidirectional Mamba-2 recurrence, the combiner and the conformal guarantee, matching the released code (Section III-H).
 - **An open tool**: a web dashboard, a command-line batch mode, and scores for 4,408 TESS objects of interest (TOIs) that are still open, with a frozen forward test against future dispositions (Section VII).
 
 We make no claim of planet discoveries. Every positive output is a planet candidate. Conformal prediction has been applied to transit detection before (ExoVeil) [9], so we make no priority claim for it.
@@ -125,6 +126,123 @@ The verdict is **candidate** if the combined score is at least 0.5 and **false a
 The last rule was added after we raised the search to five signals per star, which produced long-period signals built from one or two odd events. Its thresholds were fixed before testing.
 
 Two further outputs are display only. A batman transit fit [19] gives the period, size ratio and shape. A dip-timing check fits each dip with a trapezoid and uses the timing errors of Carter et al. [20]; it flags timing variations when at least 4 dips are timed, the robust scatter is at least 3 times the errors, and the excess is at least 5 sigma.
+
+## Mathematical Formulation
+
+The models we use are known ones. What this section fixes is how they are joined into one detector and classifier, written as equations in the order in which the code runs them. The symbols match the released implementation.
+
+**Signal model.** A light curve is a set of samples $f_i$ at times $t_i$, $i = 1, \dots, N$. We model it as a slow stellar trend multiplied by a periodic box-shaped dip, plus noise:
+
+EQ|jmodel|f_i = s(t_i)\left[1 - \delta\, b(t_i)\right] + n_i
+
+EQ|jbox|b(t) = \mathbf{1}\left\{|\phi(t)|\,P < D/2\right\}
+
+Here $\delta$ is the fractional depth, $P$ the period, $t_0$ the mid-time of a dip, $D$ the duration, and $\phi(t) = \left((t - t_0)/P + 1/2 \bmod 1\right) - 1/2$ the orbital phase in $[-1/2, 1/2)$. The noise $n_i$ includes white noise, correlated instrument noise and other stellar signals.
+
+**Detrending.** The trend is estimated by the biweight location of the points within a window of width $W = 1$ d centred on each time:
+
+EQ|jbiw|\hat{s}(t) = \frac{\sum_j w(u_j)\, f_j}{\sum_j w(u_j)},\qquad u_j = \frac{f_j - \hat{s}(t)}{c\,\mathrm{MAD}_t}
+
+with weights $w(u) = (1 - u^2)^2$ for $|u| < 1$ and $w(u) = 0$ otherwise,
+where $\mathrm{MAD}_t$ is the median absolute deviation in the window and $c = 5$. The equation is solved by iteration. Points far from the local level get zero weight, so a short dip does not pull the trend down. In signal-processing terms this is a robust low-pass filter with a cut-off of about $1/W$; dips much shorter than $W$ pass into the residual $g_i = f_i/\hat{s}(t_i)$, which the search uses.
+
+**Box search.** For a trial $(P, t_0, D)$, let $I$ be the $N_I$ points inside the box and $O$ the $N_O$ points outside. The least-squares depth of a box and its signal-to-noise ratio are
+
+EQ|jbls|\hat{\delta} = \bar{g}_O - \bar{g}_I,\qquad \mathrm{SNR}(P, t_0, D) = \frac{\hat{\delta}}{\sigma\sqrt{1/N_I + 1/N_O}}
+
+with the robust noise level $\sigma = 1.4826\,\mathrm{MAD}(g)$. For white Gaussian noise, {{jbls}} is the normalised output of a matched filter whose template is the box $b$; BLS evaluates it on a grid of periods from 0.6 d to a third of the data span, phases and durations, and keeps the maximum. A detection needs $\max \mathrm{SNR} \ge 7.1$. The found signal is masked and the search repeated, up to five times.
+
+**Folded views.** Each signal is folded at its period. The global view has $K = 2{,}001$ bins over the whole orbit; the local view has 201 bins over $|\phi P| \le 4D$, with bins $0.16D$ wide. Bin $k$ holds the median of the points in it, $v_k$. The view is then shifted and scaled so that its median is 0 and its deepest bin is $-1$:
+
+EQ|jview|\tilde{v}_k = \frac{v_k - \mathrm{med}(\mathbf{v})}{\left|\min_k \left(v_k - \mathrm{med}(\mathbf{v})\right)\right|}
+
+**Vetting statistics.** A depth is measured from a set of in-dip points $A$ against reference points $R$ 1.5 to 3 durations from the dip centre:
+
+EQ|jdepth|\delta_A = \mathrm{med}(g_R) - \bar{g}_A,\qquad \sigma_A = \frac{1.4826\,\mathrm{MAD}(g_R)}{\sqrt{N_A}}
+
+The depth signal-to-noise ratio is $\delta/\sigma$ over all dips. The odd/even test compares odd and even orbits, the secondary test looks for a dip at phase 1/2, and the shape ratio compares the whole dip with its middle half (the core):
+
+EQ|jstats|z_{\mathrm{oe}} = \frac{|\delta_{\mathrm{odd}} - \delta_{\mathrm{even}}|}{\sqrt{\sigma_{\mathrm{odd}}^2 + \sigma_{\mathrm{even}}^2}}
+
+EQ|jstats2|z_{\mathrm{sec}} = \frac{\delta_{\mathrm{sec}}}{\sigma_{\mathrm{sec}}},\qquad r_{\mathrm{shape}} = \frac{\delta_{\mathrm{full}}}{\delta_{\mathrm{core}}}
+
+An eclipsing binary at twice the found period gives a large $z_{\mathrm{oe}}$, one with a visible secondary eclipse a large $z_{\mathrm{sec}}$, and a V-shaped grazing eclipse a small $r_{\mathrm{shape}}$; a flat-bottomed planet transit gives $r_{\mathrm{shape}}$ near 1.
+
+**Gradient boosting.** GB builds an additive model of $M$ regression trees $h_m$ on the statistics and context numbers $\mathbf{z}$,
+
+EQ|jgb|F_M(\mathbf{z}) = F_0 + \eta \sum_{m=1}^{M} h_m(\mathbf{z}),\qquad p_{\mathrm{GB}} = \sigma\left(F_M(\mathbf{z})\right)
+
+where each tree is fitted to the negative gradient of the log-loss $\ell = -y \ln p - (1-y)\ln(1-p)$ at the current model, $\eta = 0.05$, $M \le 500$ with early stopping, and $\sigma(x) = 1/(1 + e^{-x})$.
+
+**Patch tokens.** The global view, padded to 2,016 bins, is cut into 63 patches $\mathbf{x}_k \in \mathbb{R}^{32}$, and the local view, padded to 208 bins, into 26 patches $\mathbf{x}_k \in \mathbb{R}^{8}$. Each patch becomes a token
+
+EQ|jtok|\mathbf{e}_k = \mathbf{W}_{v}\,\mathbf{x}_k + \mathbf{c}_{v} + \mathbf{p}_k
+
+with a weight matrix $\mathbf{W}_v$ and embedding $\mathbf{c}_v$ for each view $v$ and a learned position embedding $\mathbf{p}_k$. The Transformer and Mamba-2 read the same 89 tokens.
+
+**Transformer.** Each of the 4 pre-norm layers applies multi-head attention, with $d_h = 128/4 = 32$ per head,
+
+EQ|jattn|\mathrm{Attn}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \mathrm{softmax}\left(\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{d_h}}\right)\mathbf{V}
+
+followed by a feed-forward layer, each with a residual connection. The score is a linear layer on the final state of an extra class token. In pretraining, a random 40% set $M$ of tokens is replaced by a learned mask token and the model rebuilds the hidden patches:
+
+EQ|jmp|\mathcal{L}_{\mathrm{MP}} = \frac{1}{|M|}\sum_{k \in M} \frac{\left\|\hat{\mathbf{x}}_k - \mathbf{x}_k\right\|^2}{L_k}
+
+where $L_k$ is the patch length (32 or 8), so that global and local patches count equally per bin.
+
+**Mamba-2.** Mamba-2 [11] replaces attention by a selective state-space recurrence. Inside each block the tokens pass a linear layer, a short causal convolution and a SiLU, giving for each step $t$ and head an input $\mathbf{x}_t \in \mathbb{R}^{32}$, input-dependent vectors $\mathbf{B}_t, \mathbf{C}_t \in \mathbb{R}^{32}$ and a step size $\Delta_t$. The state $\mathbf{h}_t \in \mathbb{R}^{32 \times 32}$ is updated as
+
+EQ|jssm|\mathbf{h}_t = e^{\Delta_t a}\,\mathbf{h}_{t-1} + \Delta_t\,\mathbf{B}_t\mathbf{x}_t^{\top},\qquad \mathbf{y}_t = \mathbf{h}_t^{\top}\mathbf{C}_t + D\,\mathbf{x}_t
+
+with $\Delta_t = \mathrm{softplus}(\cdot) > 0$ and $a = -e^{a_{\log}} < 0$ learned per head, so the memory decays at a rate that the input itself sets. This is a linear time-varying filter whose pole $e^{\Delta_t a}$ lies inside the unit circle, so it is always stable. Unrolling {{jssm}} gives the matrix form (state-space duality) that we compute:
+
+EQ|jssd|\mathbf{y}_t = \sum_{s \le t} \exp\left(\sum_{j=s+1}^{t}\Delta_j a\right)\left(\mathbf{C}_t^{\top}\mathbf{B}_s\right)\Delta_s\,\mathbf{x}_s + D\,\mathbf{x}_t
+
+The output is normalised and gated by $\mathrm{SiLU}(\mathbf{z}_t)$, where $\mathbf{z}_t$ is a second linear projection of the token. A folded light curve has no arrow of time, so each block applies the scan forwards and to the reversed sequence and merges both:
+
+EQ|jbi|\mathbf{u}^{(\ell+1)} = \mathbf{u}^{(\ell)} + \mathbf{W}_o\left[\mathrm{SSD}(\bar{\mathbf{u}});\, \overleftarrow{\mathrm{SSD}}(\bar{\mathbf{u}})\right]
+
+where $\bar{\mathbf{u}} = \mathrm{LN}(\mathbf{u}^{(\ell)})$ is the layer-normalised input of block $\ell$ and $\overleftarrow{\mathrm{SSD}}$ runs {{jssd}} on the reversed token order and reverses the result.
+
+After 4 blocks, the score is a linear layer on the mean of the 89 normalised tokens. On the released weights, {{jssd}} and the step-by-step recurrence agree to within $2\times10^{-15}$ in double precision.
+
+**Calibration and combination.** Each model's raw score $s_m$ is calibrated for display by isotonic regression on validation stars,
+
+EQ|jiso|\hat{g}_m = \operatorname*{arg\,min}_{g \in \mathcal{G}_{\uparrow}} \sum_{i \in \mathrm{val}} \left(y_i - g(s_{m,i})\right)^2
+
+where $\mathcal{G}_{\uparrow}$ is the set of non-decreasing functions. The combined score is a logistic regression on the raw log-odds of the three models,
+
+EQ|jcomb|p = \sigma\left(\beta_0 + \sum_{m=1}^{3}\beta_m\,\ln\frac{s_m}{1 - s_m}\right)
+
+with $s_m$ clipped to $[10^{-4}, 1 - 10^{-4}]$ and $m$ running over GB, Mamba-2 and the Transformer. The weights are fitted on validation stars by L2-regularised maximum likelihood; their values are given in Section III-F.
+
+**The 95% check.** A second combiner of the same form, fitted on half A of the validation stars, gives a score $\tilde{p}$. Its nonconformity is $r(x, 1) = 1 - \tilde{p}(x)$ for the class planet and $r(x, 0) = \tilde{p}(x)$ for false alarm. For class $c$ with $n_c$ calibration signals in half B, the cut-off is an order statistic,
+
+EQ|jq|\hat{q}_c = r_{(k_c)}^{(c)},\qquad k_c = \left\lceil (n_c + 1)(1 - \alpha) \right\rceil
+
+the $k_c$-th smallest nonconformity among the calibration signals of class $c$. The prediction set and its class-conditional guarantee are
+
+EQ|jset|\Gamma(x) = \left\{c \in \{0, 1\} : r(x, c) \le \hat{q}_c\right\}
+
+EQ|jguar|\Pr\left(Y \in \Gamma(X) \mid Y = c\right) \ge 1 - \alpha,\qquad c \in \{0, 1\}
+
+for any new signal exchangeable with the calibration signals of its class, whatever the models are. This is the guarantee of class-conditional (Mondrian) split conformal prediction [12]. In terms of the score, planet is in the set if $\tilde{p} \ge 1 - \hat{q}_1$ and false alarm if $\tilde{p} \le \hat{q}_0$. At $\alpha = 0.05$ the fitted cut-offs are $\hat{q}_1 = 0.711$ and $\hat{q}_0 = 0.245$ on Kepler, so a signal is kept if $\tilde{p} \ge 0.289$, dropped if $\tilde{p} \le 0.245$, and sent to a person in between. On TESS they are $\hat{q}_1 = 0.789$ and $\hat{q}_0 = 0.912$, so a signal is kept only if $\tilde{p} > 0.912$ and dropped only if $\tilde{p} < 0.211$. The wide TESS band follows from the small calibration set and the overlap of the classes, and explains why about a third of TESS signals go to a person (Section V-E).
+
+**Metrics.** PR-AUC is computed as average precision over the score thresholds $n$, and calibration error over $B = 15$ equal-width score bins $S_b$:
+
+EQ|jap|\mathrm{AP} = \sum_n (R_n - R_{n-1})\,P_n
+
+EQ|jece|\mathrm{ECE} = \sum_{b=1}^{B}\frac{|S_b|}{N}\left|\bar{y}_{S_b} - \bar{p}_{S_b}\right|
+
+with $P_n$ and $R_n$ the precision and recall at threshold $n$. The 95% intervals are the 2.5th and 97.5th percentiles of the metric over 2,000 bootstrap samples in which test stars, not signals, are drawn with replacement.
+
+**Expected signal-to-noise ratio.** For the injection test (Section VI) and the detection chance shown in the tool, a planet of radius ratio $k = R_p/R_\star$ on a circular orbit with impact parameter $b = 0.4$ and scaled semi-major axis $a/R_\star$ has duration and expected SNR
+
+EQ|jdur|T = \frac{P}{\pi}\arcsin\left(\frac{\sqrt{(1 + k)^2 - b^2}}{a/R_\star}\right)
+
+EQ|jexp|\mathrm{SNR}_{\mathrm{exp}} = \frac{k^2}{\sigma}\sqrt{N\,T/P}
+
+where $N$ is the number of points and $\sigma$ the robust scatter of the detrended light curve. The share of injected planets found, and found and called candidate, is fitted as a logistic curve in $\log_{10}\mathrm{SNR}_{\mathrm{exp}}$.
 
 # Evaluation Protocol
 
