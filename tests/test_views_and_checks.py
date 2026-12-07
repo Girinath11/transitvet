@@ -39,6 +39,20 @@ def test_triage_calls():
     assert P.triage(0.35, conf)['call'] == 'needs a human'
 
 
+def test_star_aware_triage():
+    inf = float('inf')
+    g = {0.05: dict(cool=dict(q1=0.6, q0=0.3), mid=dict(q1=0.5, q0=0.2), hot=dict(q1=inf, q0=0.1))}
+    conf = dict(alphas={0.05: dict(q1=0.6, q0=0.3)}, groups=g, group_edges_teff=[5500.0, 6500.0])
+    assert P.star_group(5000) == 'cool' and P.star_group(6000) == 'mid' and P.star_group(7000) == 'hot'
+    assert P.star_group(None) == 'mid' and P.star_group(float('nan')) == 'mid'
+    assert P.triage_star(0.9, conf, 5000)['call'] == 'keep'
+    assert P.triage_star(0.1, conf, 6000)['call'] == 'drop'
+    r = P.triage_star(0.9, conf, 7000)     # too few hot planets to calibrate: planet can never be ruled out
+    assert r['group'] == 'hot' and r['call'] == 'keep'
+    assert P.triage_star(0.05, conf, 7000)['call'] == 'needs a human'
+    assert P.triage_star(0.5, dict(alphas={}), 5000) is None
+
+
 def test_pixel_warning_rule():
     lim = P.PIXEL_WARN['tess']
     assert P.pixel_warning(dict(mission_='tess', px_sigma=lim[0] + 1, px_offset_arcsec=lim[1] + 5))

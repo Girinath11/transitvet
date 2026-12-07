@@ -10,7 +10,7 @@ Steps (each is a standard signal-processing step):
  7. verdict   candidate / false alarm / uncertain
 Outputs are planet CANDIDATES, never confirmed planets.
 """
-import re
+import math, re
 import io, json, os, time, warnings
 import numpy as np
 
@@ -596,6 +596,31 @@ def triage(p, conf, alpha=0.05):
     return dict(call='needs a human', alpha=alpha, p=p, text='needs a human: ' + ('both answers are still possible' if has_planet else 'neither answer fits well'))
 
 
+def star_group(teff, edges=(5500.0, 6500.0)):
+    """Star group for the star-aware 95% check, from the TIC temperature: cool, mid (also when unknown) or hot."""
+    try:
+        teff = float(teff)
+    except (TypeError, ValueError):
+        return 'mid'
+    if not math.isfinite(teff):
+        return 'mid'
+    return 'cool' if teff < edges[0] else ('hot' if teff >= edges[1] else 'mid')
+
+
+def triage_star(p, conf, teff, alpha=0.05):
+    """Star-aware 95% check (class-conditional split conformal calibrated separately for cool, mid and hot stars on
+    the same calibration half). Where a group has too few calibration signals of a class, that class can never be ruled
+    out there, so the call is 'needs a human' rather than a guess. Returns None for model sets without group cut-offs."""
+    g = conf.get('groups', {}).get(alpha)
+    if not g:
+        return None
+    grp = star_group(teff, conf.get('group_edges_teff', (5500.0, 6500.0)))
+    q = g[grp]
+    has_planet, has_false = (1 - p) <= q['q1'], p <= q['q0']
+    call = 'keep' if has_planet and not has_false else ('drop' if has_false and not has_planet else 'needs a human')
+    return dict(call=call, group=grp, alpha=alpha, p=p)
+
+
 def verdict(p_main, others):
     """candidate if the main model's calibrated probability >= 0.5, false alarm if < 0.5;
     'uncertain' if it is within 0.35-0.65 or the other two models both disagree with it."""
@@ -757,6 +782,7 @@ def run(segs, meta, scorer, progress=print, stage=None):
         p = {k: float(v[i]) for k, v in probs.items() if not k.startswith('_')}
         if '_conformal_p' in probs:
             r['triage'] = triage(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], CONFORMAL_ALPHA)
+            r['triage_star'] = triage_star(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], star.get('star_teff'), CONFORMAL_ALPHA)
         r.update(s); r['scores'] = p; r['main_model'] = main; r['mission_'] = meta['mission']
         if expl[i]:
             r['explain'] = expl[i]
@@ -809,6 +835,7 @@ def summary_table(result):
                      'p_gradient_boosting': round(r['scores']['gb'], 3), 'p_mamba': round(r['scores'].get('mamba', np.nan), 3), 'p_transformer': round(r['scores']['tf'], 3),
                      'p_combined': round(r['scores'].get('combined', np.nan), 3),
                      'trust_check_95': (r.get('triage') or {}).get('call', ''),
+                     'star_aware_check_95': ((r.get('triage_star') or {}).get('call', '') + (f" ({r['triage_star']['group']} star)" if r.get('triage_star') else '')),
                      'period_days': round(r['period'], 5), 't0': round(r['t0'], 5), 'duration_hours': round(24 * r['duration'], 2),
                      'depth_ppm': round(r['depth_ppm'], 1), 'bls_snr': round(r['bls_snr'], 1),
                      'n_transits': r.get('n_transits'), 'odd_even_sigma': round(float(r.get('odd_even_sigma', np.nan)), 2),

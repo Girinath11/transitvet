@@ -150,17 +150,18 @@ def show_result(res, key):
     c = st.columns(3)
     for col, v in zip(c, ['candidate', 'uncertain', 'false alarm']):
         col.metric({'candidate': 'Candidates', 'uncertain': 'Uncertain', 'false alarm': 'False alarms'}[v], int((table.verdict == v).sum()))
-    cols = ['signal', 'verdict', 'trust_check_95', 'p_main', 'catalogue', 'catalogue_name', 'period_days', 'planet_size_earth_radii',
+    cols = ['signal', 'verdict', 'trust_check_95', 'star_aware_check_95', 'p_main', 'catalogue', 'catalogue_name', 'period_days', 'planet_size_earth_radii',
             'duration_hours', 'depth_ppm', 'nasa_exominer_pp', 'p_gradient_boosting', 'p_cnn', 'p_mamba', 'p_transformer', 'light_shift_sigma',
             'source_offset_arcsec', 'pixel_offset_arcsec', 'pixel_sigma', 'flags']
     cols = [k for k in cols if k in table and not (k.startswith('p_') and table[k].isna().all())]   # only the models this model set uses
     lines = []
     for i, r in enumerate(res['signals'], 1):
         tr = (r.get('triage') or {}).get('call')
+        ts = r.get('triage_star') or {}
         say = {'candidate': 'looks like a **planet candidate**', 'uncertain': 'is **uncertain**', 'false alarm': 'looks like a **false alarm**'}[r['verdict']]
         nm = (r.get('known') or {}).get('name')
         lines.append(f"- Signal {i} ({r['period']:.2f}-day orbit{', ' + nm if nm else ''}) {say}: score {r['scores'][r['main_model']]:.2f}"
-                     + (f", 95% check says *{tr}*" if tr else '') + (f". Main warning: {r['flags'][0]}" if r['flags'] and r['verdict'] != 'candidate' else '') + '.')
+                     + (f", 95% check says *{tr}*" if tr else '') + (f" (star-aware check for a {ts['group']} star: *{ts['call']}*)" if ts.get('call') else '') + (f". Main warning: {r['flags'][0]}" if r['flags'] and r['verdict'] != 'candidate' else '') + '.')
     st.markdown('**In short**\n' + '\n'.join(lines))
     st.caption('A score is the models\' estimate, calibrated so 0.8 means about 8 in 10 such signals were planet candidates. '
                '"Candidate" means worth following up, not a confirmed planet.')
@@ -494,6 +495,9 @@ with tab3:
    TransitVet 0.968 (difference within the uncertainty); the average of the two: 0.982.
 10. **Trust check**: split conformal prediction turns the combined score into keep / drop / needs a human, with a guarantee
    that at least 95% of real planets are never dropped (measured on test stars: Kepler 96.3%, TESS 98.0%). If this call and the score disagree, it says 'needs a human'.
+   A second **star-aware check** is shown next to it: the same 95% rule, calibrated separately for cool (below 5,500 K), mid and hot
+   (6,500 K and above) host stars, because one shared rule kept fewer than 95% of planets on hot TESS stars in our test (88.6%).
+   Where a star group has too few calibration examples, that check says 'needs a human' instead of guessing.
 11. **Pixel check** (difference images): which camera pixels get darker during the dip? On TESS, a dip coming from more than
    10 arcsec away (over 5 sigma) raises a warning and turns a candidate into 'uncertain' (test stars: 25% of false alarms flagged, 3.5% of planets).
 12. **Follow-up planner**: for your site and telescope (sidebar), the next dips that are at night with the star above 30 degrees,
