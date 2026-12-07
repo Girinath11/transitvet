@@ -4,6 +4,7 @@ os.environ.setdefault('TV_LAZY_MODELS', '1')   # load only the networks a star n
 import numpy as np, pandas as pd, streamlit as st
 
 sys.path.insert(0, os.path.dirname(__file__))
+from transitvet import jobs as JOBS
 from transitvet import pipeline as P, plots, extras as E, planner as PL, ui_theme as UI, live as LV, examples as EX, sonify, system_view, sensitivity as SENS, places as PLACES
 
 st.set_page_config(page_title='TransitVet', page_icon='🪐', layout='wide')
@@ -291,20 +292,112 @@ EXAMPLES = [('TIC 1333933', 'Known hot Jupiter (TOI-7719.01)', 'saved run, ~1 mi
             ('TIC 147923561', 'Still open: TOI-5715.01, about 1.3 Earth sizes', 'saved run, ~1 min walkthrough')]
 
 
+# ---- analyses run in the background (transitvet/jobs.py), so a page re-run or a reconnect never restarts them
+def _start_bg(slot, loader, args, label, cache=None):
+    _drop_bg(slot)
+    j = JOBS.start(loader, args, get_scorer(), PIXEL, label, cache=cache)
+    st.session_state[f'_bg_{slot}'] = j.key
+    st.query_params[f'job_{slot}'] = j.key      # a reload of the page (new session) finds the job again
+    for k in (f'res_{slot}', f'_err_{slot}', f'_replay_{slot}'):
+        st.session_state.pop(k, None)
+
+
+def _drop_bg(slot):
+    st.query_params.pop(f'job_{slot}', None)
+    k = st.session_state.pop(f'_bg_{slot}', None)
+    if k:
+        JOBS.stop(k); JOBS.forget(k)
+
+
+def _stop_bg(slot):
+    _drop_bg(slot)
+    st.session_state[f'_stopped_{slot}'] = True
+
+
+@st.fragment(run_every=2.0)
+def _bg_progress(key):
+    """Redrawn every 2 s while the job runs; when it ends, the whole page re-runs once to show the result."""
+    j = JOBS.get(key)
+    if j is None or j.status != 'running':
+        st.rerun()
+    done_at = j.stage_times
+    order = [k for k, _, _ in LV.STAGES]
+    cur = order.index(j.stage) if j.stage in order else 0
+    cells = []
+    for i, (k, name, what) in enumerate(LV.STAGES):
+        if i < cur:
+            nxt = next((done_at[o] for o in order[i + 1:] if o in done_at), None)
+            took = f" {nxt - done_at[k]:.0f} s" if (nxt and k in done_at) else ''
+            cells.append(f"✅ **{name}**{took}")
+        elif i == cur:
+            extra = ''
+            if k == 'search' and j.search[2]:
+                extra = f" · search {j.search[0] + 1}: {100 * j.search[1] / j.search[2]:.0f}% of orbits tried"
+            cells.append(f"⏳ **{name}** (running {time.time() - done_at.get(k, j.started):.0f} s{extra})")
+        else:
+            cells.append(f"○ {name}")
+    st.markdown(f"**Analysing {j.label}** · {j.seconds:.0f} s so far\n\n" + ' → '.join(cells))
+    st.code('\n'.join(j.log[-10:]) or '...', language=None)
+    st.caption('This runs on the server by itself: touching other controls, a short network drop or the page reconnecting does '
+               'not restart it. Keep this tab open; the result and a step-by-step replay appear here when it is done.')
+
+
+def _bg_panel(slot):
+    """While a background job runs: Stop button + live progress; True. When it has ended: keep its result
+    (or error) in the session and return False."""
+    key = st.session_state.get(f'_bg_{slot}')
+    if not key and JOBS.get(st.query_params.get(f'job_{slot}', '')):   # the page was reloaded while a job ran
+        key = st.session_state[f'_bg_{slot}'] = st.query_params.get(f'job_{slot}')
+    if not key:
+        return False
+    j = JOBS.get(key)
+    if j is None:          # the server restarted (new deployment, out of memory): the job is gone
+        st.session_state.pop(f'_bg_{slot}', None); st.query_params.pop(f'job_{slot}', None)
+        st.warning('The server restarted, so this analysis was lost. Please start it again.')
+        return False
+    if j.status == 'running':
+        st.button(f'⏹ Stop analysing {j.label}', key=f'stop_{slot}', on_click=_stop_bg, args=(slot,),
+                  help='Stops this analysis at its next step.')
+        _bg_progress(key)
+        return True
+    st.session_state.pop(f'_bg_{slot}', None); st.query_params.pop(f'job_{slot}', None); JOBS.forget(key)
+    if j.status == 'done':
+        st.session_state[f'res_{slot}'] = j.result
+        st.session_state[f'_replay_{slot}'] = JOBS.blob(j)
+    elif j.status == 'error':
+        st.session_state[f'_err_{slot}'] = (f'Could not analyse {j.label}: {j.error}', j.trace)
+    gc.collect()
+    return False
+
+
+def _bg_show_end(slot, hint=''):
+    """After a job: its error (until the next run), or a one-time step-by-step replay of the finished run."""
+    err = st.session_state.get(f'_err_{slot}')
+    if err:
+        st.error(err[0] + hint)
+        with st.expander('Technical details (copy this if you report the problem)'):
+            st.code(err[1])
+    blob = st.session_state.pop(f'_replay_{slot}', None)
+    if blob and blob.get('events'):
+        res = blob['res']
+        with st.status(f"{blob['target']}: replaying the finished analysis step by step ...", expanded=True) as box:
+            view = LV.LiveView(st, blob['target'], animate=ANIMATE)
+            try:
+                EX.replay(view, blob, seconds=10.0)
+            except Exception:
+                pass          # the replay is only a display; the result is already kept
+            box.update(label=f"{blob['target']}: {len(res['signals'])} signal(s) in {res['seconds']:.0f} s · open to see the steps",
+                       state='complete', expanded=False)
+
+
 def _pick(t):
     st.session_state['target'] = t
     st.session_state['_go'] = True
 
 
-def _stop_one():
-    # runs before the rerun that a click starts; the running analysis is dropped instead of being restarted
-    st.session_state.pop('_job_one', None)
-    st.session_state.pop('_go', None)
-    st.session_state['_stopped_one'] = True
-
-
 def _back_one():
-    for k in ('res_one', 'res_saved', '_job_one', '_go'):
+    _drop_bg('one')
+    for k in ('res_one', 'res_saved', '_go', '_err_one', '_replay_one'):
         st.session_state.pop(k, None)
     st.session_state['target'] = ''
 
@@ -322,44 +415,35 @@ with tab1:
     target = c1.text_input('Star', placeholder='e.g. TIC 1333933 or KIC 11442793', key='target')
     mission = c2.selectbox('Mission', ['auto', 'kepler', 'tess'])
     go = c3.button('Analyse', type='primary', width='stretch') or st.session_state.pop('_go', False)
-    if st.session_state.pop('_stopped_one', None):
-        st.info('Analysis stopped. Pick another star, or press Analyse to start again.')
 
     def _examples():
         ex = st.columns(5) + st.columns(4)
         for col, (tid, what, dur) in zip(ex, EXAMPLES):
             col.button(f'{tid}', key=f'ex_{tid}', help=f'{what} ({dur})', on_click=_pick, args=(tid,), width='stretch')
             col.caption(f'{what} · {dur}')
-    busy = bool(go and target) or bool(st.session_state.get('_job_one'))
-    if 'res_one' not in st.session_state and not busy:
+    if go and target:
+        tgt, mis, live = ' '.join(target.split()), None if mission == 'auto' else mission, st.session_state.pop('_live', False)
+        _drop_bg('one')
+        for k in ('res_one', '_err_one', '_replay_one'):
+            st.session_state.pop(k, None)
+        blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
+        st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
+        if blob:          # a saved or earlier run: replay it (about 16 s) instead of running it again
+            st.session_state['res_one'] = blob['res']; st.session_state['_replay_one'] = dict(blob, target=tgt)
+        else:
+            _start_bg('one', P.load_star, (tgt, mis), tgt, cache=(tgt, mis, PIXEL))
+    if st.session_state.pop('_stopped_one', None):
+        st.info('Analysis stopped. Pick another star, or press Analyse to start again.')
+    busy = bool(st.session_state.get('_bg_one')) or bool(JOBS.get(st.query_params.get('job_one', '')))
+    if 'res_one' not in st.session_state and not busy and not st.session_state.get('_err_one'):
         st.markdown(UI.WELCOME, unsafe_allow_html=True)
         st.caption('Try an example:')
         _examples()
-    nav = st.empty()       # filled below once a result is on screen (also right after an analysis finishes)
-    if go and target:
-        st.session_state['_job_one'] = (target, None if mission == 'auto' else mission, st.session_state.pop('_live', False))
-    # one slot for the running analysis AND the result: a new run replaces the old result at once
-    # (otherwise the old result stays on screen, greyed out, under the new analysis until it finishes)
-    area_one = st.empty()
-    if st.session_state.get('_job_one'):
-        area_one.empty()          # drop the old result's elements before the new run starts drawing
-        time.sleep(0.05)
+    nav = st.empty()       # filled below once a result is on screen
+    area_one = st.empty()  # one slot for the running analysis AND the result: a new run replaces the old result at once
     with area_one.container():
-        job = st.session_state.get('_job_one')
-        if job:        # kept until it finishes or is stopped: if the page reruns mid-way, the analysis starts again
-            tgt, mis, live = job
-            stop_ph = st.empty()
-            stop_ph.button(f'⏹ Stop analysing {tgt}', key='stop_one', on_click=_stop_one,
-                      help='Stops this analysis at the next step. Nothing is lost; you can start it again later.')
-            try:
-                blob = None if live else (EX.saved(tgt) if mis is None else None) or EX.cached(tgt, mis, PIXEL)
-                st.session_state['res_saved'] = (blob['made'], bool(blob.get('cached'))) if blob else None
-                st.session_state['res_one'] = replay_saved(blob) if blob else analyse(P.load_star, tgt, mis, cache=(tgt, mis, PIXEL))
-            except Exception as e:
-                st.session_state.pop('res_one', None)
-                _fail(f'Could not analyse {tgt}: {e}. Check the ID (KIC or TIC number) and your internet connection.')
-            st.session_state.pop('_job_one', None)
-            stop_ph.empty()
+        if not _bg_panel('one'):
+            _bg_show_end('one', '. Check the ID (KIC or TIC number) and your internet connection.')
         if 'res_one' in st.session_state:
             # a result is on screen: go back to the start page, or open another example star straight away
             with nav.container():
@@ -387,35 +471,19 @@ with tab1:
                           help='The models use the star\'s size, crowding and neighbours. Without the star number they are missing, '
                                'and TESS scores in particular get much less reliable.')
     if up is not None and st.button('Analyse file'):
-        st.session_state['_job_file'] = (up.name, up.getvalue(), None if up_m == 'auto' else up_m, up_id.strip() or None)
+        _start_bg('file', P.load_file, (up.name, up.getvalue(), None if up_m == 'auto' else up_m, up_id.strip() or None), up.name)
     if st.session_state.pop('_stopped_file', None):
         st.info('Analysis of the file stopped.')
-    # one slot for the running analysis AND the result: a new run replaces the old result at once
-    # (otherwise the old result stays on screen, greyed out, under the new analysis until it finishes)
     area_file = st.empty()
-    if st.session_state.get('_job_file'):
-        area_file.empty()          # drop the old result's elements before the new run starts drawing
-        time.sleep(0.05)
     with area_file.container():
-        job = st.session_state.get('_job_file')
-        if job:        # the file is kept with the job, so a rerun (any click) restarts it instead of losing it
-            stop_fph = st.empty()
-            stop_fph.button(f'⏹ Stop analysing {job[0]}', key='stop_file',
-                      on_click=lambda: (st.session_state.pop('_job_file', None), st.session_state.update(_stopped_file=True)),
-                      help='Stops this analysis at the next step.')
-            try:
-                st.session_state['res_file'] = analyse(P.load_file, *job)
-            except Exception as e:
-                st.session_state.pop('res_file', None)
-                _fail(f'Could not analyse {job[0]}: {e}')
-            st.session_state.pop('_job_file', None)
-            stop_fph.empty()
+        if not _bg_panel('file'):
+            _bg_show_end('file')
         if 'res_file' in st.session_state:         # kept across reruns, like the star result above
             try:
                 show_result(st.session_state['res_file'], 'file')
             except Exception as e:
                 _fail(f'Could not show the result: {e}')
-            st.button('Clear this result', key='clear_file', on_click=lambda: st.session_state.pop('res_file', None))
+            st.button('Clear this result', key='clear_file', on_click=lambda: [st.session_state.pop(k, None) for k in ('res_file', '_err_file')])
 
 with tab2:
     st.write('Analyse many stars at once: paste star IDs (one per line), or upload several light-curve files or a ZIP of them.')
