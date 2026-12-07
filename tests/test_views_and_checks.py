@@ -83,3 +83,27 @@ def test_cross_conformal_check():
     assert 0 < hi['p_planet'] <= 1 and hi['method'] == 'cross-conformal'
     s = P.triage_cross([0.5] * 5, cf, teff=7000, star_aware=True)
     assert s['group'] == 'hot' and s['call'] in ('keep', 'drop', 'needs a human')
+
+
+def test_unlike_dip_signals_do_not_use_up_the_search():
+    """A long-period 'signal' made of one big glitch must not stop the search before a real short-period dip is reached."""
+    import numpy as np
+    from transitvet import pipeline as P
+    rng = np.random.default_rng(3)
+    t = np.arange(0, 400, 0.02); f = 1 + 60e-6 * rng.standard_normal(t.size)
+    f[np.abs(((t - 1.0 + 1.25) % 2.5) - 1.25) < 0.05] -= 300e-6          # real 2.5-day dips
+    for c in (50.0, 170.0, 290.0):                                       # three unlike events at a 120-day spacing
+        f[np.abs(t - c) < 0.06] -= (3000e-6 if c == 50.0 else 150e-6)
+    found, _ = P.bls_search(t, f, max_signals=1)
+    assert any(abs(s['period'] - 2.5) < 0.01 and not s.get('unlike_dips') for s in found)
+
+
+def test_cross_fitted_star_aware_check():
+    """The TESS check uses cross-fitted calibration scores with enough hot-star planets to rule out a planet there."""
+    import joblib, os
+    from transitvet import pipeline as P
+    cf = joblib.load(os.path.join(os.path.dirname(P.__file__), 'models', 'conformal.joblib'))['tess']
+    assert (cf['xfit']['g1'] == 'hot').sum() >= 30
+    lo = P.triage_xfit(0.01, [0.01] * 5, cf, teff=7000)
+    hi = P.triage_xfit(0.99, [0.99] * 5, cf, teff=7000)
+    assert lo['call'] == 'drop' and hi['call'] == 'keep' and lo['group'] == 'hot'

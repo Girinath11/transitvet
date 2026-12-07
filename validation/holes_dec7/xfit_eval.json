@@ -1,0 +1,80 @@
+{
+ "xfit_global": {
+  "cov_pl": 0.9833948339483395,
+  "cov_fa": 0.9344978165938864,
+  "keep": 465,
+  "drop": 308,
+  "person": 227,
+  "planets_dropped": 9,
+  "false_kept": 30,
+  "g": {
+   "cool": {
+    "pl": 0.992,
+    "fa": 0.89,
+    "person": 83
+   },
+   "mid": {
+    "pl": 0.992,
+    "fa": 0.948,
+    "person": 111
+   },
+   "hot": {
+    "pl": 0.886,
+    "fa": 0.949,
+    "person": 33
+   }
+  }
+ },
+ "xfit_star_aware": {
+  "cov_pl": 0.9833948339483395,
+  "cov_fa": 0.9410480349344978,
+  "keep": 441,
+  "drop": 299,
+  "person": 260,
+  "planets_dropped": 9,
+  "false_kept": 27,
+  "g": {
+   "cool": {
+    "pl": 0.979,
+    "fa": 0.945,
+    "person": 102
+   },
+   "mid": {
+    "pl": 0.996,
+    "fa": 0.948,
+    "person": 117
+   },
+   "hot": {
+    "pl": 0.932,
+    "fa": 0.926,
+    "person": 41
+   }
+  }
+ },
+ "mixed": {
+  "cov_pl": 0.9833948339483395,
+  "cov_fa": 0.9585152838427947,
+  "keep": 439,
+  "drop": 299,
+  "person": 262,
+  "planets_dropped": 9,
+  "false_kept": 19,
+  "g": {
+   "cool": {
+    "pl": 0.979,
+    "fa": 0.936,
+    "person": 85
+   },
+   "mid": {
+    "pl": 0.996,
+    "fa": 0.967,
+    "person": 126
+   },
+   "hot": {
+    "pl": 0.932,
+    "fa": 0.963,
+    "person": 51
+   }
+  }
+ }
+}

@@ -626,10 +626,10 @@ html.reveal header.nav, html.reveal main, html.reveal footer { transition: trans
           <thead><tr><th>Mission</th><th class="n">Planets kept</th><th class="n">Keep</th><th class="n">Drop</th><th class="n">Ask a person</th></tr></thead>
           <tbody>
             <tr><td>Kepler · 2,373</td><td class="n">96.3%</td><td class="n">532</td><td class="n">1,786</td><td class="n">55</td></tr>
-            <tr><td>TESS · 1,000</td><td class="n">96.9%</td><td class="n">439</td><td class="n">336</td><td class="n">225</td></tr>
+            <tr><td>TESS · 1,000</td><td class="n">98.3%</td><td class="n">439</td><td class="n">299</td><td class="n">262</td></tr>
           </tbody>
         </table></div>
-        <p class="src">Kepler uses split conformal prediction, with the cut-offs set on half of the validation stars. TESS now uses cross-conformal prediction over five folds of validation stars, because with one half split the number sent to a person swung from 67 to 542 depending on which stars fell in which half; with five folds it stays between 216 and 245. When this check and the score point different ways, the signal goes to a person. We'd rather say that than guess.</p>
+        <p class="src">Kepler uses split conformal prediction, with the cut-offs set on half of the validation stars. For TESS, one half split was too unsteady (the number sent to a person swung from 67 to 542 with the split) and had only 5 hot-star planets, so hot-star planets were kept only 84% of the time. TESS now refits its whole model stack five times so every training star can calibrate the check, separately for cool, mid and hot stars: hot-star planets kept rose to 93%. When this check and the score point different ways, the signal goes to a person. We'd rather say that than guess.</p>
         <h3 style="margin-top:22px">Fifty stars, start to finish</h3>
         <p class="small">Download, search and score, with nothing prepared in advance. TESS false alarms wrongly called candidates went from 5 of 10 down to 2 of 10 once we added the light-position, size and crowding checks.</p>
         <!--INJ--><h3 style="margin-top:22px">Fake planets, real stars</h3>

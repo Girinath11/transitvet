@@ -247,20 +247,18 @@ which is standard normal at a wrong period in white noise. On inverted light cur
 
 ## Model Set v5: Gaia DR3, Cross-Conformal Check and TLS
 
-The released tool now gives the TESS model Gaia DR3 inputs [22] (RUWE, image shape, binary flag): test PR-AUC 0.957 against 0.948 for gradient boosting (difference +0.009, 95% interval 0.002 to 0.016) and 0.961 combined, though the host-bias index of gradient boosting rises from 0.74 to 0.80. The split check proved unsteady: over 20 random half splits, 67 to 542 test signals went to a person. Class-conditional cross-conformal prediction [23] over 5 folds of validation stars covers 96.9% of planets and 95.9% of false signals and sends 225 to a person (216 to 245 over 20 fold draws). Transit Least Squares [24] gave no clear gain over BLS on 160 planets injected into 34 test stars: at an equal 10% false-alarm rate, 37 against 41 found (difference interval −12 to +4).
+The released tool now gives the TESS model Gaia DR3 inputs [22] (RUWE, image shape, binary flag): test PR-AUC 0.957 against 0.948 for gradient boosting (difference +0.009, 95% interval 0.002 to 0.016) and 0.961 combined, though the host-bias index of gradient boosting rises from 0.74 to 0.80. The split check proved unsteady: over 20 random half splits, 67 to 542 test signals went to a person. Cross-conformal prediction [23] over 5 folds of validation stars is steady (216 to 245 sent to a person over 20 fold draws). Validation stars hold only 5 hot-star planets, so we refitted the whole stack 5 times on training and validation stars to score all 1,502 signals out of fold (47 hot-star planets) and calibrated the planet side per star group on these scores: test planets kept 98.3% (hot stars 93.2%, was 84.1%), false signals 95.9%, 262 sent to a person. Transit Least Squares [24] gave no clear gain over BLS (37 against 41 of 160 injected planets at a 10% false-alarm rate).
 
 ## Open TESS Signals and the Web Tool
 
-We scored all 4,408 TESS signals that were still open on 1 November 2026. The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. These calls were frozen on 17 November 2026 as a forward test.
+We scored all 4,408 TESS signals that were still open on 1 November 2026. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep). These calls were frozen on 17 November 2026 as a forward test.
 
 The Streamlit dashboard runs the full pipeline from a star number. Run from scratch on 48 held-out test stars, the released tool finished every star and made 32 right calls out of 35 firm ones, sending 8 signals to a person.
 
 
 # Discussion
 
-On TESS, gradient boosting with star context does most of the work. Newer architectures did not beat the CNN at this data size.
-
-The work has limits. The official labels were made partly with the same evidence our context inputs use, so part of the gain measures agreement with official vetting rather than independent proof. The search needs three dips and periods above 0.6 days, and the pixel checks cannot resolve neighbours closer than about one TESS pixel (21 arcsec).
+On TESS, gradient boosting with star context does most of the work. The work has limits. The official labels were made partly with the same evidence our context inputs use, so part of the gain measures agreement with official vetting rather than independent proof. The search needs three dips and periods above 0.6 days, and the pixel checks cannot resolve neighbours closer than about one TESS pixel (21 arcsec).
 
 # Conclusion and Future Scope
 

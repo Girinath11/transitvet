@@ -187,7 +187,7 @@ def show_result(res, key):
         say = {'candidate': 'looks like a **planet candidate**', 'uncertain': 'is **uncertain**', 'false alarm': 'looks like a **false alarm**'}[r['verdict']]
         nm = (r.get('known') or {}).get('name')
         lines.append(f"- Signal {i} ({r['period']:.2f}-day orbit{', ' + nm if nm else ''}) {say}: score {r['scores'][r['main_model']]:.2f}"
-                     + (f", 95% check says *{tr}*" if tr else '') + (f" (star-aware check for a {ts['group']} star: *{ts['call']}*)" if ts.get('call') else '') + (f"; star-blind second opinion {r['star_blind']:.2f}" if r.get('star_blind') is not None else '') + (f". Main warning: {r['flags'][0]}" if r['flags'] and r['verdict'] != 'candidate' else '') + '.')
+                     + (f", 95% check{' (star-aware, ' + r['triage']['group'] + ' star)' if (r.get('triage') or {}).get('group') else ''} says *{tr}*" if tr else '') + (f" (star-aware check for a {ts['group']} star: *{ts['call']}*)" if ts.get('call') else '') + (f"; star-blind second opinion {r['star_blind']:.2f}" if r.get('star_blind') is not None else '') + (f". Main warning: {r['flags'][0]}" if r['flags'] and r['verdict'] != 'candidate' else '') + '.')
     st.markdown('**In short**\n' + '\n'.join(lines))
     st.caption('A score is the models\' estimate, calibrated so 0.8 means about 8 in 10 such signals were planet candidates. '
                '"Candidate" means worth following up, not a confirmed planet.')
@@ -598,9 +598,11 @@ with tab3:
    (TESS 2-min data, sectors 1-67; Valizadegan, Martinho et al. 2025). On our 542 shared test signals: ExoMiner++ PR-AUC 0.973,
    TransitVet 0.968 (difference within the uncertainty); the average of the two: 0.982.
 10. **Trust check**: conformal prediction turns the combined score into keep / drop / needs a human, with a guarantee
-   that about 95% of real planets are never dropped. For TESS it uses cross-conformal calibration over 5 folds of validation stars,
-   which is much steadier than one half split (test stars: TESS 96.9% of planets kept, 225 of 1,000 signals sent to a person;
-   Kepler keeps the split check: 96.3%). If this call and the score disagree, it says 'needs a human'.
+   that about 95% of real planets are never dropped. For TESS the planet side is star-aware (cool, mid, hot stars) and calibrated on
+   cross-fitted scores: the whole model stack was refitted 5 times so that all 1,502 training and validation signals could calibrate it
+   (47 hot-star planets instead of 5). The false-alarm side uses cross-conformal calibration over 5 folds of validation stars.
+   Test stars: TESS 98.3% of planets kept (hot stars 93.2%, was 84.1%), 95.9% of false alarms, 262 of 1,000 sent to a person;
+   Kepler keeps the split check (96.3%). If this call and the score disagree, it says 'needs a human'.
    A second **star-aware check** is shown next to it: the same 95% rule, calibrated separately for cool (below 5,500 K), mid and hot
    (6,500 K and above) host stars, because one shared rule kept fewer than 95% of planets on hot TESS stars in our test (88.6%).
    Where a star group has too few calibration examples, that check says 'needs a human' instead of guessing.

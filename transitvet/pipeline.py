@@ -558,6 +558,7 @@ def dips_alike(dd):
     return int(sum(1 for _, dep, snr in dd if snr >= 3 and abs(dep - med) <= 0.5 * med))
 
 
+MAX_JUNK = 6          # at most this many unlike-dip signals are masked and skipped during the search
 FEW_DIPS = 6          # the dips-alike rule only applies to signals with this many dips or fewer
 
 
@@ -641,7 +642,10 @@ def bls_search(t, f, max_signals=MAX_SIGNALS, min_snr=MIN_SNR, progress=None, on
     found, keep, periodograms = [], np.ones(t.size, bool), []
     span = t.max() - t.min()
     max_p = max_period(span)   # need >= 3 dips
-    for k in range(max_signals):
+    junk_left = MAX_JUNK
+    k = -1
+    while sum(not g.get('unlike_dips') for g in found) < max_signals:
+        k += 1
         tt, ff = t[keep], f[keep]
         if tt.size < 100:
             break
@@ -677,6 +681,23 @@ def bls_search(t, f, max_signals=MAX_SIGNALS, min_snr=MIN_SNR, progress=None, on
             progress(k, sig)
         if not np.isfinite(sig['bls_snr']) or sig['bls_snr'] < min_snr or sig['depth_ppm'] <= 0:
             break
+        # a few-dip signal whose single dips do not look alike (often one glitch or a data-gap edge folded at a long
+        # period): it is still reported (the dips-alike rule makes it 'uncertain' at most), but it does not use up a
+        # signal slot and cannot stop the search. Before this, four such ~370-day 'signals' on Kepler-910 ended the
+        # search before its real 2.36-day planet (BLS SNR 23) was reached.
+        try:
+            dd = dip_depths(tt, ff, sig)
+        except Exception:
+            dd = None
+        if dd is not None and len(dd) <= FEW_DIPS and dips_alike(dd) < 3 and junk_left > 0:
+            junk_left -= 1
+            sig['unlike_dips'] = True
+            if any(abs(sig['period'] * h - g['period']) / g['period'] < 0.02 for g in found for h in (1, 2, 0.5)):
+                periodograms.pop()
+            else:
+                found.append(sig)
+            keep &= ~tv.in_transit_mask(t, [(sig['period'], sig['t0'], sig['duration'])], width_factor=3.0)
+            continue
         # the same period again means the first signal was not fully removed (common for eclipsing
         # binaries and pulsating stars): report it once and stop searching this star
         dup = [g for g in found if any(abs(sig['period'] * h - g['period']) / g['period'] < 0.02 for h in (1, 2, 0.5))]
@@ -938,6 +959,25 @@ def triage_cross(pk, conf, alpha=0.05, teff=None, star_aware=False):
     return out
 
 
+def triage_xfit(p, pk, conf, alpha=0.05, teff=None):
+    """TESS 95% check (models v5, 7 Dec 2026). Planet side: star-aware, calibrated on cross-fitted scores. The whole TESS
+    model stack was refitted 5 times on train+validation stars, so every one of those signals got an out-of-fold score
+    (about 1,500 signals with 35+ hot-star planets, against 5 in the validation stars alone); the planet p-value of the
+    released combined score p is computed within its star group (cool / mid / hot by TIC temperature).
+    False-alarm side: the cross-conformal p-value (triage_cross), from the 5 fold combiners pk.
+    Test stars: planets kept 98.3% (hot stars 93.2%, was 84.1%), false alarms 95.9%."""
+    x = conf['xfit']
+    grp = star_group(teff, conf.get('group_edges_teff', (5500.0, 6500.0)))
+    s1 = np.asarray(x['s1'])[np.asarray(x['g1']) == grp]
+    p1 = (1 + int((s1 >= 1 - p).sum())) / (1 + len(s1))
+    _, p0 = cross_pvalues(pk, conf['cross'])
+    has_planet, has_false = p1 > alpha, p0 > alpha
+    call = 'keep' if has_planet and not has_false else ('drop' if has_false and not has_planet else 'needs a human')
+    text = {'keep': 'keep: a false alarm is ruled out', 'drop': 'drop: a planet is ruled out'}.get(
+        call, 'needs a human: ' + ('both answers are still possible' if has_planet else 'neither answer fits well'))
+    return dict(call=call, text=text, group=grp, alpha=alpha, p=float(p), p_planet=float(p1), p_false=float(p0), method='cross-fitted, star-aware')
+
+
 def verdict(p_main, others):
     """candidate if the main model's calibrated probability >= 0.5, false alarm if < 0.5;
     'uncertain' if it is within 0.35-0.65 or the other two models both disagree with it."""
@@ -1100,8 +1140,12 @@ def run(segs, meta, scorer, progress=print, stage=None):
         p = {k: float(v[i]) for k, v in probs.items() if not k.startswith('_')}
         if '_cross_p' in probs:
             cf = scorer.conf[meta['mission']]
-            r['triage'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA)
-            r['triage_star'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA, star.get('star_teff'), star_aware=True)
+            if 'xfit' in cf:      # main check: star-aware planet side (cross-fitted), cross-conformal false-alarm side
+                r['triage'] = triage_xfit(float(probs['combined'][i]), probs['_cross_p'][i], cf, CONFORMAL_ALPHA, star.get('star_teff'))
+                r['triage_star'] = None     # the main check is already star-aware
+            else:
+                r['triage'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA)
+                r['triage_star'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA, star.get('star_teff'), star_aware=True)
         elif '_conformal_p' in probs:
             r['triage'] = triage(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], CONFORMAL_ALPHA)
             r['triage_star'] = triage_star(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], star.get('star_teff'), CONFORMAL_ALPHA)

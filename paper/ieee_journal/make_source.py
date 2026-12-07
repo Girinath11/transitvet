@@ -75,7 +75,7 @@ text = body + '\n# Software and Data Availability\n\n' + software + '\n\n' + dat
 tabs = re.findall(r'^\*\*Table ([0-9A]+)\.\*\*', text, re.M)
 tab_map = {t: ROMAN[i] for i, t in enumerate(tabs)}
 figs_in_order = re.findall(r'^!\[', text, re.M)
-fig_labels = [str(i) for i in range(1, 9)] + ['A1', 'A2', 'A3']
+fig_labels = [str(i) for i in range(1, 10)] + ['A1', 'A2', 'A3']
 fig_map = {f: str(i + 1) for i, f in enumerate(fig_labels[:len(figs_in_order)])}
 
 
