@@ -28,6 +28,8 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Dao', '2024'): from_conf('Dao'),
     ('Dattilo', '2019'): 'A. Dattilo et al., "Identifying exoplanets with deep learning. II. Two new super-Earths uncovered by a neural network in K2 data," *Astron. J.*, vol. 157, no. 5, p. 169, 2019.',
     ('Gaia', '2018'): from_conf('Gaia Collaboration'),
+    ('Gaia', '2023'): 'Gaia Collaboration, A. Vallenari et al., "Gaia Data Release 3: Summary of the content and survey properties," *Astron. Astrophys.*, vol. 674, p. A1, 2023.',
+    ('HippkeHeller', '2019'): 'M. Hippke and R. Heller, "Optimized transit detection algorithm to search for periodic transits of small planets," *Astron. Astrophys.*, vol. 623, p. A39, 2019.',
     ('Guerrero', '2021'): from_conf('Guerrero'),
     ('Hippke', '2019'): from_conf('Hippke'),
     ('Jenkins', '2002'): 'J. M. Jenkins, "The impact of solar-like variability on the detectability of transiting terrestrial planets," *Astrophys. J.*, vol. 575, no. 1, pp. 493–505, 2002.',
@@ -43,6 +45,7 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Valizadegan', '2022'): from_conf('ExoMiner: A highly'),
     ('Valizadegan', '2025'): from_conf('ExoMiner++'),
     ('Vovk', '2005'): from_conf('Vovk'),
+    ('Vovk', '2015'): 'V. Vovk, "Cross-conformal predictors," *Ann. Math. Artif. Intell.*, vol. 74, no. 1–2, pp. 9–28, 2015.',
     ('Yu', '2019'): from_conf('L. Yu'),
 }
 order = []
@@ -78,6 +81,7 @@ fig_map = {f: str(i + 1) for i, f in enumerate(fig_labels[:len(figs_in_order)])}
 
 def cites(t):
     t = re.sub(r'\(BLS; Kovács et al\. 2002\)', lambda m: f'(BLS) [{num(("Kovács", "2002"))}]', t)
+    t = re.sub(r'\(TLS; Hippke & Heller 2019\)', lambda m: f'(TLS) [{num(("HippkeHeller", "2019"))}]', t)
     # parenthetical groups: (Shallue & Vanderburg 2018), (Yu et al. 2019; Tey et al. 2023), (Gaia Collaboration 2018)
     def group(m):
         parts = [p.strip() for p in m.group(1).split(';')]

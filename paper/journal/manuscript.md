@@ -23,7 +23,7 @@ This paper describes TransitVet, a light pipeline that runs from a downloaded li
 1. **A reproduction of AstroNet** on Kepler DR24, with its original split by signal and with a stricter split by star (Section 5.1).
 2. **One evaluation protocol** under which a rule, gradient boosting, AstroNet, a pretrained Transformer and a Mamba-2 model are compared on Kepler and TESS. The protocol splits by star, makes every choice on validation stars and uses test stars once (Sections 4 and 5).
 3. **A combined score with a coverage check.** Class-conditional split conformal prediction sends signals the models cannot place to a person instead of guessing (Sections 3.6 and 5.5).
-4. **Context inputs for TESS** from Gaia DR2 and the TESS Input Catalog, and a difference-image check (Sections 3.4 and 5.4).
+4. **Context inputs for TESS** from Gaia (DR2 in the main tables, DR3 in the released model set) and the TESS Input Catalog, and a difference-image check (Sections 3.4, 5.4 and 5.12).
 5. **An injection-recovery test of the whole pipeline**, which measures both what the search finds and what the classifier then calls it (Section 6).
 6. **The full chain as equations**, from the light-curve model and the box search (a matched filter) to the bidirectional Mamba-2 recurrence, the combiner and the conformal guarantee, matching the released code (Section 3.8).
 7. **Star-blind training with counterfactual twins.** Each training star is given the same dip twice, once planet-shaped and once binary-shaped, with a pairwise loss, and a host-bias index measures how much a vetter judges the star instead of the dip (Sections 3.10 and 5.11).
@@ -98,7 +98,7 @@ Heavy-tailed statistics are passed through a signed logarithm. A further check m
   - the magnitude difference and distance of the brightest neighbour
   - the dip depth the brightest neighbour would need to fake the signal (log scale)
 
-  We use DR2 because MAST serves it; it has no RUWE column, so excess noise stands in for it.
+  DR2 has no RUWE column, so excess noise stands in for it. The released model set v5 uses Gaia DR3 instead, at epoch 2016.0 (Section 5.12).
 - **Difference images (TESS).** For each sector we form the out-of-dip minus in-dip image from the target pixel file and fit a two-dimensional Gaussian to it. Noise is measured at fake dip times between the real ones. The offsets are combined across sectors (at most two per star). This follows the idea of the pipeline difference-image centroid test, but uses a Gaussian instead of the instrument's real point-spread model. It is used as a verdict rule, not as a score input (Section 5.4).
 
 ## 3.5 Models
@@ -487,6 +487,20 @@ The released models show the host effect clearly. On test twins they keep 84.7 p
 
 The twin test is the easier one: its binary shapes come from the same simple generator used in training. The full-tool test is harder, since the search sets the period, epoch and duration, and there the gain is smaller but in the same direction. H does not reach 0.5, so some dependence on the host remains. Because the real-data cost is small but not zero, the tool keeps the released score for its verdict and shows the star-blind score next to it for TESS signals. Training with injected planets and injected false positives is not new (Chaushev et al. 2019; Olmschenk et al. 2021); what we add is pairing them on the same star with the same period, epoch and depth, a pairwise loss on the pair, and the index H that measures the host effect directly. In the papers we read, we did not find a vetting model trained this way or a direct measure of host-star bias.
 
+## 5.12 Model set v5: Gaia DR3, a steadier check and TLS
+
+After the tests above we made three changes for TESS and tested each in the same way. The main tables keep the Gaia DR2 model set so that every earlier comparison stays like for like; the released tool now uses model set v5.
+
+**Gaia DR3.** We replaced the Gaia DR2 inputs with Gaia DR3 (Gaia Collaboration 2023), which MAST also serves. DR3 adds the renormalised unit weight error (RUWE), two image-shape scores (the share of scans with more than one peak and the harmonic amplitude of the fit quality), the non-single-star flag, a radial-velocity scatter test, the variability flag and the duplicated-source flag. All 2,357 TESS hosts in our sets matched. The choice was made by five-fold cross-validation by star on training and validation stars (PR-AUC 0.950 with DR3 against 0.945 with DR2). On test stars, gradient boosting reaches 0.957 against 0.948 (paired bootstrap difference +0.009, 95 per cent interval 0.002 to 0.016), and the combined score reaches 0.961. The calibrator, combiner, 95 per cent check and star-blind set were refitted on the same validation stars. The richer star inputs also raise the host-bias index of gradient boosting on test twins (0.742 to 0.796); its star-blind DR3 version brings it to 0.675. Better star inputs and a star-blind score pull in different directions, which is why the tool shows both.
+
+**A steadier 95 per cent check.** With DR3, the split check of Section 5.5 became much more cautious (526 of 1,000 test signals sent to a person). To see whether this was the model or the luck of the half split, we refitted the split check on 20 random half splits of the validation stars: the number sent to a person ranged from 67 to 542. We therefore use class-conditional cross-conformal prediction (Vovk 2015). The validation stars are cut into K = 5 folds; fold k is scored by a combiner fitted on the other folds, and a new signal with fold scores $p_k(x)$ gets, for each class $c$, the p-value
+
+EQ|jcross|\pi_c(x) = \frac{1 + \sum_{k=1}^{K} \left|\{ i \in F_k : y_i = c,\ s_i \ge s_{c,k}(x) \}\right|}{1 + n_c}
+
+where $s = 1 - p$ for planets and $s = p$ for false signals, and $n_c$ is the number of validation signals of class $c$. Class $c$ stays in the set if $\pi_c(x) > \alpha$. Every validation signal now helps calibrate. The theoretical guarantee is weaker than for split conformal prediction (Vovk 2015), so we measure it. On test stars at $\alpha = 0.05$, planet coverage is 96.9 per cent and false-signal coverage 95.9 per cent; the tool keeps 439, drops 336 and sends 225 signals to a person, and over 20 random fold draws that number stays between 216 and 245. On hot stars the shared check still keeps only 84.1 per cent of the 44 planets; the star-aware version of the same check keeps all of them but sends 469 signals to a person.
+
+**Transit Least Squares.** We compared BLS with Transit Least Squares (TLS; Hippke & Heller 2019), which searches with a limb-darkened transit shape instead of a box, in the harness of Section 5.10: 34 TESS test stars, their own catalogued dips masked, 160 injected planets and one inverted light curve per star. Both searches saw the same flattened curves binned to 10 minutes, from 0.6 to 40 d. At their usual thresholds, BLS (signal-to-noise 7.1) passed on 76 per cent of the inverted curves and TLS (SDE 9) on 56 per cent; with those thresholds BLS found 55 planets and TLS 59. At the same 10 per cent false-alarm rate, BLS found 41 and TLS 37 (difference −4, 95 per cent interval over stars −12 to +4); 9 planets were found only by BLS and 5 only by TLS. The top peak had the right period for 57 (BLS) and 62 (TLS) planets. The median run time was 18 s for BLS and 12 s for TLS on these binned curves. We found no clear gain from TLS on these stars, so the tool keeps BLS.
+
 # 6 Injection-recovery test
 
 We added 125 synthetic planets to the raw light curves of 19 held-out test stars and ran the whole pipeline unchanged. The planets used a batman model with quadratic limb darkening, a circular orbit and an impact parameter from 0 to 0.8. The pipeline covered the search, checks, Gaia inputs, models, verdict and coverage check; the difference-image check was off to save time. Periods were drawn log-uniformly from 0.7 d to a third of the data span (at most 200 d). For 110 of the planets, the size was set so that the expected signal-to-noise ratio was drawn log-uniformly between 3 and 80. The expected ratio is the depth divided by the robust scatter of the flattened curve, times the square root of the number of in-transit points. The other 15 planets came from a first round with sizes drawn log-uniformly from 0.7 to 8 Earth radii. A synthetic planet counts as recovered when a signal matches its period (or half or double) within 1 per cent and its time of dip.
@@ -558,7 +572,7 @@ A batch mode writes the same results for many stars. Repeat runs of a star are s
 # 9 Discussion and limits
 
 - **Labels share our checks.** Official dispositions were made partly with the same kinds of evidence our context inputs use: centroid shifts, difference images and planet size. Part of the gain from these inputs therefore measures agreement with the official vetting rather than independent evidence. That agreement is what a vetting aid is for, but it is not independent proof.
-- **TESS is small.** With 2,502 labelled TESS signals, TESS results carry wide intervals. The conformal cut-offs rest on 129 calibration signals.
+- **TESS is small.** With 2,502 labelled TESS signals, TESS results carry wide intervals. The split check rests on 129 calibration signals, and its behaviour changes a lot with the split; cross-conformal calibration (Section 5.12) is far steadier but has a weaker guarantee in theory.
 - **One model does most of the work on TESS.** The TESS combiner gives Mamba-2 a weight of 0.01. On TESS our result rests mainly on gradient boosting with context inputs, and the neural models add little there.
 - **Modern architectures did not beat the CNN at this data size.** Mamba-2 matched the pretrained Transformer on Kepler, and a frozen foundation model was below every trained model. We ship Mamba-2 for its smaller size and equal combined performance, not because it is better on its own.
 - **Search limits.** The search needs three dips and does not search periods below 0.6 d. It misses Kepler-910 b (0.82 Earth radii, 2.36 d) for a reason we have not yet traced.
@@ -566,12 +580,12 @@ A batch mode writes the same results for many stars. Repeat runs of a star are s
 - **Star-aware check and thin groups.** The star-aware check (Section 5.9) has only 2 calibration planets on hot stars on each mission, so it cannot rule out a planet there and sends every hot-star signal to a person. It also does not remove the host effect inside a group: in the second injection test, 8 of 48 recovered planets were still dropped, 7 of them on stars that host a false signal.
 - **Star-blind training.** Its binary twins come from three simple shapes, so real false positives of other kinds are not covered, and the host-bias index falls to 0.60, not to 0.5. It was done for TESS only, and its full-tool gain rests on 67 recovered planets.
 - **Detector test size.** The matched-filter test uses 19 stars and 20 noise-only curves, so the cuts at equal false-alarm rate are uncertain, and a small difference in sensitivity could go unseen.
-- **Gaia DR2 and pixel scale.** DR3 and RUWE may serve better than DR2. The light-position and difference-image checks cannot resolve neighbours closer than about one pixel (4 arcsec on Kepler, 21 arcsec on TESS).
+- **Gaia and pixel scale.** Gaia DR3 improves accuracy but raises the host-bias index (Section 5.12). The light-position and difference-image checks cannot resolve neighbours closer than about one pixel (4 arcsec on Kepler, 21 arcsec on TESS).
 - **Timing flags.** On Kepler-90, the dip-timing check flags planet d (scatter 4.2 times the expected errors). Published timing work on Kepler-90 covers the outer planets g and h (Cabrera et al. 2014; Liang et al. 2021). We found no published timing variation for d, so we treat this flag as unconfirmed.
 
 # 10 Conclusions
 
-Under one strict protocol (split by star, choices on validation stars, test stars used once), a light, open pipeline reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS. That puts it within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds its 95 per cent coverage on test stars and tells users which signals it cannot place. An injection-recovery test of the whole pipeline measures what the search can find and exposes a host-star effect in what the classifier then calls it. The global check falls short of 95 per cent on hot TESS stars; a star-aware check repairs this per group, but with so few labelled hot-star planets it can only do so by asking a person. Star-blind training with counterfactual twins narrows the gap between host types from 25 to 3 points in the full tool, at a small cost on real data. Our whitened matched filter matches BLS in sensitivity at an equal false-alarm rate and gives a statistic whose usual threshold means more. Run from scratch on 48 unseen test stars, the released tool finished every star and made 32 right calls out of 35 firm ones. The tool, the scores for 4,408 open TESS signals and the frozen forward test are public, so others can check these results and extend them.
+Under one strict protocol (split by star, choices on validation stars, test stars used once), a light, open pipeline reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS. That puts it within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds its 95 per cent coverage on test stars and tells users which signals it cannot place. An injection-recovery test of the whole pipeline measures what the search can find and exposes a host-star effect in what the classifier then calls it. The global check falls short of 95 per cent on hot TESS stars; a star-aware check repairs this per group, but with so few labelled hot-star planets it can only do so by asking a person. Star-blind training with counterfactual twins narrows the gap between host types from 25 to 3 points in the full tool, at a small cost on real data. Our whitened matched filter matches BLS in sensitivity at an equal false-alarm rate and gives a statistic whose usual threshold means more; Transit Least Squares gave no clear gain over BLS either. Gaia DR3 inputs raise TESS PR-AUC to 0.961, and cross-conformal calibration makes the 95 per cent check far steadier (225 signals to a person, 216 to 245 over fold draws). Run from scratch on 48 unseen test stars, the released tool finished every star and made 32 right calls out of 35 firm ones. The tool, the scores for 4,408 open TESS signals and the frozen forward test are public, so others can check these results and extend them.
 
 # Acknowledgements
 
@@ -595,8 +609,10 @@ The code, trained models, validation scripts, the scores for the 4,408 open TESS
 - Dao T., Gu A., 2024, in Proc. 41st International Conference on Machine Learning, PMLR 235 (arXiv:2405.21060)
 - Dattilo A., et al., 2019, AJ, 157, 169
 - Gaia Collaboration, Brown A. G. A., et al., 2018, A&A, 616, A1
+- Gaia Collaboration, Vallenari A., et al., 2023, A&A, 674, A1
 - Guerrero N. M., et al., 2021, ApJS, 254, 39
 - Hippke M., David T. J., Mulders G. D., Heller R., 2019, AJ, 158, 143
+- Hippke M., Heller R., 2019, A&A, 623, A39
 - Jenkins J. M., 2002, ApJ, 575, 493
 - Kovács G., Zucker S., Mazeh T., 2002, A&A, 391, 369
 - Kreidberg L., 2015, PASP, 127, 1161
@@ -610,6 +626,7 @@ The code, trained models, validation scripts, the scores for the 4,408 open TESS
 - Tey E., et al., 2023, AJ, 165, 95
 - Valizadegan H., et al., 2022, ApJ, 926, 120
 - Valizadegan H., et al., 2025, AJ, 170, 287
+- Vovk V., 2015, Annals of Mathematics and Artificial Intelligence, 74, 9
 - Vovk V., Gammerman A., Shafer G., 2005, Algorithmic Learning in a Random World. Springer, New York
 - Yu L., et al., 2019, AJ, 158, 25
 

@@ -192,7 +192,7 @@ On TESS, star context does most of the work: planet size and contamination alone
 
 ## The 95% Check
 
-Table V shows the check on test stars. Coverage meets the 95% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6% of keep calls are planet candidates and 98.9% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal.
+Table V shows the check on test stars: coverage meets the 95% target for both classes on both missions. On Kepler almost every signal gets a firm call; on TESS a third go to a person, because the classes overlap more and only 129 signals calibrate it.
 
 TABLE|95% Check on Test Stars (α = 0.05)
 | Mission | Planet cov. | False cov. | Keep | Drop | Person |
@@ -215,19 +215,11 @@ TABLE|Five-Fold Cross-Validation by Star over All Labelled Signals (Combined Sco
 | Kepler | 15,737 | 0.966 (0.960–0.971) | 95.0% | 94.5% |
 | TESS | 2,502 | 0.957 (0.949–0.964) | 96.0% | 95.2% |
 
-The combined score reaches 0.966 on Kepler and 0.957 on TESS, close to the held-out results (0.963 and 0.950), and the folds vary little (standard deviation 0.004 on both), so the main results do not rest on one lucky split. Coverage is 94.5% for Kepler false signals, a little under 95%; the guarantee {{guar}} holds on average over calibration sets, and with about 1,105 calibration signals per fold a shortfall of under one point is within the spread expected by chance.
+The results are close to the held-out ones and the folds vary little (s.d. 0.004), so they do not rest on one lucky split. Kepler false-signal coverage of 94.5% is within the spread expected by chance, since {{guar}} holds on average over calibration sets.
 
 ## Injection-Recovery Test
 
-To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips and those on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 4 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
-
-TABLE|Injection-Recovery Result
-| Expected SNR | Planets | Recovered | Called candidate |
-|---|---|---|---|
-| below 7.1 | 37 | 2 | 0 |
-| 7.1–15 | 16 | 9 | 2 |
-| 15–50 | 23 | 22 | 10 |
-| 50 and above | 14 | 14 | 4 |
+To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips and those on one giant star, 90 synthetic planets on 18 stars remained. Fig. 4 shows the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
 
 FIG|fig_sensitivity.png|full|Left: share of synthetic planets recovered by the search (blue, logistic fit) and recovered and called candidate (green) against expected signal-to-noise ratio. Right: each synthetic planet by period and size.
 
@@ -253,24 +245,26 @@ EQ|mes|\mathrm{MES}(P, t_0) = \frac{\sum_k N[t_0 + kP]}{\sigma_e\sqrt{\sum_k E[t
 
 which is standard normal at a wrong period in white noise. On inverted light curves of 19 TESS test stars (no real dip), 80% of BLS peaks passed the usual 7.1 cut against 40% for MES. At an equal 10% false-alarm rate, both found 31 of 84 injected planets, so whitening gives a statistic whose threshold means more, not a more sensitive search.
 
+## Model Set v5: Gaia DR3, Cross-Conformal Check and TLS
+
+The released tool now gives the TESS model Gaia DR3 inputs [22] (RUWE, image shape, binary flag): test PR-AUC 0.957 against 0.948 for gradient boosting (difference +0.009, 95% interval 0.002 to 0.016) and 0.961 combined, though the host-bias index of gradient boosting rises from 0.74 to 0.80. The split check proved unsteady: over 20 random half splits, 67 to 542 test signals went to a person. Class-conditional cross-conformal prediction [23] over 5 folds of validation stars covers 96.9% of planets and 95.9% of false signals and sends 225 to a person (216 to 245 over 20 fold draws). Transit Least Squares [24] gave no clear gain over BLS on 160 planets injected into 34 test stars: at an equal 10% false-alarm rate, 37 against 41 found (difference interval −12 to +4).
+
 ## Open TESS Signals and the Web Tool
 
-We scored all 4,408 TESS signals that were still open on 1 November 2026. The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. On the 2,502 signals that ExoMiner++ also scores, the two place 72% on the same side of 0.5. These calls were frozen on 17 November 2026 as a forward test.
+We scored all 4,408 TESS signals that were still open on 1 November 2026. The verdicts are 2,013 candidates, 792 uncertain and 1,603 false alarms. 1,304 are strong candidates (score at least 0.5, at least 3 dips, check says keep), and 398 of these have an estimated size under 4 Earth radii. These calls were frozen on 17 November 2026 as a forward test.
 
-The Streamlit dashboard takes a star number, runs the full pipeline with a step-by-step view and gives a plain-language report card for each signal.
-
-Run from scratch on 48 held-out test stars, the released tool finished every star and made 32 right calls out of 35 firm ones, sending 8 signals to a person.
+The Streamlit dashboard runs the full pipeline from a star number. Run from scratch on 48 held-out test stars, the released tool finished every star and made 32 right calls out of 35 firm ones, sending 8 signals to a person.
 
 
 # Discussion
 
-On TESS, gradient boosting with star context does most of the work (Mamba-2 weight 0.01). Newer architectures did not beat the CNN at this data size; we ship Mamba-2 for its small size, not because it is better.
+On TESS, gradient boosting with star context does most of the work. Newer architectures did not beat the CNN at this data size.
 
 The work has limits. The official labels were made partly with the same evidence our context inputs use, so part of the gain measures agreement with official vetting rather than independent proof. The search needs three dips and periods above 0.6 days, and the pixel checks cannot resolve neighbours closer than about one TESS pixel (21 arcsec).
 
 # Conclusion and Future Scope
 
-Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. Star-blind twin training cuts the host-star bias; a star-aware check repairs hot-star coverage by asking a person; our matched filter equals BLS at equal false-alarm rate. Future work: Gaia DR3, the cause of the host-star effect, single-dip signals, and a growing forward test. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
+Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. Star-blind twin training cuts the host-star bias; a star-aware check repairs hot-star coverage by asking a person; our matched filter equals BLS at equal false-alarm rate. Gaia DR3 inputs and a cross-conformal check now power the released tool. Future work: the cause of the host-star effect, single-dip signals, and a growing forward test. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
 
 ACK|We thank our guide and the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, for their support, and the ExoMiner++ team for publishing their scores. This paper uses Kepler and TESS data from MAST (funded by the NASA Science Mission Directorate), the NASA Exoplanet Archive and ExoFOP (operated by Caltech under contract with NASA), and data from the ESA mission Gaia, processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
 
@@ -295,3 +289,6 @@ REF|L. Kreidberg, "batman: BAsic Transit Model cAlculatioN in Python," *Publ. As
 REF|J. M. Jenkins, "The impact of solar-like variability on the detectability of transiting terrestrial planets," *Astrophys. J.*, vol. 575, no. 1, pp. 493–505, 2002.
 REF|G. Olmschenk et al., "Identifying planetary transit candidates in TESS full-frame image light curves via convolutional neural networks," *Astron. J.*, vol. 161, no. 6, p. 273, 2021.
 REF|A. Chaushev et al., "Classifying exoplanet candidates with convolutional neural networks: Application to the Next Generation Transit Survey," *Mon. Not. R. Astron. Soc.*, vol. 488, no. 4, pp. 5232–5250, 2019.
+REF|Gaia Collaboration, A. Vallenari et al., "Gaia Data Release 3: Summary of the content and survey properties," *Astron. Astrophys.*, vol. 674, p. A1, 2023.
+REF|V. Vovk, "Cross-conformal predictors," *Ann. Math. Artif. Intell.*, vol. 74, no. 1–2, pp. 9–28, 2015.
+REF|M. Hippke and R. Heller, "Optimized transit detection algorithm to search for periodic transits of small planets," *Astron. Astrophys.*, vol. 623, p. A39, 2019.

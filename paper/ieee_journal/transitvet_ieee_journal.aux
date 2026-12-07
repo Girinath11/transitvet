@@ -116,25 +116,35 @@
 \@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Star-blind training on TESS test stars. ``Kept'' is the share of injected planets with combined score above 0.5; FA = false-alarm; H is the host-bias index of Eq. \eqref  {eq:jhb} (0.5 = the score does not depend on the host). Real test PR-AUC 95\% intervals over stars: 0.933--0.964 (released) and 0.921--0.954 (star-blind)}}{12}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Share of injected planets kept (combined score above 0.5) by host type, and of binary-shaped twins rejected, for the main score and the star-blind score. Left: twins on 120 test stars. Right: the full tool, search included, on 74 test stars.}}{12}{}\protected@file@percent }
 \newlabel{fig:starblind}{{6}{12}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Injection-recovery Test}{13}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Recovery against expected signal-to-noise ratio}}{13}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Open TESS Signals and a Forward Test}{13}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VIII}The Tool}{13}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Left: share of injected planets recovered by the search (blue, with logistic fit) and recovered and called candidate (green, binned) against expected signal-to-noise ratio. Right: each injected planet by period and size.}}{14}{}\protected@file@percent }
-\newlabel{fig:sensitivity}{{7}{14}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Combined score against estimated planet size for the open TESS signals, coloured by verdict. 636 signals without a usable size estimate are not shown.}}{14}{}\protected@file@percent }
-\newlabel{fig:open_signals}{{8}{14}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {IX}Discussion and Limits}{14}{}\protected@file@percent }
 \citation{r24}
 \citation{r25}
+\citation{r25}
+\citation{r26}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-L}}Model Set v5: Gaia DR3, a Steadier Check and TLS}{13}{}\protected@file@percent }
+\newlabel{eq:jcross}{{34}{13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Injection-recovery Test}{13}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Recovery against expected signal-to-noise ratio}}{13}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Left: share of injected planets recovered by the search (blue, with logistic fit) and recovered and called candidate (green, binned) against expected signal-to-noise ratio. Right: each injected planet by period and size.}}{14}{}\protected@file@percent }
+\newlabel{fig:sensitivity}{{7}{14}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Open TESS Signals and a Forward Test}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Combined score against estimated planet size for the open TESS signals, coloured by verdict. 636 signals without a usable size estimate are not shown.}}{14}{}\protected@file@percent }
+\newlabel{fig:open_signals}{{8}{14}{}{}{}}
+\citation{r27}
+\citation{r28}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}The Tool}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Discussion and Limits}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {X}Conclusions}{15}{}\protected@file@percent }
 \citation{r16}
 \citation{r19}
-\@writefile{lot}{\contentsline {table}{\numberline {XII}{\ignorespaces End-to-end run of the released tool on 48 unseen test stars}}{15}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {X}Conclusions}{15}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {XI}Software and Data Availability}{15}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Further Tables}{15}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XIII}{\ignorespaces Ablations on Kepler test (PR-AUC; CNN 3 seeds, full model 5; GB 5 seeds)}}{15}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XIV}{\ignorespaces Expected calibration error (15 equal-width bins) of single models: raw, after temperature scaling and after isotonic calibration. ``Kepler model'' means the Kepler model used unchanged}}{15}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XII}{\ignorespaces End-to-end run of the released tool on 48 unseen test stars}}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Software and Data Availability}{16}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Further Tables}{16}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XIII}{\ignorespaces Ablations on Kepler test (PR-AUC; CNN 3 seeds, full model 5; GB 5 seeds)}}{16}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XIV}{\ignorespaces Expected calibration error (15 equal-width bins) of single models: raw, after temperature scaling and after isotonic calibration. ``Kepler model'' means the Kepler model used unchanged}}{16}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Reliability of the combined score on the test stars: the share of signals that are planets in each of 10 equal-width score bins, against the mean score in the bin. The dashed line is perfect calibration. With these bins the calibration error is 0.009 on Kepler and 0.040 on TESS.}}{16}{}\protected@file@percent }
+\newlabel{fig:reliability}{{9}{16}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Which Gaia inputs the TESS gradient-boosting model relies on.}}{16}{}\protected@file@percent }
+\newlabel{fig:gaia_importance}{{10}{16}{}{}{}}
 \bibcite{r1}{1}
 \bibcite{r2}{2}
 \bibcite{r3}{3}
@@ -150,13 +160,6 @@
 \bibcite{r13}{13}
 \bibcite{r14}{14}
 \bibcite{r15}{15}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Reliability of the combined score on the test stars: the share of signals that are planets in each of 10 equal-width score bins, against the mean score in the bin. The dashed line is perfect calibration. With these bins the calibration error is 0.009 on Kepler and 0.040 on TESS.}}{16}{}\protected@file@percent }
-\newlabel{fig:reliability}{{9}{16}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Which Gaia inputs the TESS gradient-boosting model relies on.}}{16}{}\protected@file@percent }
-\newlabel{fig:gaia_importance}{{10}{16}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Dip timing on \mbox  {Kepler-90} from the timing check.}}{16}{}\protected@file@percent }
-\newlabel{fig:kepler90_timing}{{11}{16}{}{}{}}
-\@writefile{toc}{\contentsline {section}{References}{16}{}\protected@file@percent }
 \bibcite{r16}{16}
 \bibcite{r17}{17}
 \bibcite{r18}{18}
@@ -167,4 +170,10 @@
 \bibcite{r23}{23}
 \bibcite{r24}{24}
 \bibcite{r25}{25}
+\bibcite{r26}{26}
+\bibcite{r27}{27}
+\bibcite{r28}{28}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Dip timing on \mbox  {Kepler-90} from the timing check.}}{17}{}\protected@file@percent }
+\newlabel{fig:kepler90_timing}{{11}{17}{}{}{}}
+\@writefile{toc}{\contentsline {section}{References}{17}{}\protected@file@percent }
 \gdef \@abspage@last{17}
