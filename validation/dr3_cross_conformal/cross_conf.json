@@ -1,0 +1,88 @@
+{
+ "cross5": {
+  "cov_planets": 0.9686346863468634,
+  "cov_false": 0.9585152838427947,
+  "keep": 439,
+  "drop": 336,
+  "person": 225,
+  "planets_dropped": 17,
+  "false_kept": 19
+ },
+ "cross10": {
+  "cov_planets": 0.9704797047970479,
+  "cov_false": 0.962882096069869,
+  "keep": 437,
+  "drop": 334,
+  "person": 229,
+  "planets_dropped": 16,
+  "false_kept": 17
+ },
+ "person_over_20_splits": {
+  "split": {
+   "min": 67,
+   "median": 304.0,
+   "max": 542
+  },
+  "cross5": {
+   "min": 216,
+   "median": 232.0,
+   "max": 245
+  }
+ },
+ "test_global": {
+  "keep": 439,
+  "drop": 336,
+  "person": 225,
+  "by_group": {
+   "cool": {
+    "cov_pl": 0.9793388429752066,
+    "cov_fa": 0.9357798165137615,
+    "n_pl": 242,
+    "n_fa": 109,
+    "person": 88
+   },
+   "mid": {
+    "cov_pl": 0.98046875,
+    "cov_fa": 0.9671361502347418,
+    "n_pl": 256,
+    "n_fa": 213,
+    "person": 106
+   },
+   "hot": {
+    "cov_pl": 0.8409090909090909,
+    "cov_fa": 0.9632352941176471,
+    "n_pl": 44,
+    "n_fa": 136,
+    "person": 31
+   }
+  }
+ },
+ "test_star_aware": {
+  "keep": 311,
+  "drop": 220,
+  "person": 469,
+  "by_group": {
+   "cool": {
+    "cov_pl": 0.9793388429752066,
+    "cov_fa": 1.0,
+    "n_pl": 242,
+    "n_fa": 109,
+    "person": 239
+   },
+   "mid": {
+    "cov_pl": 0.98046875,
+    "cov_fa": 0.9436619718309859,
+    "n_pl": 256,
+    "n_fa": 213,
+    "person": 95
+   },
+   "hot": {
+    "cov_pl": 1.0,
+    "cov_fa": 0.9191176470588235,
+    "n_pl": 44,
+    "n_fa": 136,
+    "person": 135
+   }
+  }
+ }
+}

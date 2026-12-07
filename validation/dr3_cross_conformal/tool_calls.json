@@ -1,0 +1,18 @@
+{
+ "sets": {
+  "keep": 439,
+  "drop": 336
+ },
+ "tool": {
+  "keep": 439,
+  "drop": 336,
+  "person": 225,
+  "planets_kept": 0.9686346863468634,
+  "false_not_kept": 0.9585152838427947
+ },
+ "combined_prauc": 0.9614389539182857,
+ "at05": {
+  "FA_caught": 387,
+  "PL_kept": 497
+ }
+}

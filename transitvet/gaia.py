@@ -13,6 +13,12 @@ from .extras import cache_good, mast_timeout
 FEATS = ['g_aen', 'g_aen_sig', 'g_gof', 'g_rv_err', 'g_bprp_exc', 'g_plx_snr', 'g_n21', 'g_fr21', 'g_n42', 'g_fr42', 'g_nb_dmag', 'g_nb_sep', 'g_log_nb_depth']
 COLS = ['source_id', 'ra', 'dec', 'parallax', 'parallax_error', 'phot_g_mean_mag', 'bp_rp', 'astrometric_excess_noise', 'astrometric_excess_noise_sig',
         'astrometric_gof_al', 'radial_velocity_error', 'phot_bp_rp_excess_factor']
+# Gaia DR3 adds direct signs of an unresolved companion: RUWE (astrometric fit quality, above ~1.4 suggests a binary),
+# image-shape scores (several peaks or a harmonic pattern in the scan images), the non-single-star flag, the radial-velocity
+# scatter test, and the variability flag.
+COLS3 = COLS + ['ruwe', 'ipd_frac_multi_peak', 'ipd_gof_harmonic_amplitude', 'non_single_star', 'rv_chisq_pvalue', 'rv_amplitude_robust',
+                'phot_variable_flag', 'duplicated_source']
+FEATS3 = FEATS[:-1] + ['g_ruwe', 'g_ipd_multi', 'g_ipd_harm', 'g_nss', 'g_rv_chi_p', 'g_rv_amp', 'g_var', 'g_dup', 'g_log_nb_depth']
 
 
 def _sep(ra0, de0, ra, de):
@@ -43,6 +49,10 @@ def from_rows(ra0, dec0, rows):
     out = dict(g_mag=f(tg['phot_g_mean_mag']), g_aen=f(tg.get('astrometric_excess_noise')), g_aen_sig=f(tg.get('astrometric_excess_noise_sig')),
                g_gof=f(tg.get('astrometric_gof_al')), g_rv_err=f(tg.get('radial_velocity_error')), g_bprp_exc=f(tg.get('phot_bp_rp_excess_factor')),
                g_plx_snr=f(tg.get('parallax')) / pe if pe else np.nan)
+    if 'ruwe' in tg:      # Gaia DR3 rows
+        out.update(g_ruwe=f(tg.get('ruwe')), g_ipd_multi=f(tg.get('ipd_frac_multi_peak')), g_ipd_harm=f(tg.get('ipd_gof_harmonic_amplitude')),
+                   g_nss=f(tg.get('non_single_star')), g_rv_chi_p=f(tg.get('rv_chisq_pvalue')), g_rv_amp=f(tg.get('rv_amplitude_robust')),
+                   g_var=1.0 if tg.get('phot_variable_flag') == 'VARIABLE' else 0.0, g_dup=f(tg.get('duplicated_source')))
     for r in (21, 42):
         m = s < r
         out[f'g_n{r}'] = int(m.sum()); out[f'g_fr{r}'] = float(fr[m].sum())
@@ -70,7 +80,7 @@ def nb_depth(depth_ppm, g):
 
 
 @cache_good(maxsize=256)
-def star_features(ra, dec):
+def star_features(ra, dec, version=2):
     """Query Gaia DR2 at MAST around (ra, dec) in degrees. {} if the lookup fails (the model then treats these inputs as missing).
     A failed lookup is retried and never remembered (see extras.cache_good)."""
     try:
@@ -78,13 +88,20 @@ def star_features(ra, dec):
         from astroquery.mast import Catalogs
         from astropy.coordinates import SkyCoord
         import astropy.units as u
-        tab = Catalogs.query_region(SkyCoord(ra, dec, unit='deg'), radius=60 * u.arcsec, catalog='Gaia', version=2)
+        tab = Catalogs.query_region(SkyCoord(ra, dec, unit='deg'), radius=60 * u.arcsec, catalog='Gaia', version=version)
         rows = []
         for x in tab:
             d = {}
-            for c in COLS:
+            for c in (COLS3 if version == 3 else COLS):
                 v = x[c] if c in tab.colnames else None
-                d[c] = None if v is None or np.ma.is_masked(v) or (isinstance(v, float) and not np.isfinite(v)) else (int(v) if c == 'source_id' else float(v))
+                if v is None or np.ma.is_masked(v) or (isinstance(v, float) and not np.isfinite(v)):
+                    d[c] = None
+                elif c == 'phot_variable_flag':
+                    d[c] = str(v)
+                elif c in ('source_id',):
+                    d[c] = int(v)
+                else:
+                    d[c] = float(v)
             rows.append(d)
         return from_rows(float(ra), float(dec), rows)
     except Exception:

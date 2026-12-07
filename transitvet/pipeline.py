@@ -773,6 +773,9 @@ class Scorer:
             out['combined'] = self.comb[mission].predict_proba(z)[:, 1]
             if mission in self.conf:   # separate combiner used only for the conformal guarantee
                 out['_conformal_p'] = self.conf[mission]['combiner'].predict_proba(z)[:, 1]
+                cx = self.conf[mission].get('cross')
+                if cx:                 # steadier 95% check: the K fold combiners of the cross-conformal calibration
+                    out['_cross_p'] = np.column_stack([c.predict_proba(z)[:, 1] for c in cx['combs']])
         return out
 
 
@@ -904,6 +907,37 @@ def triage_star(p, conf, teff, alpha=0.05):
     return dict(call=call, group=grp, alpha=alpha, p=p)
 
 
+def cross_pvalues(pk, cx, group=None):
+    """Class p-values of the cross-conformal check (Vovk 2015). pk: this signal's planet probability from each of the K
+    fold combiners; cx['cal'][k] holds the calibration scores of the validation stars left out of fold k's combiner
+    (s1 = 1 - p for planets, s0 = p for false alarms). With group, only calibration signals from that star group count."""
+    c1 = c0 = n1 = n0 = 0
+    for p, c in zip(pk, cx['cal']):
+        s1, s0 = np.asarray(c['s1']), np.asarray(c['s0'])
+        if group is not None:
+            s1, s0 = s1[np.asarray(c['g1']) == group], s0[np.asarray(c['g0']) == group]
+        c1 += int((s1 >= 1 - p).sum()); c0 += int((s0 >= p).sum()); n1 += len(s1); n0 += len(s0)
+    return (c1 + 1) / (n1 + 1), (c0 + 1) / (n0 + 1)
+
+
+def triage_cross(pk, conf, alpha=0.05, teff=None, star_aware=False):
+    """95% check by class-conditional cross-conformal prediction over 5 folds of validation stars. It uses all validation
+    stars for calibration instead of one half, so the number of signals sent to a person changes far less with the luck
+    of the split (TESS test: 216-245 over 20 fold draws, against 67-542 for the half split). The guarantee is a little
+    weaker in theory than split conformal (Vovk 2015); on TESS test stars coverage was 96.9% (planets), 95.9% (false alarms)."""
+    cx = conf['cross']
+    grp = star_group(teff, conf.get('group_edges_teff', (5500.0, 6500.0))) if star_aware else None
+    p1, p0 = cross_pvalues(pk, cx, grp)
+    has_planet, has_false = p1 > alpha, p0 > alpha
+    call = 'keep' if has_planet and not has_false else ('drop' if has_false and not has_planet else 'needs a human')
+    text = {'keep': 'keep: a false alarm is ruled out', 'drop': 'drop: a planet is ruled out'}.get(
+        call, 'needs a human: ' + ('both answers are still possible' if has_planet else 'neither answer fits well'))
+    out = dict(call=call, text=text, alpha=alpha, p=float(np.mean(pk)), p_planet=float(p1), p_false=float(p0), method='cross-conformal')
+    if star_aware:
+        out['group'] = grp
+    return out
+
+
 def verdict(p_main, others):
     """candidate if the main model's calibrated probability >= 0.5, false alarm if < 0.5;
     'uncertain' if it is within 0.35-0.65 or the other two models both disagree with it."""
@@ -1012,10 +1046,11 @@ def run(segs, meta, scorer, progress=print, stage=None):
     if '_gaia' in meta:
         gaia = meta['_gaia']
     elif meta['mission'] == 'tess' and np.isfinite(star.get('ra', np.nan)):
-        progress('Gaia DR2: the star\'s wobble and its neighbours ...')
+        rel = int(getattr(scorer, 'manifest', {}).get('gaia_release', {}).get('tess', 2))   # v5 models read Gaia DR3
+        progress(f'Gaia DR{rel}: the star\'s wobble and its neighbours ...')
         from . import gaia as GA
-        ra, dec = GA.to_gaia_epoch(star['ra'], star['dec'], star.get('pmra', np.nan), star.get('pmdec', np.nan))
-        gaia = GA.star_features(round(ra, 6), round(dec, 6))
+        ra, dec = GA.to_gaia_epoch(star['ra'], star['dec'], star.get('pmra', np.nan), star.get('pmdec', np.nan), years=16.0 if rel == 3 else 15.5)
+        gaia = GA.star_features(round(ra, 6), round(dec, 6), rel)
     else:
         gaia = {}
     out['gaia'] = gaia
@@ -1063,7 +1098,11 @@ def run(segs, meta, scorer, progress=print, stage=None):
     main = MAIN_MODEL[meta['mission']] if meta['mission'] in scorer.comb else MAIN_MODEL_V1[meta['mission']]
     for i, (s, r) in enumerate(zip(sigs, recs)):
         p = {k: float(v[i]) for k, v in probs.items() if not k.startswith('_')}
-        if '_conformal_p' in probs:
+        if '_cross_p' in probs:
+            cf = scorer.conf[meta['mission']]
+            r['triage'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA)
+            r['triage_star'] = triage_cross(probs['_cross_p'][i], cf, CONFORMAL_ALPHA, star.get('star_teff'), star_aware=True)
+        elif '_conformal_p' in probs:
             r['triage'] = triage(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], CONFORMAL_ALPHA)
             r['triage_star'] = triage_star(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], star.get('star_teff'), CONFORMAL_ALPHA)
         r.update(s); r['scores'] = p; r['main_model'] = main; r['mission_'] = meta['mission']

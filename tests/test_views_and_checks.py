@@ -70,3 +70,16 @@ def test_star_blind_second_opinion():
     p = sc.star_blind(X, g, l, 'tess')
     assert p is not None and p.shape == (2,) and np.all((p >= 0) & (p <= 1))
     assert sc.star_blind(X, g, l, 'kepler') is None          # trained for TESS only
+
+
+def test_cross_conformal_check():
+    """The shipped TESS model set carries a 5-fold cross-conformal check; a clear planet score is kept, a clear false alarm dropped."""
+    import joblib, os
+    from transitvet import pipeline as P
+    cf = joblib.load(os.path.join(os.path.dirname(P.__file__), 'models', 'conformal.joblib'))['tess']
+    assert 'cross' in cf and len(cf['cross']['combs']) == 5
+    hi, lo = P.triage_cross([0.99] * 5, cf), P.triage_cross([0.01] * 5, cf)
+    assert hi['call'] == 'keep' and lo['call'] == 'drop'
+    assert 0 < hi['p_planet'] <= 1 and hi['method'] == 'cross-conformal'
+    s = P.triage_cross([0.5] * 5, cf, teff=7000, star_aware=True)
+    assert s['group'] == 'hot' and s['call'] in ('keep', 'drop', 'needs a human')

@@ -481,10 +481,10 @@ footer .sig i { color: var(--star); font-style: normal }
           <thead><tr><th>Mission</th><th class="n">Planets kept</th><th class="n">Keep</th><th class="n">Drop</th><th class="n">Ask a person</th></tr></thead>
           <tbody>
             <tr><td>Kepler · 2,373</td><td class="n">96.3%</td><td class="n">532</td><td class="n">1,786</td><td class="n">55</td></tr>
-            <tr><td>TESS · 1,000</td><td class="n">98.0%</td><td class="n">387</td><td class="n">295</td><td class="n">318</td></tr>
+            <tr><td>TESS · 1,000</td><td class="n">96.9%</td><td class="n">439</td><td class="n">336</td><td class="n">225</td></tr>
           </tbody>
         </table></div>
-        <p class="src">This uses split conformal prediction, with the cut-offs set on half of the validation stars. When this check and the score point different ways, the signal goes to a person. On TESS, about a third of the signals still end up as "ask a person" (down from half before the Gaia numbers were added). We'd rather say that than guess.</p>
+        <p class="src">Kepler uses split conformal prediction, with the cut-offs set on half of the validation stars. TESS now uses cross-conformal prediction over five folds of validation stars, because with one half split the number sent to a person swung from 67 to 542 depending on which stars fell in which half; with five folds it stays between 216 and 245. When this check and the score point different ways, the signal goes to a person. We'd rather say that than guess.</p>
         <h3 style="margin-top:22px">Fifty stars, start to finish</h3>
         <p class="small">Download, search and score, with nothing prepared in advance. TESS false alarms wrongly called candidates went from 5 of 10 down to 2 of 10 once we added the light-position, size and crowding checks.</p>
         <!--INJ--><h3 style="margin-top:22px">Fake planets, real stars</h3>

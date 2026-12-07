@@ -514,8 +514,8 @@ with tab3:
 3. Box Least Squares search for repeating dips (up to 5 per star, orbits up to 500 days with at least 3 dips, signal-to-noise at least 7.1).
 4. Each dip folded into a whole-orbit view and a zoomed view, plus check numbers (odd/even dips, dip at half phase, shape).
 5. New checks: does the star's light move on the camera during the dip (light-position check)? How big is the object, given the
-   star's size from the TESS Input Catalog? How much light comes from neighbouring stars? For TESS stars, Gaia DR2 adds the star's
-   own wobble and velocity scatter (signs of a hidden companion) and its neighbours within 42 arcsec.
+   star's size from the TESS Input Catalog? How much light comes from neighbouring stars? For TESS stars, Gaia DR3 adds the star's
+   own wobble (RUWE), image-shape scores, Gaia's non-single-star flag and velocity scatter (signs of a hidden companion) and its neighbours within 42 arcsec.
 6. Three models score it (gradient boosting with all check numbers, a Mamba-2 state-space model, and a Transformer), and a **combined score** joins them.
    Scores are calibrated on validation stars, so 0.8 means "about 80% of such signals were planet candidates".
 7. A transit model is fitted for a sharper period, the planet size with an error bar, and the dip shape.
@@ -523,8 +523,10 @@ with tab3:
 9. For TESS signals, NASA's ExoMiner++ score is shown as a second opinion when the signal is in its published catalogue
    (TESS 2-min data, sectors 1-67; Valizadegan, Martinho et al. 2025). On our 542 shared test signals: ExoMiner++ PR-AUC 0.973,
    TransitVet 0.968 (difference within the uncertainty); the average of the two: 0.982.
-10. **Trust check**: split conformal prediction turns the combined score into keep / drop / needs a human, with a guarantee
-   that at least 95% of real planets are never dropped (measured on test stars: Kepler 96.3%, TESS 98.0%). If this call and the score disagree, it says 'needs a human'.
+10. **Trust check**: conformal prediction turns the combined score into keep / drop / needs a human, with a guarantee
+   that about 95% of real planets are never dropped. For TESS it uses cross-conformal calibration over 5 folds of validation stars,
+   which is much steadier than one half split (test stars: TESS 96.9% of planets kept, 225 of 1,000 signals sent to a person;
+   Kepler keeps the split check: 96.3%). If this call and the score disagree, it says 'needs a human'.
    A second **star-aware check** is shown next to it: the same 95% rule, calibrated separately for cool (below 5,500 K), mid and hot
    (6,500 K and above) host stars, because one shared rule kept fewer than 95% of planets on hot TESS stars in our test (88.6%).
    Where a star group has too few calibration examples, that check says 'needs a human' instead of guessing.

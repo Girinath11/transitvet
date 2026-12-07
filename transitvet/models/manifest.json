@@ -15,9 +15,8 @@
    "n_val": 2311
   },
   "tess_gb": {
-   "val_pr_auc": 0.9653,
-   "n_val": 259,
-   "feats": "FEATS + new checks + Gaia DR2 (transitvet/gaia.py)"
+   "feats": "FEATS + new checks + Gaia DR3 (transitvet/gaia.py version=3)",
+   "test_prauc": 0.9568
   },
   "tess_cnn": {
    "val_pr_auc": 0.8828425782989477,
@@ -37,12 +36,11 @@
    ]
   },
   "tess_combined": {
-   "val_pr_auc": 0.9667,
-   "n_val": 259,
+   "test_prauc": 0.9614,
    "coef_gb_mamba_tf": [
-    0.993,
-    0.009,
-    0.169
+    0.864,
+    0.127,
+    0.201
    ]
   },
   "kepler_mamba": {
@@ -82,7 +80,7 @@
   "rp_est_re",
   "contratio"
  ],
- "note": "Kepler models trained on Kepler DR24 training stars (70%); TESS models on TESS training stars (50%). Calibrators: isotonic on validation stars. v2: GB retrained with light-position (centroid), planet-size and crowding features; combined score = logistic regression on GB, CNN, Transformer log-odds, fitted on validation stars. v3: the tool uses Mamba-2 + Transformer as its neural models (CNN kept in the paper as the reproduced baseline); combiner on gb/mamba/tf. v4: the TESS gradient-boosting model also reads Gaia DR2 numbers about the star and its neighbours.",
+ "note": "Kepler models trained on Kepler DR24 training stars (70%); TESS models on TESS training stars (50%). Calibrators: isotonic on validation stars. v2: GB retrained with light-position (centroid), planet-size and crowding features; combined score = logistic regression on GB, CNN, Transformer log-odds, fitted on validation stars. v3: the tool uses Mamba-2 + Transformer as its neural models (CNN kept in the paper as the reproduced baseline); combiner on gb/mamba/tf. v4: the TESS gradient-boosting model also reads Gaia DR2 numbers about the star and its neighbours. v5 (7 Dec 2026): the TESS gradient-boosting model reads Gaia DR3 (adds RUWE, image-shape scores, non-single-star flag, RV-scatter test, variability); calibrator, combiner, conformal check and star-blind set refitted on the same validation stars.",
  "built_v2": "2026-11-03",
  "nets": [
   "mamba",
@@ -108,8 +106,20 @@
    "g_fr42",
    "g_nb_dmag",
    "g_nb_sep",
+   "g_ruwe",
+   "g_ipd_multi",
+   "g_ipd_harm",
+   "g_nss",
+   "g_rv_chi_p",
+   "g_rv_amp",
+   "g_var",
+   "g_dup",
    "g_log_nb_depth"
   ]
  },
- "built_v4": "2026-11-17"
+ "built_v4": "2026-11-17",
+ "gaia_release": {
+  "tess": 3
+ },
+ "built_v5": "2026-12-07"
 }

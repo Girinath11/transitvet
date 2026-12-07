@@ -82,6 +82,10 @@ The tests already caught one real bug, which is now fixed: when an eclipsing bin
 - *Next dips*: predicted times with a rough ± error.
 - *NASA second opinion*: for TESS signals in the published ExoMiner++ catalogue (NASA Ames, sectors 1-67), its score is shown next to ours. On 542 shared test signals: ExoMiner++ PR-AUC 0.973, TransitVet 0.968 (no clear difference), average of both 0.982. See `validation/EXOMINER_COMPARISON.md`.
 
+**Added 7 Dec 2026 (models v5, TESS):**
+- *Gaia DR3*: the TESS gradient-boosting model now reads Gaia DR3 instead of DR2 (adds RUWE, image-shape scores, the non-single-star flag, an RV-scatter test and the variability flag). Chosen by 5-fold cross-validation on non-test stars (0.950 vs 0.945); on test stars the gradient-boosting PR-AUC is 0.957 vs 0.948 (paired bootstrap difference +0.009, 95% interval 0.002 to 0.016), combined score 0.961. Honest caveat: the host-bias index on twin tests rose (0.74 to 0.80), so the star-blind second opinion matters more.
+- *Steadier 95% check (TESS)*: class-conditional cross-conformal prediction (Vovk 2015) over 5 folds of validation stars replaces the half split. On test stars it keeps 96.9% of planets and 95.9% of false alarms and sends 225 of 1,000 signals to a person; across 20 random fold draws that number stays at 216-245, against 67-542 for 20 random half splits. The theoretical guarantee of cross-conformal is a little weaker than split conformal; the measured coverage is above 95%.
+
 **Added 17 Nov 2026:**
 - *Gaia numbers (TESS)*: the TESS gradient-boosting model also reads Gaia DR2 data about the star (wobble, radial-velocity scatter) and its neighbours within 42 arcsec. On 1,000 test signals at the 0.5 rule it catches 382 of 458 false alarms (363 before) and keeps 493 of 542 planets (492 before). The PR-AUC gain of +0.004 is within the uncertainty. "Needs a human" drops from 508 to 318. See `validation/GAIA.md`.
 - *Open TESS signals, ranked*: all 4,408 TOIs still open on ExoFOP were scored. The list is on the website and in `validation/unlabelled_tess_scores.csv` (see `validation/UNLABELLED_TESS.md`).
