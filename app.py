@@ -320,6 +320,12 @@ def _bg_progress(key):
     j = JOBS.get(key)
     if j is None or j.status != 'running':
         st.rerun()
+    if j.waiting:
+        n = JOBS.queue_position(j)
+        st.info(f"**{j.label}** is waiting its turn: the server runs one analysis at a time so it never runs out of memory. "
+                f"{'It starts next' if n == 0 else f'{n} other analysis(es) are ahead of it'} (waiting {time.time() - j.created:.0f} s). "
+                'You can leave this tab open; it starts by itself.')
+        return
     done_at = j.stage_times
     order = [k for k, _, _ in LV.STAGES]
     cur = order.index(j.stage) if j.stage in order else 0

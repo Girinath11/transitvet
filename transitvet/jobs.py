@@ -7,6 +7,7 @@ and never finished. Here the analysis runs in its own thread on the server; the 
 got, so a re-run or a reconnect just picks the same job up again.
 
 A job records every live-view step (examples.Recorder), so the finished run can be replayed step by step."""
+import os
 import threading
 import time
 import traceback
@@ -15,6 +16,11 @@ import uuid
 from . import examples as EX
 from . import pipeline as P
 
+# How many analyses may run at the same time on this server; the rest wait their turn. The hosted dashboard has
+# about 2 shared cores and 2.7 GB of memory: two or three long Kepler runs at once could run it out of memory and
+# restart the whole app (every visitor's run lost). One at a time keeps each run as fast as the server allows.
+MAX_RUNNING = max(1, int(os.environ.get('TV_MAX_JOBS', 1)))
+_SLOTS = threading.BoundedSemaphore(MAX_RUNNING)
 KEEP_SECONDS = 3 * 3600          # a finished job nobody collected is dropped after this
 STAGE_OF = {'loaded': 'clean', 'flatten': 'flatten', 'search': 'search', 'peak': 'search', 'searched': 'search',
             'fold': 'fold', 'check': 'check', 'pixel_start': 'check', 'pixel': 'check', 'verdict': 'verdict'}
@@ -28,7 +34,8 @@ class Job:
     def __init__(self, label):
         self.key = uuid.uuid4().hex
         self.label = label
-        self.status = 'running'           # running / done / error / stopped
+        self.status = 'running'           # running (also while waiting for its turn) / done / error / stopped
+        self.waiting = True
         self.stage = 'download'
         self.stage_times = {'download': time.time()}
         self.log = []
@@ -36,7 +43,8 @@ class Job:
         self.rec = EX.Recorder()
         self.result = self.error = self.trace = None
         self.meta = None
-        self.started, self.finished = time.time(), None
+        self.created = self.started = time.time()
+        self.finished = None
         self._stop = False
 
     # ---- called from the analysis thread
@@ -82,7 +90,14 @@ def start(loader, args, scorer, pixel, label, cache=None):
     job = Job(label)
 
     def work():
+        got = False
         try:
+            while not _SLOTS.acquire(timeout=1.0):     # wait for a free slot; Stop works while waiting
+                if job._stop:
+                    raise Stopped()
+            got = True
+            job.waiting = False
+            job.started = time.time(); job.stage_times = {'download': job.started}
             job.progress('Reading the uploaded file ...' if loader is P.load_file else 'Downloading the light curve from NASA MAST ...')
             segs, meta = loader(*args)
             meta['_pixel'] = pixel
@@ -102,11 +117,21 @@ def start(loader, args, scorer, pixel, label, cache=None):
             job.error, job.trace, job.status = e, traceback.format_exc(), 'error'
         finally:
             job.finished = time.time()
+            if got:
+                _SLOTS.release()
 
     with _LOCK:
         _JOBS[job.key] = job
     threading.Thread(target=work, name=f'transitvet-{label}', daemon=True).start()
     return job
+
+
+def queue_position(job):
+    """How many jobs are ahead of this waiting job (0 = next)."""
+    with _LOCK:
+        waiting = [j for j in _JOBS.values() if j.status == 'running' and j.waiting]
+    waiting.sort(key=lambda j: j.created)
+    return waiting.index(job) if job in waiting else 0
 
 
 def get(key):
