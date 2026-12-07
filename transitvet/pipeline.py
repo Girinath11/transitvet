@@ -51,8 +51,8 @@ def _clean_segment(t, f, q=None, mission='kepler'):
     if t.size < 50:
         return None
     o = np.argsort(t); t, f = t[o], f[o]
-    if mission == 'tess' and np.median(np.diff(t)) < 0.015:     # 2-min data -> 30-min, as in training
-        t, f = _bin(t, f)
+    if np.median(np.diff(t)) < 0.015:     # short-cadence data (TESS 20 s / 2 min, Kepler 1 min) -> 30 min, as in training
+        t, f = _bin(t, f, 30.0 if mission == 'tess' else 29.4)
     return t, f
 
 
@@ -107,54 +107,309 @@ def load_star(target, mission=None):
 
 
 def star_from_name(name):
-    """'KIC 3847138.csv', 'kic_3847138_lc.csv', 'TIC-261136679.txt' -> ('KIC 3847138', 'kepler'); else (None, None).
+    """'KIC 3847138.csv', 'kic_3847138_lc.csv', 'TIC-261136679.txt', and NASA MAST file names such as
+    'kplr003847138-2010078095331_llc.fits' or 'tess2018206045859-s0001-0000000261136679-0120-s_lc.fits'
+    -> ('KIC 3847138', 'kepler'); else (None, None).
     Lets an uploaded file get the same star context (size, crowding, Gaia, catalogue match) as a star-ID run."""
-    m = re.search(r'\b(kic|tic)[\s_\-]*0*(\d{3,})', os.path.basename(name).lower())
-    if not m:
-        return None, None
-    return f'{m.group(1).upper()} {m.group(2)}', ('kepler' if m.group(1) == 'kic' else 'tess')
+    b = os.path.basename(str(name)).lower()
+    m = re.search(r'(?<![a-z])(kic|tic)[\s_\-]*0*(\d{3,})', b)
+    if m:
+        return f'{m.group(1).upper()} {m.group(2)}', ('kepler' if m.group(1) == 'kic' else 'tess')
+    m = re.search(r'kplr0*(\d{3,})', b)
+    if m:
+        return f'KIC {m.group(1)}', 'kepler'
+    m = re.search(r'tess\d{13}-s\d{4}-0*(\d{3,})-', b) or re.search(r'hlsp_\w+_tess_\w+_s\d+[-_]0*(\d{3,})', b)
+    if m:
+        return f'TIC {m.group(1)}', 'tess'
+    return None, None
 
 
-def load_file(name, data, mission=None):
-    """Uploaded file: a Kepler/TESS light-curve FITS file, or a CSV/TXT with columns time, flux.
-    If the file name holds a KIC or TIC number, that star's catalogue context is used and its mission wins."""
-    star_id, name_mission = star_from_name(name)
-    name = name.lower()
-    if name.endswith(('.fits', '.fit', '.fits.gz')):
-        from astropy.io import fits
-        with fits.open(io.BytesIO(data)) as h:
-            hdr = h[0].header; d = h[1].data; cols = d.columns.names
-            tel = str(hdr.get('TELESCOP', '')).lower()
-            m = mission or ('tess' if 'tess' in tel else 'kepler')
-            fcol = 'PDCSAP_FLUX' if 'PDCSAP_FLUX' in cols else ('FLUX' if 'FLUX' in cols else 'SAP_FLUX')
-            q = np.asarray(d['QUALITY']) if 'QUALITY' in cols else None
-            tt, ff = np.asarray(d['TIME'], float), np.asarray(d[fcol], float)
-            # a stitched file (several quarters/sectors in one table): clean each part on its own, as for CSV
-            o = np.argsort(tt); cuts = np.where(np.diff(tt[o]) > 2.0)[0] + 1
-            parts = [_clean_segment(a, b, None if q is None else c, m)
-                     for a, b, c in zip(np.split(tt[o], cuts), np.split(ff[o], cuts), np.split(q[o] if q is not None else np.zeros(tt.size), cuts))]
-            segs_f = [x for x in parts if x]
-            cen = None
-            if 'MOM_CENTR1' in cols and 'MOM_CENTR2' in cols:
-                cen = _cen_segment(d['TIME'], d[fcol], d['MOM_CENTR1'], d['MOM_CENTR2'], q, m)
-            obj = hdr.get('OBJECT', name)
-            kid = hdr.get('KEPLERID') or hdr.get('TICID')
-            if kid:
-                obj = f"{'KIC' if hdr.get('KEPLERID') else 'TIC'} {int(kid)}"
-        return segs_f, dict(target=str(obj), mission=m, n_files=1, source=f'uploaded {name}', _cen=[cen] if cen else [])
+# ---- reading uploaded tables (CSV / TXT / DAT in many layouts)
+
+_COMMENT = ('#', '%', '\\', '|', '!', ';')
+_TIME_NAMES = ('time', 'btjd', 'bkjd', 'bjd', 'bjd_tdb', 'hjd', 'mjd', 'jd', 't', 'date', 'days')
+_FLUX_NAMES = ('pdcsap_flux', 'kspsap_flux', 'flux', 'rel_flux', 'f', 'norm_flux', 'det_flux', 'sap_flux', 'mag', 'magnitude')
+_NOT_FLUX = ('err', 'sig', 'unc', 'std', 'qual', 'flag', 'centr', 'bkg', 'background', 'pos_', 'mom_', 'cadence', 'sky', 'width', 'airmass', 'x', 'y')
+
+
+class UploadError(ValueError):
+    """A file we cannot read: the message says what was expected, in plain words."""
+
+
+def _decode(data):
+    if data[:2] == b'\x1f\x8b':
+        import gzip
+        data = gzip.decompress(data)
+    for enc in ('utf-8-sig', 'utf-16', 'latin-1'):
+        try:
+            txt = data.decode(enc)
+            if enc != 'utf-16' or '\x00' not in txt:
+                return txt
+        except UnicodeDecodeError:
+            continue
+    return data.decode('latin-1', errors='replace')
+
+
+def _is_num(s):
+    try:
+        float(s.replace(',', '.') if s.count(',') == 1 and '.' not in s else s); return True
+    except ValueError:
+        return False
+
+
+def read_table(data):
+    """Bytes of a text table -> (DataFrame of numbers, header text). Handles comma / semicolon / tab / space
+    (also aligned columns), a header line or none, a header written as a comment ('# time flux'), decimal commas,
+    a byte-order mark, Windows line ends, gzip, and text cells such as '--' or 'NaN' (they become missing)."""
     import pandas as pd
-    df = pd.read_csv(io.BytesIO(data), sep=None, engine='python', comment='#')
-    cols = {c.lower().strip(): c for c in df.columns}
-    tcol = next((cols[c] for c in ('time', 'bjd', 'btjd', 'bkjd', 't') if c in cols), df.columns[0])
-    fcol = next((cols[c] for c in ('pdcsap_flux', 'flux', 'f', 'sap_flux') if c in cols), df.columns[1])
-    m = name_mission or mission or 'kepler'
-    t, f = df[tcol].values.astype(float), df[fcol].values.astype(float)
-    ok = np.isfinite(t) & np.isfinite(f); t, f = t[ok], f[ok]
-    # split into segments at gaps > 2 days, so each is normalised on its own
-    o = np.argsort(t); t, f = t[o], f[o]
+    txt = _decode(data)
+    lines = txt.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    comments, body = [], []
+    for ln in lines:
+        s = ln.strip()
+        if not s:
+            continue
+        (comments if s.startswith(_COMMENT) and not body else body).append(s)
+    body = [s for s in body if not s.startswith(_COMMENT)]
+    if not body:
+        raise UploadError('The file has no data lines.')
+    sample = body[1:60] if len(body) > 1 else body
+    if all(';' in s for s in sample):
+        sep = ';'
+    elif all('\t' in s for s in sample):
+        sep = '\t'
+    elif all(',' in s for s in sample):
+        sep = ','
+    else:
+        sep = r'\s+'
+    split = (lambda s: re.split(r'\s+', s.strip())) if sep == r'\s+' else (lambda s: [c.strip().strip('"\'') for c in s.split(sep)])
+    first = split(body[0])
+    has_header = not all(_is_num(c) or c.lower() in ('nan', '', '--', 'null', 'none', 'inf', '-inf') for c in first)
+    names = None
+    if has_header:
+        names = first; rows = body[1:]
+    else:
+        rows = body
+        # a header written as the last comment line, e.g. '# time flux flux_err'
+        for c in reversed(comments):
+            cand = split(c.lstrip(''.join(_COMMENT)).strip()) if sep != ',' else [x.strip() for x in c.lstrip(''.join(_COMMENT)).split(',')]
+            if len(cand) == len(first) and not any(_is_num(x) for x in cand):
+                names = cand
+            break
+    n = len(split(rows[0])) if rows else 0
+    if names is None or len(names) != n:
+        names = (names or []) + [f'col{i + 1}' for i in range(len(names or []), n)]
+        names = names[:n]
+    names = [str(x).strip().strip('"\'') or f'col{i + 1}' for i, x in enumerate(names)]
+    seen = {}
+    for i, x in enumerate(names):        # repeated names get a number, so every column stays
+        if x.lower() in seen:
+            names[i] = f'{x}_{i + 1}'
+        seen[x.lower()] = 1
+    df = pd.read_csv(io.StringIO('\n'.join(rows)), sep=sep, header=None, names=names, engine='python',
+                     dtype=str, skipinitialspace=True, on_bad_lines='skip', index_col=False)
+    comma_dec = sep in (';', '\t', r'\s+') and df.head(200).apply(lambda c: c.str.contains(r'^\s*-?\d+,\d+\s*$', na=False)).to_numpy().mean() > 0.3
+    out = pd.DataFrame(index=df.index)
+    for c in df.columns:
+        col = df[c].str.strip()
+        if comma_dec:
+            col = col.str.replace(',', '.', regex=False)
+        out[c] = pd.to_numeric(col, errors='coerce')
+    return out, '\n'.join(comments)
+
+
+def _pick_cols(df):
+    """Choose the time, flux and quality columns by name (any case, units in brackets allowed), else by content."""
+    def key(c):
+        return re.sub(r'\s*[\(\[].*?[\)\]]\s*', '', str(c)).strip().lower().replace(' ', '_').replace('-', '_')
+    k = {c: key(c) for c in df.columns}
+    good = [c for c in df.columns if df[c].notna().mean() > 0.5]
+    def by_name(names, extra=None):
+        for nm in names:
+            for c in good:
+                if k[c] == nm:
+                    return c
+        for nm in names:
+            if len(nm) < 3:
+                continue
+            for c in good:
+                if (k[c].startswith(nm) or nm in k[c]) and (extra is None or extra(c)):
+                    return c
+        return None
+    tcol = by_name(_TIME_NAMES)
+    if tcol is None:      # first column that mostly increases
+        for c in good:
+            v = df[c].dropna().to_numpy()
+            if v.size > 10 and np.mean(np.diff(v) > 0) > 0.9:
+                tcol = c; break
+    if tcol is None:
+        raise UploadError('Could not find a time column. Name the columns in a first line, e.g. "time,flux".')
+    is_flux = lambda c: c != tcol and not any(b in k[c] for b in _NOT_FLUX if len(b) > 1) and k[c] not in ('x', 'y')
+    fcol = by_name(_FLUX_NAMES, is_flux)
+    if fcol is None or fcol == tcol:
+        rest = [c for c in good if is_flux(c) and not re.search(r'(^|_)(err|e|sig|unc)', k[c])]
+        fcol = rest[0] if rest else None
+    if fcol is None:
+        raise UploadError('Could not find a flux (brightness) column. Name the columns in a first line, e.g. "time,flux".')
+    qcol = next((c for c in df.columns if k[c] in ('quality', 'sap_quality', 'qual', 'quality_flag')), None)
+    return tcol, fcol, qcol, k[fcol]
+
+
+def _to_relative_flux(f, fname):
+    """Flux in any common unit -> brightness around 1 (relative scale only matters).
+    Magnitudes are turned into flux; numbers scattered around 0 (ppm, ppt, or flux - 1) get 1 added."""
+    v = f[np.isfinite(f)]
+    if v.size == 0:
+        return f, 'no flux values'
+    med = float(np.median(v)); sd = float(1.4826 * np.median(np.abs(v - med))) or float(np.std(v))
+    if 'mag' in fname:
+        return 10 ** (-0.4 * (f - med)), 'magnitudes turned into flux'
+    if abs(med) < 5 * sd or abs(med) < 1e-3:
+        scale = (1e-6 if 'ppm' in fname else 1e-3 if 'ppt' in fname else 1e-2 if ('pct' in fname or 'percent' in fname) else
+                 1e-6 if sd >= 5 else 1e-3 if sd >= 0.02 else 1.0)
+        unit = {1e-6: 'ppm', 1e-3: 'parts per thousand', 1e-2: 'percent', 1.0: 'fraction'}[scale]
+        return 1.0 + f * scale, f'flux values sit around 0, read as change in {unit}'
+    if med < 0:
+        return -f, 'flux values are negative: sign flipped'
+    return f, ''
+
+
+def _guess_mission(t, hint=''):
+    """kepler or tess, from words in the file, the time values and the time between points."""
+    h = hint.lower()
+    if 'tess' in h and 'kepler' not in h:
+        return 'tess'
+    if 'kepler' in h and 'tess' not in h:
+        return 'kepler'
+    t = t[np.isfinite(t)]
+    if t.size < 3:
+        return 'kepler'
+    med = float(np.median(t))
+    if med > 2.4e6:                            # full Julian date
+        return 'kepler' if med < 2456500 else 'tess'
+    if 4e4 < med < 1e5:                        # modified Julian date
+        return 'kepler' if med < 56500 else 'tess'
+    cad = float(np.median(np.diff(np.sort(t)))) * 1440
+    if med < 1300:
+        return 'kepler'
+    if med > 1650:
+        return 'tess'
+    return 'kepler' if (abs(cad - 29.4) < 0.4 or abs(cad - 0.98) < 0.05) else 'tess'
+
+
+def _to_mission_time(t, mission, tname=''):
+    """Full BJD/JD, MJD or reduced JD -> the mission's own day count (Kepler BKJD = BJD - 2454833, TESS BTJD = BJD - 2457000),
+    so the catalogue match, pixel check and predicted dip times line up."""
+    off = {'kepler': 2454833.0, 'tess': 2457000.0}[mission]
+    med = float(np.nanmedian(t))
+    if med > 2.4e6:
+        return t - off, 'time given as full Julian date: changed to the mission\'s day count'
+    if 4e4 < med < 1e5:
+        add = 2400000.0 if '2400000' in tname else 2400000.5
+        return t + add - off, 'time given as modified Julian date: changed to the mission\'s day count'
+    return t, ''
+
+
+def _split_clean(t, f, q, m):
+    """Sort, split at gaps over 2 days (each part normalised on its own) and clean every part."""
+    ok = np.isfinite(t)
+    t, f = t[ok], f[ok]; q = None if q is None else q[ok]
+    o = np.argsort(t, kind='stable'); t, f = t[o], f[o]; q = None if q is None else q[o]
     cuts = np.where(np.diff(t) > 2.0)[0] + 1
-    segs = [s for s in (_clean_segment(a, b, None, m) for a, b in zip(np.split(t, cuts), np.split(f, cuts))) if s]
-    return segs, dict(target=star_id or os.path.splitext(name)[0], mission=m, n_files=1, source=f'uploaded {name}')
+    qs = np.split(q, cuts) if q is not None else [None] * (len(cuts) + 1)
+    return [s for s in (_clean_segment(a, b, c, m) for a, b, c in zip(np.split(t, cuts), np.split(f, cuts), qs)) if s is not None]
+
+
+def _load_fits(name, data, mission):
+    from astropy.io import fits
+    if data[:2] == b'\x1f\x8b':
+        import gzip
+        data = gzip.decompress(data)
+    try:
+        h = fits.open(io.BytesIO(data), memmap=False)
+    except Exception as e:
+        raise UploadError(f'This is not a readable FITS file ({e}).')
+    with h:
+        hdr = h[0].header
+        tab = next((x for x in h[1:] if getattr(x, 'columns', None) is not None and 'TIME' in [c.upper() for c in x.columns.names]), None)
+        if tab is None:
+            raise UploadError('This FITS file has no light-curve table (a table with a TIME column). '
+                              'Use a light-curve file (…_lc.fits / …_llc.fits), not a pixel file (…_tp.fits).')
+        d = tab.data; cols = {c.upper(): c for c in d.columns.names}
+        thdr = tab.header
+        tel = (str(hdr.get('TELESCOP', '')) + ' ' + str(thdr.get('TELESCOP', ''))).lower()
+        m = mission if mission in MISSIONS else ('tess' if 'tess' in tel else 'kepler' if 'kepler' in tel else None)
+        fkey = next((c for c in ('PDCSAP_FLUX', 'KSPSAP_FLUX', 'FLUX', 'SAP_FLUX', 'DET_FLUX') if c in cols), None)
+        if fkey is None:
+            raise UploadError(f'This FITS table has no flux column (looked for PDCSAP_FLUX, FLUX, SAP_FLUX); it has {", ".join(cols)}.')
+        tt = np.asarray(d[cols['TIME']], float); ff = np.asarray(d[cols[fkey]], float)
+        q = np.asarray(d[cols['QUALITY']]) if 'QUALITY' in cols else None
+        if m is None:
+            m = _guess_mission(tt)
+        ff, note = _to_relative_flux(ff, fkey.lower())
+        segs = _split_clean(tt, ff, q, m)
+        cen = None
+        if 'MOM_CENTR1' in cols and 'MOM_CENTR2' in cols:
+            cen = _cen_segment(tt, ff, d[cols['MOM_CENTR1']], d[cols['MOM_CENTR2']], q, m)
+        kid = hdr.get('KEPLERID') or thdr.get('KEPLERID')
+        tid = hdr.get('TICID') or thdr.get('TICID')
+    if kid:
+        obj = f'KIC {int(kid)}'
+    elif tid:
+        obj = f'TIC {int(tid)}'
+    else:
+        obj = str(hdr.get('OBJECT', '') or '').strip()
+        if obj.isdigit():
+            obj = ('KIC ' if m == 'kepler' else 'TIC ') + obj
+        sid, _ = star_from_name(name)
+        if not obj.upper().startswith(('KIC', 'TIC')) and sid:
+            obj = sid
+        obj = obj or os.path.splitext(os.path.basename(name))[0]
+    return segs, dict(target=obj, mission=m, n_files=1, source=f'uploaded {name}', _cen=[cen] if cen else [],
+                      notes=[x for x in (note,) if x])
+
+
+def load_file(name, data, mission=None, star=None):
+    """Uploaded file: a Kepler/TESS light-curve FITS file (also .fits.gz), or a text table (CSV, TXT, DAT, TSV)
+    with a time and a flux column. mission: 'kepler', 'tess', or None/'auto' to work it out.
+    A KIC or TIC number in the file name sets the star (its catalogue context is then used) and the mission.
+    star: optional 'KIC n' / 'TIC n' typed by the user; it wins over the file name and the file's header.
+    Raises UploadError with a plain message when the file cannot be used."""
+    if isinstance(data, str):
+        data = data.encode()
+    data = bytes(data)
+    if not data:
+        raise UploadError('The file is empty.')
+    star_id, name_mission = star_from_name(name)
+    if star and str(star).strip():
+        sid, smis = star_from_name(' '.join(str(star).split()))
+        if sid is None:
+            raise UploadError(f'"{star}" is not a star number: write it like "TIC 261136679" or "KIC 3847138".')
+        star_id, name_mission = sid, smis
+    lname = name.lower()
+    mission = mission if mission in MISSIONS else None
+    is_fits = data[:9] == b'SIMPLE  =' or (data[:2] == b'\x1f\x8b' and lname.endswith(('.fits.gz', '.fit.gz', '.fz', '.gz')) and not lname.endswith(('.csv.gz', '.txt.gz')))
+    if is_fits or lname.endswith(('.fits', '.fit', '.fits.gz', '.fit.gz')):
+        segs, meta = _load_fits(name, data, name_mission or mission)
+        if star_id and star and str(star).strip():
+            meta['target'] = star_id
+    else:
+        if data[:4] == b'PK\x03\x04':
+            raise UploadError('This is a ZIP file. Upload ZIP files in the Batch tab.')
+        df, head = read_table(data)
+        tcol, fcol, qcol, fname = _pick_cols(df)
+        t = df[tcol].to_numpy(float); f = df[fcol].to_numpy(float)
+        q = df[qcol].fillna(0).to_numpy() if qcol else None
+        m = name_mission or mission or _guess_mission(t, head + ' ' + os.path.basename(name))
+        f, note1 = _to_relative_flux(f, fname)
+        t, note2 = _to_mission_time(t, m, str(tcol).lower())
+        segs = _split_clean(t, f, q, m)
+        meta = dict(target=star_id or os.path.splitext(os.path.basename(name))[0], mission=m, n_files=1,
+                    source=f'uploaded {name}', notes=[x for x in (f'time = column "{tcol}", flux = column "{fcol}"', note1, note2) if x])
+    if not segs:
+        raise UploadError('Too few usable points: each stretch of data (between gaps over 2 days) needs at least 50 points '
+                          'with a finite time and flux.')
+    return segs, meta
 
 
 # ------------------------------------------------------------------ 3-4. detrend and search
