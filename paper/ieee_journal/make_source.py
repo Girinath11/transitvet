@@ -12,7 +12,7 @@ s = open(os.path.join(HERE, '..', 'journal', 'manuscript.md'), encoding='utf-8')
 ieee_src = open(os.path.join(HERE, '..', 'ieee', 'ieee.md'), encoding='utf-8').read()
 
 ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
-LET = 'ABCDEFGHIJ'
+LET = 'ABCDEFGHIJKLMNOP'
 
 # ---------- references in IEEE style (same wording as the conference paper where it has them) ----------
 ieee_refs = [l[4:] for l in ieee_src.split('\n') if l.startswith('REF|')]
@@ -22,7 +22,9 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Borucki', '2010'): from_conf('Borucki'),
     ('Cabrera', '2014'): 'J. Cabrera et al., "The planetary system to KIC 11442793: A compact analogue to the solar system," *Astrophys. J.*, vol. 781, no. 1, p. 18, 2014.',
     ('Carter', '2008'): 'J. A. Carter, J. C. Yee, J. Eastman, B. S. Gaudi, and J. N. Winn, "Analytic approximations for transit light-curve observables, uncertainties, and covariances," *Astrophys. J.*, vol. 689, no. 1, pp. 499–512, 2008.',
+    ('Chaushev', '2019'): 'A. Chaushev et al., "Classifying exoplanet candidates with convolutional neural networks: Application to the Next Generation Transit Survey," *Mon. Not. R. Astron. Soc.*, vol. 488, no. 4, pp. 5232–5250, 2019.',
     ('Coughlin', '2016'): from_conf('Coughlin'),
+    ('Olmschenk', '2021'): 'G. Olmschenk et al., "Identifying planetary transit candidates in TESS full-frame image light curves via convolutional neural networks," *Astron. J.*, vol. 161, no. 6, p. 273, 2021.',
     ('Dao', '2024'): from_conf('Dao'),
     ('Dattilo', '2019'): 'A. Dattilo et al., "Identifying exoplanets with deep learning. II. Two new super-Earths uncovered by a neural network in K2 data," *Astron. J.*, vol. 157, no. 5, p. 169, 2019.',
     ('Gaia', '2018'): from_conf('Gaia Collaboration'),
@@ -70,7 +72,7 @@ text = body + '\n# Software and Data Availability\n\n' + software + '\n\n' + dat
 tabs = re.findall(r'^\*\*Table ([0-9A]+)\.\*\*', text, re.M)
 tab_map = {t: ROMAN[i] for i, t in enumerate(tabs)}
 figs_in_order = re.findall(r'^!\[', text, re.M)
-fig_labels = [str(i) for i in range(1, 8)] + ['A1', 'A2', 'A3']
+fig_labels = [str(i) for i in range(1, 9)] + ['A1', 'A2', 'A3']
 fig_map = {f: str(i + 1) for i, f in enumerate(fig_labels[:len(figs_in_order)])}
 
 

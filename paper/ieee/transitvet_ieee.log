@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  7 DEC 2026 10:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  7 DEC 2026 12:39
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -358,38 +358,33 @@ f-dist/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-Underfull \hbox (badness 2680) in paragraph at lines 99--100
+Underfull \hbox (badness 2680) in paragraph at lines 100--101
 []\OT1/ptm/m/n/10 Transformers have also been ap-plied to vet-ting [8].
  []
 
 <figures/fig_pipeline.png, id=11, 630.55576pt x 371.10645pt>
 File: figures/fig_pipeline.png Graphic file (type png)
 <use figures/fig_pipeline.png>
-Package pdftex.def Info: figures/fig_pipeline.png  used on input line 106.
+Package pdftex.def Info: figures/fig_pipeline.png  used on input line 107.
 (pdftex.def)             Requested size: 412.80157pt x 242.95474pt.
 <figures/fig_views.png, id=13, 520.344pt x 303.534pt>
 File: figures/fig_views.png Graphic file (type png)
 <use figures/fig_views.png>
-Package pdftex.def Info: figures/fig_views.png  used on input line 121.
+Package pdftex.def Info: figures/fig_views.png  used on input line 122.
 (pdftex.def)             Requested size: 252.0pt x 147.00075pt.
 [2] [3 <./figures/fig_pipeline.png> <./figures/fig_views.png>] [4]
 <figures/fig_pr_curves.png, id=35, 520.344pt x 231.264pt>
 File: figures/fig_pr_curves.png Graphic file (type png)
 <use figures/fig_pr_curves.png>
-Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 343.
+Package pdftex.def Info: figures/fig_pr_curves.png  used on input line 344.
 (pdftex.def)             Requested size: 252.0pt x 112.00056pt.
-<figures/fig_conformal.png, id=36, 534.798pt x 195.129pt>
-File: figures/fig_conformal.png Graphic file (type png)
-<use figures/fig_conformal.png>
-Package pdftex.def Info: figures/fig_conformal.png  used on input line 425.
-(pdftex.def)             Requested size: 381.84283pt x 139.32263pt.
  [5 <./figures/fig_pr_curves.png>]
-<figures/fig_sensitivity.png, id=43, 794.97pt x 310.761pt>
+<figures/fig_sensitivity.png, id=42, 794.97pt x 310.761pt>
 File: figures/fig_sensitivity.png Graphic file (type png)
 <use figures/fig_sensitivity.png>
-Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 508.
+Package pdftex.def Info: figures/fig_sensitivity.png  used on input line 503.
 (pdftex.def)             Requested size: 381.84283pt x 149.2679pt.
- [6 <./figures/fig_conformal.png>]
+ [6]
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -401,6 +396,10 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
+
+Overfull \vbox (2.03384pt too high) has occurred while \output is active []
+
+
 [7 <./figures/fig_sensitivity.png>] (./transitvet_ieee.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
@@ -408,10 +407,10 @@ L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4548 strings out of 476106
- 71516 string characters out of 5793933
- 1948975 words of memory out of 5000000
- 26498 multiletter control sequences out of 15000+600000
+ 4543 strings out of 476106
+ 71297 string characters out of 5793933
+ 1949975 words of memory out of 5000000
+ 26493 multiletter control sequences out of 15000+600000
  597750 words of font info for 113 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  57i,9n,65p,1263b,272s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -431,10 +430,10 @@ are/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/tex
 mf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/
 type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times
 /utmri8a.pfb>
-Output written on transitvet_ieee.pdf (7 pages, 949040 bytes).
+Output written on transitvet_ieee.pdf (7 pages, 891525 bytes).
 PDF statistics:
- 125 PDF objects out of 1000 (max. 8388607)
+ 123 PDF objects out of 1000 (max. 8388607)
  71 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 26 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 21 words of extra memory for PDF output out of 10000 (max. 10000000)
 

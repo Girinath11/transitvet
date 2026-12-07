@@ -20,6 +20,7 @@ To answer these questions, this project makes the following contributions:
 - We add a class-conditional conformal check that sends signals the models cannot place to a person instead of guessing.
 - We write the full chain as equations, from the light-curve model and the box search to the Mamba-2 recurrence and the conformal guarantee (Section VI).
 - We test the whole pipeline with synthetic planets, measuring both what the search finds and what the classifier then calls it.
+- We train star-blind models with counterfactual twins (the same star with a planet-shaped or binary-shaped dip) and measure host-star bias directly.
 - We build a star-aware 95% check and our own whitened matched-filter detector, and test both honestly.
 - We release an open web dashboard and scores for 4,408 TESS signals that are still open.
 
@@ -191,7 +192,7 @@ On TESS, star context does most of the work: planet size and contamination alone
 
 ## The 95% Check
 
-Table V shows the check on test stars. Coverage meets the 95% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6% of keep calls are planet candidates and 98.9% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal (Fig. 4).
+Table V shows the check on test stars. Coverage meets the 95% target for both classes on both missions. On Kepler the classes are well separated, so almost every signal gets a firm call: 90.6% of keep calls are planet candidates and 98.9% of drop calls are false. On TESS about a third of the signals go to a person, because the classes overlap more and the cut-offs rest on only 129 calibration signals; 95.6% of TESS keep calls are planets. This is the intended behaviour: the tool says when it cannot separate a signal.
 
 TABLE|95% Check on Test Stars (α = 0.05)
 | Mission | Planet cov. | False cov. | Keep | Drop | Person |
@@ -199,15 +200,14 @@ TABLE|95% Check on Test Stars (α = 0.05)
 | Kepler | 95.8% | 95.3% | 532 | 1,786 | 55 |
 | TESS | 98.0% | 96.3% | 387 | 295 | 318 |
 
-FIG|fig_conformal.png|full|Left and centre: conformal-combiner scores of test planets and false signals with the two cut-offs (dashed). Right: share of test signals called keep, needs a person, or drop.
 
 ## Comparison with ExoMiner++
 
-ExoMiner++ [7] publishes scores for TESS 2-minute signals. We matched 542 of our 1,000 TESS test signals (347 planets, 195 false signals) by star and period. On these, TransitVet reaches a PR-AUC of 0.968 and ExoMiner++ 0.973; the difference of −0.005 has a bootstrap interval of −0.019 to +0.010, so the two are within the uncertainty. The comparison is not like for like: ExoMiner++ uses the mission's pixel-level products, while TransitVet starts from light-curve files and catalogues.
+ExoMiner++ [7] publishes scores for TESS 2-minute signals. We matched 542 of our 1,000 TESS test signals (347 planets, 195 false signals) by star and period. On these, TransitVet reaches a PR-AUC of 0.968 and ExoMiner++ 0.973; the difference of −0.005 has a bootstrap interval of −0.019 to +0.010, so the two are within the uncertainty. ExoMiner++ also uses pixel-level products.
 
 ## Cross-Validation over All Labelled Stars
 
-To use every labelled star once as a test star, we also ran 5-fold cross-validation by star. Each fold in turn was the test set, 15% of the remaining stars were validation stars, and every model, the combiner and the 95% check were refitted on these stars only (one seed per neural model on Kepler, to keep the run to about 7 hours on 4 CPU cores). Table VI gives the pooled result.
+To use every labelled star once as a test star, we also ran 5-fold cross-validation by star. Each fold in turn was the test set, 15% of the remaining stars were validation stars, and every model, the combiner and the 95% check were refitted on these stars only. Table VI gives the pooled result.
 
 TABLE|Five-Fold Cross-Validation by Star over All Labelled Signals (Combined Score, Pooled over Test Folds; Coverage of the 95% Check)
 | Mission | Signals | PR-AUC (95% int.) | Planet cov. | False cov. |
@@ -219,7 +219,7 @@ The combined score reaches 0.966 on Kepler and 0.957 on TESS, close to the held-
 
 ## Injection-Recovery Test
 
-To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips and those on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 5 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
+To measure what the whole pipeline can find, we added synthetic planets to the raw light curves of held-out test stars, using a batman transit model [18], and ran everything unchanged. After leaving out planets with fewer than 3 dips and those on one giant star, 90 synthetic planets on 18 stars remained. Table VII and Fig. 4 show the result: the search finds half of the planets at an expected signal-to-noise ratio of about 10 and 90% at about 16, and above 15 it found 36 of 37.
 
 TABLE|Injection-Recovery Result
 | Expected SNR | Planets | Recovered | Called candidate |
@@ -236,6 +236,14 @@ The call on a recovered planet depends strongly on the host star. On 7 stars who
 ## A Star-Aware 95% Check
 
 One pair of cut-offs promises 95% only on average over stars. Before seeing test stars, we fixed three host groups by TIC temperature (cool below 5,500 K, mid, hot from 6,500 K) and computed the cut-offs of ({{conf}}) separately in each group. On test stars the global check kept only 88.6% of planets on hot TESS stars (5 of 44 dropped); the star-aware check raises every group to at least 94%. The cost is human review: with only 2 calibration planets on hot stars, a planet can never be ruled out there, so every hot-star signal goes to a person (TESS: 611 instead of 318 sent to a person). In a fresh injection test (48 planets found on 18 TESS stars), the global check dropped 13 and the star-aware check 8, none on hot stars.
+
+## Star-Blind Training with Counterfactual Twins
+
+The host effect above means the models partly judge the star, not the dip. We give each of 297 TESS training stars the same dip twice: once planet-shaped ($x^{+}$, label 1) and once binary-shaped ($x^{-}$, label 0: V-shaped, second eclipse or alternating depths), with the same period, epoch and depth, so all star inputs are identical within a pair (1,800 pairs). Gradient boosting trains on these twins too; the networks are fine-tuned with
+
+EQ|twin|\mathcal{L} = \mathcal{L}_{\mathrm{real}} + \lambda\,\mathcal{L}_{\mathrm{twin}} + \mu \max\!\left(0,\, m - (z^{+} - z^{-})\right)
+
+where $z^{\pm}$ are the twins' logits. We measure the host bias as $H$, the AUC with which an injected planet's score separates planet hosts from false-alarm hosts ($H = 0.5$: star-blind). Through the full tool on 74 test stars (67 recovered planets), planets kept on false-alarm hosts rose from 38% to 57% (planet hosts 63% to 60%) and $H$ fell from 0.72 to 0.60; a control fine-tuned without twins did not change. The cost is a TESS PR-AUC of 0.938 instead of 0.950, so the tool shows this star-blind score as a second opinion. Injection training is not new [20], [21]; same-star pairs, the pair loss and $H$ are our additions.
 
 ## Our Detector: A Whitened Matched Filter
 
@@ -262,7 +270,7 @@ The work has limits. The official labels were made partly with the same evidence
 
 # Conclusion and Future Scope
 
-Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. A star-aware check repairs hot-star coverage by asking a person; our matched filter equals BLS at equal false-alarm rate. Future work: Gaia DR3, the cause of the host-star effect, single-dip signals, and a growing forward test. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
+Under one strict protocol (split by star, choices on validation stars, test stars used once), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and tells users which signals it cannot place. An injection-recovery test measures what the search can find and exposes a host-star effect in what the classifier then calls it. Star-blind twin training cuts the host-star bias; a star-aware check repairs hot-star coverage by asking a person; our matched filter equals BLS at equal false-alarm rate. Future work: Gaia DR3, the cause of the host-star effect, single-dip signals, and a growing forward test. The code, dashboard and scores are public at github.com/Girinath11/transitvet and transitvet.streamlit.app.
 
 ACK|We thank our guide and the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, for their support, and the ExoMiner++ team for publishing their scores. This paper uses Kepler and TESS data from MAST (funded by the NASA Science Mission Directorate), the NASA Exoplanet Archive and ExoFOP (operated by Caltech under contract with NASA), and data from the ESA mission Gaia, processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
 
@@ -285,3 +293,5 @@ REF|J. L. Coughlin et al., "Planetary candidates observed by Kepler. VII. The fi
 REF|N. M. Guerrero et al., "The TESS objects of interest catalog from the TESS prime mission," *Astrophys. J. Suppl. Ser.*, vol. 254, no. 2, p. 39, 2021.
 REF|L. Kreidberg, "batman: BAsic Transit Model cAlculatioN in Python," *Publ. Astron. Soc. Pac.*, vol. 127, no. 957, pp. 1161–1165, 2015.
 REF|J. M. Jenkins, "The impact of solar-like variability on the detectability of transiting terrestrial planets," *Astrophys. J.*, vol. 575, no. 1, pp. 493–505, 2002.
+REF|G. Olmschenk et al., "Identifying planetary transit candidates in TESS full-frame image light curves via convolutional neural networks," *Astron. J.*, vol. 161, no. 6, p. 273, 2021.
+REF|A. Chaushev et al., "Classifying exoplanet candidates with convolutional neural networks: Application to the Next Generation Transit Survey," *Mon. Not. R. Astron. Soc.*, vol. 488, no. 4, pp. 5232–5250, 2019.
