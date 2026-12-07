@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  7 DEC 2026 04:19
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.4)  7 DEC 2026 04:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -428,7 +428,7 @@ Package pdftex.def Info: figures/fig_open_signals.png  used on input line 718.
 File: figures/fig_reliability.png Graphic file (type png)
 <use figures/fig_reliability.png>
 Package pdftex.def Info: figures/fig_reliability.png  used on input line 897.
-(pdftex.def)             Requested size: 490.19843pt x 220.58746pt.
+(pdftex.def)             Requested size: 252.0pt x 113.40018pt.
 <figures/fig_gaia_importance.png, id=72, 397.485pt x 274.626pt>
 File: figures/fig_gaia_importance.png Graphic file (type png)
 <use figures/fig_gaia_importance.png>
@@ -442,10 +442,8 @@ Package pdftex.def Info: figures/fig_kepler90_timing.png  used on input line 90
 9.
 (pdftex.def)             Requested size: 252.0pt x 142.80148pt.
 
-[12] [13 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <.
-/figures/fig_kepler90_timing.png>] [14
-
-] (./transitvet_ieee_journal.aux)
+[12 <./figures/fig_reliability.png> <./figures/fig_gaia_importance.png> <./figu
+res/fig_kepler90_timing.png>] [13] (./transitvet_ieee_journal.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -478,10 +476,10 @@ fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/f
 onts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/
 times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.p
 fb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on transitvet_ieee_journal.pdf (14 pages, 1376960 bytes).
+Output written on transitvet_ieee_journal.pdf (13 pages, 1376742 bytes).
 PDF statistics:
- 175 PDF objects out of 1000 (max. 8388607)
- 98 compressed objects within 1 object stream
+ 172 PDF objects out of 1000 (max. 8388607)
+ 96 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  46 words of extra memory for PDF output out of 10000 (max. 10000000)
 

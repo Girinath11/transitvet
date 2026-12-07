@@ -146,7 +146,7 @@ while i < len(lines):
         m = re.match(r'!\[(.*)\]\(\.\./figures/(.+?)\)', l)
         cap, f = m.group(1), m.group(2)
         w, h = Image.open(os.path.join(HERE, 'figures', f)).size
-        out.append(f'FIG|{f}|{"full" if w / h > 2.0 or f == "fig_pipeline.png" else "col"}|{refs_in_text(cites(cap))}')
+        out.append(f'FIG|{f}|{"full" if (w / h > 2.0 or f == "fig_pipeline.png") and f != "fig_reliability.png" else "col"}|{refs_in_text(cites(cap))}')
     elif re.match(r'^\d+\. ', l):
         out.append('- ' + refs_in_text(cites(re.sub(r'^\d+\. ', '', l))))
     else:

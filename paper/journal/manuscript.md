@@ -507,15 +507,15 @@ This appendix gives the ablations (Table A1), the calibration errors of single m
 | GB without depth and SNR | 0.868 ± 0.003 | −0.017 |
 | GB without period and duration | 0.853 ± 0.005 | −0.033 |
 
-**Table A2.** Calibration (expected calibration error, 15 equal-width bins).
+**Table A2.** Expected calibration error (15 equal-width bins) of single models: raw, after temperature scaling and after isotonic calibration. "Kepler model" means the Kepler model used unchanged.
 
-| Model | Data | ECE raw | After temperature | After isotonic |
+| Model | Data | Raw | Temp. | Isotonic |
 |---|---|---|---|---|
-| AstroNet CNN | Kepler test | 0.018 | 0.013 | 0.011 |
-| AstroNet CNN | TESS, Kepler model unchanged | 0.146 | 0.106 | 0.058 |
-| AstroNet CNN | TESS, fine-tuned | 0.064 | 0.045 | 0.061 |
+| CNN | Kepler test | 0.018 | 0.013 | 0.011 |
+| CNN | TESS, Kepler model | 0.146 | 0.106 | 0.058 |
+| CNN | TESS, fine-tuned | 0.064 | 0.045 | 0.061 |
 | Transformer | Kepler test | 0.022 | 0.019 | 0.011 |
-| Transformer | TESS, Kepler model unchanged | 0.182 | 0.092 | 0.060 |
+| Transformer | TESS, Kepler model | 0.182 | 0.092 | 0.060 |
 | Transformer | TESS, fine-tuned | 0.066 | 0.038 | 0.054 |
 
 ![Reliability of the combined score on the test stars: the share of signals that are planets in each of 10 equal-width score bins, against the mean score in the bin. The dashed line is perfect calibration. With these bins the calibration error is 0.009 on Kepler and 0.040 on TESS.](../figures/fig_reliability.png){width=90%}
