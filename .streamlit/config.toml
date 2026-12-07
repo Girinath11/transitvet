@@ -8,3 +8,9 @@ font = "sans serif"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# keep a session (its upload and result) for 1 hour if the browser drops the connection mid-run
+# (a phone screen locking, a laptop sleeping, a flaky network); the default 2 minutes lost long runs
+disconnectedSessionTTL = 3600
+maxUploadSize = 400

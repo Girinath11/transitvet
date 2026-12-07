@@ -13,10 +13,50 @@ TIME_OFFSET = {'kepler': 2454833.0, 'tess': 2457000.0}     # BKJD / BTJD -> BJD
 CATALOG_DATE = '1 Nov 2026'
 
 
-@functools.lru_cache(maxsize=512)
+def cache_good(maxsize=512, tries=3, wait=2.0):
+    """Like functools.lru_cache, but a failed lookup (an empty answer) is tried again (up to `tries` times, a short
+    wait in between) and is NOT remembered. Before this, one brief network failure at NASA MAST was cached for the
+    life of the server: every later run of that star silently lost its star size, crowding and Gaia inputs, so the
+    same file could give a different score from one run to the next."""
+    def deco(fn):
+        store = {}
+        @functools.wraps(fn)
+        def wrap(*a):
+            if a in store:
+                return store[a]
+            out = {}
+            for k in range(tries):
+                out = fn(*a)
+                if out:
+                    break
+                if k + 1 < tries:
+                    import time; time.sleep(wait * (k + 1))
+            if out:
+                if len(store) >= maxsize:
+                    store.pop(next(iter(store)))
+                store[a] = out
+            return out
+        wrap.cache_clear = store.clear
+        return wrap
+    return deco
+
+
+def mast_timeout(seconds=60):
+    """Do not let one MAST catalogue query hang a run for many minutes (astroquery's default wait is 10 minutes)."""
+    try:
+        from astroquery.mast import Catalogs
+        Catalogs.TIMEOUT = seconds
+        if getattr(Catalogs, '_portal_api_connection', None) is not None:
+            Catalogs._portal_api_connection.TIMEOUT = seconds
+    except Exception:
+        pass
+
+
+@cache_good(maxsize=512)
 def star_props(target, mission):
     """TIC row for 'KIC n' or 'TIC n'. Returns a dict (values may be NaN); {} if the lookup fails."""
     try:
+        mast_timeout()
         from astroquery.mast import Catalogs
         kind, num = target.split()[0].upper(), target.split()[-1]
         if not num.isdigit():

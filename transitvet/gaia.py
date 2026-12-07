@@ -8,6 +8,7 @@ Used by the TESS gradient-boosting model since models v4 (17 Nov 2026):
 The same code built the training table, so live and training numbers match."""
 import functools
 import numpy as np
+from .extras import cache_good, mast_timeout
 
 FEATS = ['g_aen', 'g_aen_sig', 'g_gof', 'g_rv_err', 'g_bprp_exc', 'g_plx_snr', 'g_n21', 'g_fr21', 'g_n42', 'g_fr42', 'g_nb_dmag', 'g_nb_sep', 'g_log_nb_depth']
 COLS = ['source_id', 'ra', 'dec', 'parallax', 'parallax_error', 'phot_g_mean_mag', 'bp_rp', 'astrometric_excess_noise', 'astrometric_excess_noise_sig',
@@ -68,10 +69,12 @@ def nb_depth(depth_ppm, g):
     return float(np.log10(np.clip(depth_ppm * 1e-6 * (1 + g['g_fr42']) / max(g['g_nb_fr'], 1e-6), 1e-6, 1e3)))
 
 
-@functools.lru_cache(maxsize=256)
+@cache_good(maxsize=256)
 def star_features(ra, dec):
-    """Query Gaia DR2 at MAST around (ra, dec) in degrees. {} if the lookup fails (the model then treats these inputs as missing)."""
+    """Query Gaia DR2 at MAST around (ra, dec) in degrees. {} if the lookup fails (the model then treats these inputs as missing).
+    A failed lookup is retried and never remembered (see extras.cache_good)."""
     try:
+        mast_timeout()
         from astroquery.mast import Catalogs
         from astropy.coordinates import SkyCoord
         import astropy.units as u

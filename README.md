@@ -116,6 +116,8 @@ Paste many star IDs, or upload several FITS/CSV files or a ZIP. You get one comb
 
 **Try the upload:** `examples/upload/` has 10 ready CSV files (9 real Kepler/TESS stars and 1 with a fake planet) and an answer key. Put a KIC or TIC number in a file's name and the upload gets the same star checks as a star-ID run.
 
+**Upload formats.** FITS light-curve files from MAST (also `.fits.gz`; MAST file names such as `kplr003847138-…_llc.fits` give the star), and text tables (`.csv`, `.txt`, `.dat`, `.tsv`): comma, semicolon, tab or space separated (aligned columns too), with or without a header line (also `# time flux`), decimal commas, text cells such as `--`. Time may be BKJD/BTJD, full BJD/JD or MJD; flux may be in any unit, normalised, in magnitudes, or a change around 0 (ppm, ppt or fraction). The mission is worked out from the file (cadence and dates) unless you choose it, and short-cadence data are averaged to 30 min as in training. No star number in the name? Type it in the *Star number* box: without it the star's size, crowding and neighbours are missing, and TESS scores get much less reliable.
+
 ## Known limits
 - A nearby eclipsing star closer than about half a pixel (10 arcsec on TESS) cannot be separated by the pixel check, and a third of dips are too faint to measure in the pixels.
 - TESS has far fewer labelled examples; TESS scores are less reliable (E4/E5).

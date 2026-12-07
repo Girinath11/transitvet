@@ -40,6 +40,16 @@ with st.sidebar:
                                "star's real data. It adds about a minute; untick it to see the results as soon as they are ready.")
 
 
+UPLOAD_TYPES = ['fits', 'fit', 'gz', 'csv', 'txt', 'dat', 'tsv', 'tbl']
+
+
+def _zip_member_ok(n):
+    """A light-curve file inside a ZIP (not a folder, not the hidden '__MACOSX/._x' copies a Mac adds)."""
+    b = n.rsplit('/', 1)[-1]
+    return (not n.endswith('/') and not n.startswith('__MACOSX') and not b.startswith('.')
+            and b.lower().endswith(('.fits', '.fit', '.fits.gz', '.csv', '.txt', '.dat', '.tsv', '.tbl')))
+
+
 def _fail(msg):
     """Show a plain error, with the technical details folded away (copy them when reporting a problem)."""
     import traceback
@@ -79,15 +89,21 @@ def _show(fig, **kw):
 def analyse(loader, *args, cache=None):
     with st.status(f'Analysing {args[0]} ... watch each step below', expanded=True) as box:
         view = LV.LiveView(st, args[0], animate=ANIMATE)
+        if loader is P.load_file:
+            view.set('download', 'Reading your uploaded file.')
         with st.expander('Technical log', expanded=False):
             log = st.empty()
         lines = []
         def progress(msg):
             lines.append(msg); log.code('\n'.join(lines[-12:]))
-        progress('Downloading the light curve from NASA MAST ...')
+        progress('Reading the uploaded file ...' if loader is P.load_file else 'Downloading the light curve from NASA MAST ...')
         segs, meta = loader(*args)
         meta['_pixel'] = PIXEL
         progress(f"Loaded {meta['target']} ({meta['mission'].upper()}, {meta['n_files']} file(s), {sum(len(s[0]) for s in segs):,} points)")
+        if loader is P.load_file:
+            notes = meta.get('notes', [])
+            for x in notes:
+                progress('  ' + x)
         rec = EX.Recorder() if cache else None
         view.loaded(segs, meta)
         if rec:
@@ -137,7 +153,16 @@ def show_result(res, key):
     m = res['meta']
     st.subheader(f"{m['target']}  ·  {m['mission'].upper()}")
     st.caption(f"{res['n_points']:,} points over {res['time_span_days']:.0f} days · analysed in {res['seconds']:.0f} s · source: {m['source']}")
+    if m.get('notes') is not None:     # an uploaded file: say how it was read
+        st.caption('How the file was read: ' + '; '.join(m['notes']) + '.')
+        if not m['target'].upper().startswith(('KIC', 'TIC')):
+            st.warning('No star number (KIC or TIC) was given, so the star\'s size, crowding, neighbours and catalogue match are missing. '
+                       'The scores lean on these, TESS ones most of all (pi Mensae c scores 0.95 with its TIC number and 0.12 without). '
+                       'Type the star number above the Analyse file button, or put it in the file name, and run again.')
     stp = res.get('star') or {}
+    if m['target'].upper().startswith(('KIC', 'TIC')) and not stp and res['signals']:
+        st.warning('NASA MAST did not answer the star lookup just now, so star size and crowding are missing and the scores can '
+                   'differ from a normal run. Run it again in a minute.')
     if stp:
         fmt = lambda v, f, u='': (format(v, f) + u) if v == v else 'unknown'
         st.caption(f"Star (TIC {stp.get('tic')}): radius {fmt(stp.get('star_rad', float('nan')), '.2f', ' Sun')} · "
@@ -354,11 +379,15 @@ with tab1:
             except Exception as e:
                 _fail(f'Could not show the result: {e}')
     st.divider()
-    up = st.file_uploader('...or upload one light-curve file (Kepler/TESS FITS, or CSV with time and flux columns)',
-                          type=['fits', 'fit', 'csv', 'txt'], key='one_up')
-    up_m = st.selectbox('Mission of the uploaded file (CSV only; a KIC or TIC number in the file name sets it for you)', ['kepler', 'tess'], key='one_m')
+    up = st.file_uploader('...or upload one light-curve file (Kepler/TESS FITS, or CSV / TXT with time and flux columns)',
+                          type=UPLOAD_TYPES, key='one_up')
+    up_m = st.selectbox('Mission of the uploaded file (auto works it out; a KIC or TIC number in the file name sets it for you)',
+                        ['auto', 'kepler', 'tess'], key='one_m')
+    up_id = st.text_input('Star number of the file (optional, e.g. TIC 261136679; needed only if the file name has none)', key='one_id',
+                          help='The models use the star\'s size, crowding and neighbours. Without the star number they are missing, '
+                               'and TESS scores in particular get much less reliable.')
     if up is not None and st.button('Analyse file'):
-        st.session_state['_job_file'] = (up.name, up.getvalue(), up_m if up.name.lower().endswith(('csv', 'txt')) else None)
+        st.session_state['_job_file'] = (up.name, up.getvalue(), None if up_m == 'auto' else up_m, up_id.strip() or None)
     if st.session_state.pop('_stopped_file', None):
         st.info('Analysis of the file stopped.')
     # one slot for the running analysis AND the result: a new run replaces the old result at once
@@ -391,14 +420,15 @@ with tab1:
 with tab2:
     st.write('Analyse many stars at once: paste star IDs (one per line), or upload several light-curve files or a ZIP of them.')
     ids = st.text_area('Star IDs', placeholder='KIC 11442793\nKIC 8462852\nTIC 261136679')
-    files = st.file_uploader('Light-curve files', type=['fits', 'fit', 'csv', 'txt', 'zip'], accept_multiple_files=True, key='batch_up')
-    b_m = st.selectbox('Mission for CSV files', ['kepler', 'tess'], key='b_m')
+    files = st.file_uploader('Light-curve files', type=UPLOAD_TYPES + ['zip'], accept_multiple_files=True, key='batch_up')
+    b_m = st.selectbox('Mission for CSV / TXT files (auto works it out from each file)', ['auto', 'kepler', 'tess'], key='b_m')
+    b_m = None if b_m == 'auto' else b_m
     if st.button('Run batch', type='primary'):
         jobs = [(P.load_star, (x.strip(), None)) for x in ids.splitlines() if x.strip()]
         for f in files or []:
             if f.name.lower().endswith('.zip'):
                 with zipfile.ZipFile(io.BytesIO(f.getvalue())) as z:
-                    jobs += [(P.load_file, (n, z.read(n), b_m)) for n in z.namelist() if n.lower().endswith(('.fits', '.fit', '.csv', '.txt'))]
+                    jobs += [(P.load_file, (n, z.read(n), b_m)) for n in z.namelist() if _zip_member_ok(n)]
             else:
                 jobs.append((P.load_file, (f.name, f.getvalue(), b_m)))
         tables, bar = [], st.progress(0.0)
