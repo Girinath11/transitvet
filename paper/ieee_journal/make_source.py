@@ -28,6 +28,7 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Gaia', '2018'): from_conf('Gaia Collaboration'),
     ('Guerrero', '2021'): from_conf('Guerrero'),
     ('Hippke', '2019'): from_conf('Hippke'),
+    ('Jenkins', '2002'): 'J. M. Jenkins, "The impact of solar-like variability on the detectability of transiting terrestrial planets," *Astrophys. J.*, vol. 575, no. 1, pp. 493–505, 2002.',
     ('Kovács', '2002'): from_conf('Kovács'),
     ('Kreidberg', '2015'): from_conf('Kreidberg'),
     ('Lei', '2018'): from_conf('Lei'),
@@ -69,7 +70,7 @@ text = body + '\n# Software and Data Availability\n\n' + software + '\n\n' + dat
 tabs = re.findall(r'^\*\*Table ([0-9A]+)\.\*\*', text, re.M)
 tab_map = {t: ROMAN[i] for i, t in enumerate(tabs)}
 figs_in_order = re.findall(r'^!\[', text, re.M)
-fig_labels = [str(i) for i in range(1, 7)] + ['A1', 'A2', 'A3']
+fig_labels = [str(i) for i in range(1, 8)] + ['A1', 'A2', 'A3']
 fig_map = {f: str(i + 1) for i, f in enumerate(fig_labels[:len(figs_in_order)])}
 
 
@@ -146,7 +147,7 @@ while i < len(lines):
         m = re.match(r'!\[(.*)\]\(\.\./figures/(.+?)\)', l)
         cap, f = m.group(1), m.group(2)
         w, h = Image.open(os.path.join(HERE, 'figures', f)).size
-        out.append(f'FIG|{f}|{"full" if (w / h > 2.0 or f == "fig_pipeline.png") and f != "fig_reliability.png" else "col"}|{refs_in_text(cites(cap))}')
+        out.append(f'FIG|{f}|{"full" if (w / h > 2.0 or f == "fig_pipeline.png") and f not in ("fig_reliability.png", "fig_wmf.png") else "col"}|{refs_in_text(cites(cap))}')
     elif re.match(r'^\d+\. ', l):
         out.append('- ' + refs_in_text(cites(re.sub(r'^\d+\. ', '', l))))
     else:

@@ -1,0 +1,100 @@
+{
+ "tess": {
+  "cutoffs": {
+   "cool": {
+    "q1": 0.858374622706827,
+    "q0": Infinity,
+    "n_pl": 39,
+    "n_fa": 16
+   },
+   "mid": {
+    "q1": 0.7889303978937371,
+    "q0": 0.8210187449591477,
+    "n_pl": 35,
+    "n_fa": 22
+   },
+   "hot": {
+    "q1": Infinity,
+    "q0": Infinity,
+    "n_pl": 2,
+    "n_fa": 15
+   }
+  },
+  "global": {
+   "cov_planets": 0.9797,
+   "cov_false": 0.9629,
+   "keep": 387,
+   "drop": 295,
+   "person": 318,
+   "planets_dropped": 11,
+   "false_kept": 17,
+   "by_group": {
+    "cool": {
+     "n": 351,
+     "n_pl": 242,
+     "cov_pl": 0.992,
+     "n_fa": 109,
+     "cov_fa": 0.954,
+     "planets_dropped": 2,
+     "person": 121
+    },
+    "mid": {
+     "n": 469,
+     "n_pl": 256,
+     "cov_pl": 0.984,
+     "n_fa": 213,
+     "cov_fa": 0.962,
+     "planets_dropped": 4,
+     "person": 152
+    },
+    "hot": {
+     "n": 180,
+     "n_pl": 44,
+     "cov_pl": 0.886,
+     "n_fa": 136,
+     "cov_fa": 0.971,
+     "planets_dropped": 5,
+     "person": 45
+    }
+   }
+  },
+  "star_aware": {
+   "cov_planets": 0.9908,
+   "cov_false": 0.9716,
+   "keep": 215,
+   "drop": 174,
+   "person": 611,
+   "planets_dropped": 5,
+   "false_kept": 13,
+   "by_group": {
+    "cool": {
+     "n": 351,
+     "n_pl": 242,
+     "cov_pl": 0.996,
+     "n_fa": 109,
+     "cov_fa": 1.0,
+     "planets_dropped": 1,
+     "person": 312
+    },
+    "mid": {
+     "n": 469,
+     "n_pl": 256,
+     "cov_pl": 0.984,
+     "n_fa": 213,
+     "cov_fa": 0.939,
+     "planets_dropped": 4,
+     "person": 119
+    },
+    "hot": {
+     "n": 180,
+     "n_pl": 44,
+     "cov_pl": 1.0,
+     "n_fa": 136,
+     "cov_fa": 1.0,
+     "planets_dropped": 0,
+     "person": 180
+    }
+   }
+  }
+ }
+}

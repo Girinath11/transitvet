@@ -148,7 +148,7 @@ def latex():
         elif kind == 'fig':
             f, w, cap = d
             env = 'figure*' if w == 'full' else 'figure'
-            width = ('0.95\\textwidth' if MODE == 'journal' else '0.84\\textwidth') if w == 'full' else '\\columnwidth'
+            width = ('0.95\\textwidth' if MODE == 'journal' else '0.74\\textwidth') if w == 'full' else '\\columnwidth'
             if f == 'fig_pipeline.png':
                 width = '0.8\\textwidth'
             pos = 'tp' if w == 'full' else '!htbp'

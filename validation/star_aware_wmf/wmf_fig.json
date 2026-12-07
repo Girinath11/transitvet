@@ -1,0 +1,19 @@
+{
+ "n_inv": 20,
+ "n_inj": 84,
+ "stars": 19,
+ "thr_bls": 13.726240739864997,
+ "thr_mes": 9.096505230091884,
+ "found_bls": 31,
+ "found_mes": 31,
+ "only_mes": 2,
+ "only_bls": 2,
+ "diff_ci": [
+  -4.0,
+  5.0
+ ],
+ "nominal_fa": {
+  "bls": 0.8,
+  "mes": 0.4
+ }
+}

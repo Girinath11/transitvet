@@ -7,13 +7,12 @@
 \citation{r7}
 \citation{r8}
 \citation{r6}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
 \citation{r9}
 \citation{r3}
 \citation{r10}
 \citation{r4}
 \citation{r5}
-\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{}\protected@file@percent }
 \citation{r7}
 \citation{r8}
 \citation{r6}
@@ -25,12 +24,13 @@
 \citation{r15}
 \citation{r16}
 \citation{r17}
-\citation{r18}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}Data and Pipeline}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Data and Labels}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Light-curve Preparation and Search}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Vetting Statistics}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Star and Pixel Context}{2}{}\protected@file@percent }
+\citation{r18}
 \citation{r3}
 \citation{r3}
 \citation{r3}
@@ -48,8 +48,8 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-H}}Mathematical Formulation}{4}{}\protected@file@percent }
 \newlabel{eq:jmodel}{{1}{4}{}{}{}}
 \newlabel{eq:jbox}{{2}{4}{}{}{}}
-\newlabel{eq:jbiw}{{3}{4}{}{}{}}
 \citation{r11}
+\newlabel{eq:jbiw}{{3}{5}{}{}{}}
 \newlabel{eq:jbls}{{4}{5}{}{}{}}
 \newlabel{eq:jview}{{5}{5}{}{}{}}
 \newlabel{eq:jdepth}{{6}{5}{}{}{}}
@@ -63,6 +63,7 @@
 \newlabel{eq:jssd}{{14}{5}{}{}{}}
 \newlabel{eq:jbi}{{15}{5}{}{}{}}
 \citation{r12}
+\citation{r21}
 \newlabel{eq:jiso}{{16}{6}{}{}{}}
 \newlabel{eq:jcomb}{{17}{6}{}{}{}}
 \newlabel{eq:jq}{{18}{6}{}{}{}}
@@ -72,50 +73,64 @@
 \newlabel{eq:jece}{{22}{6}{}{}{}}
 \newlabel{eq:jdur}{{23}{6}{}{}{}}
 \newlabel{eq:jexp}{{24}{6}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Evaluation Protocol}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {V}Results}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Reproducing AstroNet}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-I}}Our Own Detector: a Whitened Matched Filter}{6}{}\protected@file@percent }
+\newlabel{eq:jar}{{25}{6}{}{}{}}
+\newlabel{eq:jwhite}{{26}{6}{}{}{}}
+\newlabel{eq:jmf}{{27}{7}{}{}{}}
+\newlabel{eq:jses}{{28}{7}{}{}{}}
+\newlabel{eq:jmes}{{29}{7}{}{}{}}
+\newlabel{eq:jcfar}{{30}{7}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Evaluation Protocol}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Results}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Reproducing AstroNet}{7}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Kepler}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}TESS and Transfer from Kepler}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Gaia Context and Difference Images on TESS}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}The 95\% Check}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Comparison with ExoMiner++}{7}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-G}}Errors, Attention and Speed}{7}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Kepler test (2,373 signals, split by star 70/15/15). Mean $\pm $ s.d. over seeds; the last column is the \mbox  {5-model} average where one exists}}{8}{}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Precision-recall curves on the test stars for the three models in the tool and their combination (PR-AUC in brackets). Left: Kepler. Right: TESS.}}{8}{}\protected@file@percent }
 \newlabel{fig:pr_curves}{{3}{8}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Kepler test PR-AUC against the share of labelled training stars (3 seeds; 5 at 100\%)}}{8}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces TESS test PR-AUC (1,000 signals; random = 0.542). Mean $\pm $ s.d. over 5 seeds}}{8}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Class-conditional split conformal prediction at $\alpha $ = 0.05 on test stars. Planet cov. and false cov. are the shares of planets with ``planet'' and of false signals with ``false alarm'' in their conformal set. The keep, drop and person counts are the tool's calls, which also send score/check disagreements to a person}}{8}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Left and centre: scores of the conformal combiner on test stars, for planets and false signals, with the two cut-offs (dashed). Right: share of test signals called keep, needs a person, or drop at the 95\% level.}}{9}{}\protected@file@percent }
-\newlabel{fig:conformal}{{4}{9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}TESS and Transfer from Kepler}{8}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Gaia Context and Difference Images on TESS}{8}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces TESS test PR-AUC (1,000 signals; random = 0.542). Mean $\pm $ s.d. over 5 seeds}}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}The 95\% Check}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Comparison with ExoMiner++}{9}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-G}}Errors, Attention and Speed}{9}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-H}}Cross-validation Over All Labelled Stars}{9}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Injection-recovery Test}{9}{}\protected@file@percent }
+\citation{r12}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Class-conditional split conformal prediction at $\alpha $ = 0.05 on test stars. Planet cov. and false cov. are the shares of planets with ``planet'' and of false signals with ``false alarm'' in their conformal set. The keep, drop and person counts are the tool's calls, which also send score/check disagreements to a person}}{10}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Left and centre: scores of the conformal combiner on test stars, for planets and false signals, with the two cut-offs (dashed). Right: share of test signals called keep, needs a person, or drop at the 95\% level.}}{10}{}\protected@file@percent }
+\newlabel{fig:conformal}{{4}{10}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Five-fold cross-validation by star over all labelled signals. PR-AUC is computed on the pooled test-fold scores; the interval comes from 2,000 bootstrap resamples of stars. ``Per fold'' is the mean $\pm $ s.d. of the five fold PR-AUCs. Planet cov. and false cov. are the shares of planets with ``planet'' and of false signals with ``false alarm'' in their 95\% check set ($\alpha $ = 0.05)}}{10}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Left: share of injected planets recovered by the search (blue, with logistic fit) and recovered and called candidate (green, binned) against expected signal-to-noise ratio. Right: each injected planet by period and size.}}{10}{}\protected@file@percent }
-\newlabel{fig:sensitivity}{{5}{10}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Recovery against expected signal-to-noise ratio}}{10}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Open TESS Signals and a Forward Test}{10}{}\protected@file@percent }
-\citation{r21}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-I}}A Star-aware 95\% Check}{10}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces The global and the star-aware 95\% check on test stars ($\alpha $ = 0.05; conformal sets only, without the disagreement rule). Coverage is the share of planets (P) and of false signals (F) with the right answer in their set; ``Person'' is the number sent to a person, global $\rightarrow $ star-aware}}{10}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-J}}Our Detector Against BLS}{11}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Our whitened matched filter (MES) against BLS on TESS test stars. ``FA at 7.1'': share of inverted light curves (no real dip) whose top peak passes the usual 7.1 cut. ``Cut'': threshold giving a 10\% false-alarm rate on the inverted curves. ``Found'': injected planets recovered at that cut; ``Only'': found by this detector and not the other}}{11}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Left: share of injected planets recovered against expected signal-to-noise ratio, for BLS and the whitened matched filter at the same 10\% false-alarm rate. Right: share of inverted light curves (no real dip) whose top peak passes the usual 7.1 cut.}}{11}{}\protected@file@percent }
+\newlabel{fig:wmf}{{5}{11}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Injection-recovery Test}{11}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Recovery against expected signal-to-noise ratio}}{11}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Open TESS Signals and a Forward Test}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}The Tool}{12}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Discussion and Limits}{12}{}\protected@file@percent }
 \citation{r22}
+\citation{r23}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Left: share of injected planets recovered by the search (blue, with logistic fit) and recovered and called candidate (green, binned) against expected signal-to-noise ratio. Right: each injected planet by period and size.}}{13}{}\protected@file@percent }
+\newlabel{fig:sensitivity}{{6}{13}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces End-to-end run of the released tool on 48 unseen test stars}}{13}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Combined score against estimated planet size for the open TESS signals, coloured by verdict. 636 signals without a usable size estimate are not shown.}}{13}{}\protected@file@percent }
+\newlabel{fig:open_signals}{{7}{13}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {X}Conclusions}{13}{}\protected@file@percent }
 \citation{r16}
 \citation{r19}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Combined score against estimated planet size for the open TESS signals, coloured by verdict. 636 signals without a usable size estimate are not shown.}}{11}{}\protected@file@percent }
-\newlabel{fig:open_signals}{{6}{11}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VIII}The Tool}{11}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {IX}Discussion and Limits}{11}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {X}Conclusions}{11}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces End-to-end run of the released tool on 48 unseen test stars}}{12}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {XI}Software and Data Availability}{12}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Further Tables}{12}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces Ablations on Kepler test (PR-AUC; CNN 3 seeds, full model 5; GB 5 seeds)}}{12}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Expected calibration error (15 equal-width bins) of single models: raw, after temperature scaling and after isotonic calibration. ``Kepler model'' means the Kepler model used unchanged}}{12}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Reliability of the combined score on the test stars: the share of signals that are planets in each of 10 equal-width score bins, against the mean score in the bin. The dashed line is perfect calibration. With these bins the calibration error is 0.009 on Kepler and 0.040 on TESS.}}{12}{}\protected@file@percent }
-\newlabel{fig:reliability}{{7}{12}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Which Gaia inputs the TESS gradient-boosting model relies on.}}{12}{}\protected@file@percent }
-\newlabel{fig:gaia_importance}{{8}{12}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Dip timing on \mbox  {Kepler-90} from the timing check.}}{12}{}\protected@file@percent }
-\newlabel{fig:kepler90_timing}{{9}{12}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Software and Data Availability}{14}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Further Tables}{14}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XII}{\ignorespaces Ablations on Kepler test (PR-AUC; CNN 3 seeds, full model 5; GB 5 seeds)}}{14}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XIII}{\ignorespaces Expected calibration error (15 equal-width bins) of single models: raw, after temperature scaling and after isotonic calibration. ``Kepler model'' means the Kepler model used unchanged}}{14}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Reliability of the combined score on the test stars: the share of signals that are planets in each of 10 equal-width score bins, against the mean score in the bin. The dashed line is perfect calibration. With these bins the calibration error is 0.009 on Kepler and 0.040 on TESS.}}{14}{}\protected@file@percent }
+\newlabel{fig:reliability}{{8}{14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Which Gaia inputs the TESS gradient-boosting model relies on.}}{14}{}\protected@file@percent }
+\newlabel{fig:gaia_importance}{{9}{14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Dip timing on \mbox  {Kepler-90} from the timing check.}}{14}{}\protected@file@percent }
+\newlabel{fig:kepler90_timing}{{10}{14}{}{}{}}
 \bibcite{r1}{1}
 \bibcite{r2}{2}
 \bibcite{r3}{3}
@@ -138,5 +153,6 @@
 \bibcite{r20}{20}
 \bibcite{r21}{21}
 \bibcite{r22}{22}
-\@writefile{toc}{\contentsline {section}{References}{13}{}\protected@file@percent }
-\gdef \@abspage@last{13}
+\bibcite{r23}{23}
+\@writefile{toc}{\contentsline {section}{References}{15}{}\protected@file@percent }
+\gdef \@abspage@last{15}
