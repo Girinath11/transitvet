@@ -1,0 +1,83 @@
+{
+ "shipped": {
+  "test_prauc": 0.9496185837855377,
+  "test_prauc_ci": [
+   0.9332409586903957,
+   0.9635558939716274
+  ],
+  "single": {
+   "gb": 0.9468101833097984,
+   "mamba": 0.8614186479063591,
+   "tf": 0.8441861711052792
+  },
+  "weights": [
+   0.994,
+   0.008,
+   0.17
+  ],
+  "pair_acc": 0.9361111111111111,
+  "binary_twin_rejected": 0.5166666666666667,
+  "planet_kept_planet_hosts": 0.8472222222222222,
+  "planet_kept_FA_hosts": 0.5472222222222223,
+  "host_bias_auc": 0.7353703703703705,
+  "n_twin_pairs": 720,
+  "n_twin_stars": 120,
+  "rejected_V": 0.49166666666666664,
+  "rejected_secondary": 0.6416666666666667,
+  "rejected_oddeven": 0.4166666666666667
+ },
+ "control (real-only fine-tune)": {
+  "test_prauc": 0.9485641598101013,
+  "test_prauc_ci": [
+   0.9294038314793928,
+   0.9634994082267782
+  ],
+  "single": {
+   "gb": 0.9480807513973665,
+   "mamba": 0.8613236128013065,
+   "tf": 0.8457947347305792
+  },
+  "weights": [
+   1.013,
+   -0.082,
+   0.314
+  ],
+  "pair_acc": 0.9347222222222222,
+  "binary_twin_rejected": 0.5,
+  "planet_kept_planet_hosts": 0.8472222222222222,
+  "planet_kept_FA_hosts": 0.5416666666666666,
+  "host_bias_auc": 0.7406867283950617,
+  "n_twin_pairs": 720,
+  "n_twin_stars": 120,
+  "rejected_V": 0.4791666666666667,
+  "rejected_secondary": 0.6041666666666666,
+  "rejected_oddeven": 0.4166666666666667
+ },
+ "star-blind (twins)": {
+  "test_prauc": 0.9378786530054,
+  "test_prauc_ci": [
+   0.9205817852942227,
+   0.9539944451747387
+  ],
+  "single": {
+   "gb": 0.9391952180885479,
+   "mamba": 0.8452613078564578,
+   "tf": 0.8382343309972213
+  },
+  "weights": [
+   1.071,
+   0.439,
+   -0.437
+  ],
+  "pair_acc": 0.9736111111111111,
+  "binary_twin_rejected": 0.925,
+  "planet_kept_planet_hosts": 0.9222222222222223,
+  "planet_kept_FA_hosts": 0.9,
+  "host_bias_auc": 0.621304012345679,
+  "n_twin_pairs": 720,
+  "n_twin_stars": 120,
+  "rejected_V": 0.9083333333333333,
+  "rejected_secondary": 0.975,
+  "rejected_oddeven": 0.8916666666666667
+ }
+}

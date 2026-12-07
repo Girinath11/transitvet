@@ -765,6 +765,9 @@ class Scorer:
             for kind in self.net_kinds:
                 raw[kind] = np.mean([torch.sigmoid(n(g, l)).numpy() for n in self.nets[(mission, kind)]], 0)
         out = {k: self.cal[f'{mission}_{k}'].predict(v) for k, v in raw.items()}
+        sb = self.star_blind(X, g, l, mission)
+        if sb is not None:
+            out['_star_blind'] = sb
         if mission in self.comb:      # combined score: logistic regression on the three models' log-odds
             z = np.column_stack([np.log(np.clip(raw[k], 1e-4, 1 - 1e-4) / (1 - np.clip(raw[k], 1e-4, 1 - 1e-4))) for k in self.combine_kinds])
             out['combined'] = self.comb[mission].predict_proba(z)[:, 1]
@@ -772,6 +775,31 @@ class Scorer:
                 out['_conformal_p'] = self.conf[mission]['combiner'].predict_proba(z)[:, 1]
         return out
 
+
+    def star_blind(self, X, g, l, mission):
+        """Second opinion from the star-blind model set (models/starblind; TESS only): the same three models and combiner,
+        retrained with counterfactual twins (the same star with a planet-shaped or a binary-shaped dip of the same period
+        and depth) so the score follows the dip rather than the host star. Display only; never changes the verdict."""
+        d = os.path.join(self.model_dir, 'starblind')
+        if not os.path.exists(os.path.join(d, f'{mission}_gb.joblib')):
+            return None
+        if not hasattr(self, '_sb'):
+            self._sb = {}
+        if mission not in self._sb:
+            import joblib
+            nets = {}
+            for kind in ('mamba', 'tf'):
+                nets[kind] = []
+                for sd in self.torch.load(os.path.join(d, f'{mission}_{kind}.pt'), map_location='cpu'):
+                    n = self.NET_CLASSES[kind](self.M); n.load_state_dict(sd); n.eval(); nets[kind].append(n)
+            self._sb[mission] = dict(gb=joblib.load(os.path.join(d, f'{mission}_gb.joblib')), nets=nets,
+                                     comb=joblib.load(os.path.join(d, 'combiner.joblib'))[mission])
+        m = self._sb[mission]; torch = self.torch
+        lg = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))
+        with torch.no_grad():
+            z = [lg(np.mean([q.predict_proba(X)[:, 1] for q in m['gb']], 0))] + \
+                [lg(np.mean([torch.sigmoid(n(g, l)).numpy() for n in m['nets'][k]], 0)) for k in ('mamba', 'tf')]
+        return m['comb'].predict_proba(np.column_stack(z))[:, 1]
 
     def explain(self, recs, mission):
         """What drove each score, for the live view (display only, never changes a result).
@@ -1039,6 +1067,8 @@ def run(segs, meta, scorer, progress=print, stage=None):
             r['triage'] = triage(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], CONFORMAL_ALPHA)
             r['triage_star'] = triage_star(float(probs['_conformal_p'][i]), scorer.conf[meta['mission']], star.get('star_teff'), CONFORMAL_ALPHA)
         r.update(s); r['scores'] = p; r['main_model'] = main; r['mission_'] = meta['mission']
+        if '_star_blind' in probs:
+            r['star_blind'] = float(probs['_star_blind'][i])
         if expl[i]:
             r['explain'] = expl[i]
         r['verdict'] = verdict(p[main], [p[k] for k in p if k != main])
@@ -1090,6 +1120,7 @@ def summary_table(result):
                      'p_gradient_boosting': round(r['scores']['gb'], 3), 'p_mamba': round(r['scores'].get('mamba', np.nan), 3), 'p_transformer': round(r['scores']['tf'], 3),
                      'p_combined': round(r['scores'].get('combined', np.nan), 3),
                      'trust_check_95': (r.get('triage') or {}).get('call', ''),
+                     'star_blind_score': r.get('star_blind', float('nan')),
                      'star_aware_check_95': ((r.get('triage_star') or {}).get('call', '') + (f" ({r['triage_star']['group']} star)" if r.get('triage_star') else '')),
                      'period_days': round(r['period'], 5), 't0': round(r['t0'], 5), 'duration_hours': round(24 * r['duration'], 2),
                      'depth_ppm': round(r['depth_ppm'], 1), 'bls_snr': round(r['bls_snr'], 1),

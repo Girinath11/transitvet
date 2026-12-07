@@ -1,0 +1,35 @@
+{
+ "n": 146,
+ "stars": 74,
+ "found": 67,
+ "shipped": {
+  "kept_all": 0.4925373134328358,
+  "kept_planet_hosts": 0.6333333333333333,
+  "kept_FA_hosts": 0.3783783783783784,
+  "host_auc": 0.7243243243243244,
+  "n_planet_hosts": 30,
+  "n_FA_hosts": 37
+ },
+ "control": {
+  "kept_all": 0.5223880597014925,
+  "kept_planet_hosts": 0.7,
+  "kept_FA_hosts": 0.3783783783783784,
+  "host_auc": 0.7216216216216216,
+  "n_planet_hosts": 30,
+  "n_FA_hosts": 37
+ },
+ "star-blind": {
+  "kept_all": 0.582089552238806,
+  "kept_planet_hosts": 0.6,
+  "kept_FA_hosts": 0.5675675675675675,
+  "host_auc": 0.5963963963963963,
+  "n_planet_hosts": 30,
+  "n_FA_hosts": 37
+ },
+ "only_star_blind": 10,
+ "only_shipped": 4,
+ "diff_kept_ci": [
+  -0.014705882352941128,
+  0.2
+ ]
+}

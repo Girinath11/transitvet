@@ -1,0 +1,29 @@
+{
+ "shipped": {
+  "val_prauc": 0.9654774279235343,
+  "test_prauc": 0.9468101833097984,
+  "pair_acc": 0.9319444444444445,
+  "host_auc": 0.73875,
+  "planet_twin_kept_on_planet_hosts": 0.8361111111111111,
+  "planet_twin_kept_on_FA_hosts": 0.5,
+  "eb_twin_rejected": 0.5083333333333333
+ },
+ "lam0.0": {
+  "val_prauc": 0.9641840414623639,
+  "test_prauc": 0.9480807513973665,
+  "pair_acc": 0.9194444444444444,
+  "host_auc": 0.7418904320987655,
+  "planet_twin_kept_on_planet_hosts": 0.825,
+  "planet_twin_kept_on_FA_hosts": 0.49722222222222223,
+  "eb_twin_rejected": 0.5013888888888889
+ },
+ "lam0.5": {
+  "val_prauc": 0.9515220683973156,
+  "test_prauc": 0.9391952180885479,
+  "pair_acc": 0.9763888888888889,
+  "host_auc": 0.6432793209876543,
+  "planet_twin_kept_on_planet_hosts": 0.925,
+  "planet_twin_kept_on_FA_hosts": 0.8944444444444445,
+  "eb_twin_rejected": 0.9416666666666667
+ }
+}

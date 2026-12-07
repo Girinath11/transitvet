@@ -59,3 +59,14 @@ def test_pixel_warning_rule():
     assert not P.pixel_warning(dict(mission_='tess', px_sigma=lim[0] + 1, px_offset_arcsec=lim[1] - 5))
     assert not P.pixel_warning(dict(mission_='tess', px_sigma=float('nan'), px_offset_arcsec=99.0))
     assert not P.pixel_warning(dict(mission_='kepler', px_sigma=40.0, px_offset_arcsec=99.0))   # not validated on Kepler
+
+
+def test_star_blind_second_opinion():
+    import numpy as np, torch
+    sc = P.Scorer()
+    X = np.zeros((2, len(sc.feats_for('tess')))); X[:] = np.nan
+    from transitvet import tv_models as M
+    g = torch.zeros(2, 2001); l = torch.zeros(2, 201)
+    p = sc.star_blind(X, g, l, 'tess')
+    assert p is not None and p.shape == (2,) and np.all((p >= 0) & (p <= 1))
+    assert sc.star_blind(X, g, l, 'kepler') is None          # trained for TESS only
