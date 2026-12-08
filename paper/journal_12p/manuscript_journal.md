@@ -1,6 +1,6 @@
 ---
-title: "When Can a Transit Vetter Be Trusted? Conformal Uncertainty, Star-Blind Training and Whitened Matched Filtering for Kepler and TESS"
-short: "When Can a Transit Vetter Be Trusted?"
+title: "Detection and Classification of Exoplanet Transit Signals in Kepler and TESS Light Curves Using Signal Processing and Machine Learning"
+short: "Detection and Classification of Exoplanet Transit Signals"
 author:
   - "Girinath A, Sachin Sarlin K R S, Akilan S, Misham Samuel Daystar, and R. A. Rakhi"
   - "Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India [CHECK affiliation wording and emails]"
