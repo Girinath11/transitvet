@@ -8,7 +8,7 @@ import os, re
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-s = open(os.path.join(HERE, '..', 'journal', 'manuscript.md'), encoding='utf-8').read()
+s = open(os.environ.get('TV_MANUSCRIPT', os.path.join(HERE, '..', 'journal', 'manuscript.md')), encoding='utf-8').read()   # TV_MANUSCRIPT: e.g. the 12-page version
 ieee_src = open(os.path.join(HERE, '..', 'ieee', 'ieee.md'), encoding='utf-8').read()
 
 ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
@@ -60,7 +60,7 @@ body = s[s.index('# 1 Introduction'):s.index('# Acknowledgements')]
 ack = s[s.index('# Acknowledgements') + 18:s.index('# Software')].strip()
 software = s[s.index('# Software') + 10:s.index('# Data availability')].strip()
 data_av = s[s.index('# Data availability') + 19:s.index('# References')].strip()
-appendix = s[s.index('# Appendix A'):]
+appendix = s[s.index('# Appendix A'):] if '# Appendix A' in s else ''
 
 # section numbers -> Roman (and subsection letters)
 sec_map = {}
@@ -176,6 +176,6 @@ def fold(m):
 src = re.sub(r'(^- .*:)((?:\n  - .*)+)', fold, src, flags=re.M)
 src = re.sub(r'(\w) & (\w)', r'\1 and \2', src)
 src = re.sub(r'(\w)-([a-z])', lambda m: m.group(0), src)
-open(os.path.join(HERE, 'ieee_journal.md'), 'w', encoding='utf-8').write(src)
+open(os.environ.get('TV_SRC_OUT', os.path.join(HERE, 'ieee_journal.md')), 'w', encoding='utf-8').write(src)
 left = re.findall(r"[A-Z][\w'\-]+(?: et al\.)? (?:19|20)\d\d\b", src) + re.findall(r'Table [0-9]A?\d?\b(?! [IVX])', src)
 print('refs used', len(order), 'uncited', missing, '| leftover author-year or arabic table refs:', left[:10])
