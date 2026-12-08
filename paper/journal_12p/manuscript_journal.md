@@ -3,7 +3,7 @@ title: "Detection and Classification of Exoplanet Transit Signals in Kepler and 
 short: "Detection and Classification of Exoplanet Transit Signals"
 author:
   - "Girinath A, Sachin Sarlin K R S, Akilan S, Misham Samuel Daystar, and R. A. Rakhi"
-  - "Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India [CHECK affiliation wording and emails]"
+  - "Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India"
 date: "Manuscript draft, 8 December 2026"
 ---
 
