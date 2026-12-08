@@ -23,7 +23,7 @@ The work makes the following contributions.
 - **A detection-theoretic search** (autoregressive whitening, matched filter, CFAR) compared with BLS at equal false-alarm rate (Sections III-I and V-J).
 - **Released software and a forward test** on 4,408 unresolved TESS objects of interest (TOIs) (Sections VII and VIII).
 
-Throughout, a positive output is a planet candidate and not a discovery. Because conformal methods have already been used for transit detection (ExoVeil) [9], we do not claim priority for that idea.
+To the best of our knowledge, same-star twin pairs trained with a pairwise margin loss, and an index that measures host-star bias, have not been used for transit vetting before. Throughout, a positive output is a planet candidate and not a discovery. Because conformal methods have already been used for transit detection (ExoVeil) [9], we do not claim priority for that idea.
 
 # Related Work
 

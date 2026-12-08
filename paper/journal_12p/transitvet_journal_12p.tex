@@ -61,7 +61,7 @@ The work makes the following contributions.
 \item \textbf{A detection-theoretic search} (autoregressive whitening, matched filter, CFAR) compared with BLS at equal false-alarm rate (Sections~III-I and V-J).
 \item \textbf{Released software and a forward test} on 4,408 unresolved TESS objects of interest (TOIs) (Sections~VII and VIII).
 \end{itemize}
-Throughout, a positive output is a planet candidate and not a discovery. Because conformal methods have already been used for transit detection (ExoVeil) \cite{r9}, we do not claim priority for that idea.
+To the best of our knowledge, same-star twin pairs trained with a pairwise margin loss, and an index that measures host-star bias, have not been used for transit vetting before. Throughout, a positive output is a planet candidate and not a discovery. Because conformal methods have already been used for transit detection (ExoVeil) \cite{r9}, we do not claim priority for that idea.
 
 \section{Related Work}
 \textbf{Learned vetters.} Folded global and local views fed to a convolutional network began with Shallue and Vanderburg \cite{r3} and were then applied to K2 \cite{r10} and to TESS \cite{r4} \cite{r5}. ExoMiner \cite{r7} gives a network the same diagnostic tests a human expert reads; its successor ExoMiner++ \cite{r8} covers TESS \mbox{2-minute} data and serves as our external reference. Attention-based vetting has been tried \cite{r6}, whereas we found no published use of \mbox{Mamba-2} \cite{r11} on folded transit views.

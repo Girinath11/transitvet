@@ -80,7 +80,7 @@ A planet that passes in front of its star blocks a small part of the starlight. 
 
 From a signal-processing point of view, vetting is detection and classification of a short, shallow, periodic dip in a noisy, gappy time series with slow trends and other periodic signals. AstroNet \cite{r3} showed that a one-dimensional convolutional network on phase-folded light curves separates Kepler planet candidates from false positives well. Two practical questions still get less attention in the papers we read. First, how much do the reported numbers depend on how the data are split? Second, how should a tool show its uncertainty, when a confident wrong answer wastes telescope time?
 
-To answer these questions, this project makes the following contributions:
+The building blocks used here (box least squares, gradient boosting, a patch Transformer and \mbox{Mamba-2}) are established methods; our contribution lies in how they are joined and tested:
 
 \begin{itemize}
 \item We reproduce AstroNet on Kepler DR24 with its original split by signal and with a stricter split by star.
