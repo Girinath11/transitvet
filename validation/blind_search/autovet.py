@@ -18,9 +18,13 @@ for r in rows:
     out = subprocess.run(['timeout', '1500', 'python3', '-I', 'indep.py', tic, str(c['period']), str(c['t0']), str(c['duration']), json.dumps(known)],
                          capture_output=True, text=True, env=env).stdout
     res = [json.loads(l) for l in out.splitlines() if l.startswith('{')]
+    if not res:
+        print(key, 'no data (download failed?), will retry', flush=True); continue
     by = {x['author']: x for x in res}
     sp = by.get('SPOC') or (res[0] if res else None)
     ok = bool(sp) and sp['snr'] >= 7 and sum(1 for x in res if x is not sp and x['snr'] >= 5 and abs(x['mean_depth'] - sp['mean_depth']) < 0.5 * sp['mean_depth']) >= 1
+    q = by.get('QLP')   # QLP is the only product made by a separate pipeline: when it has data, it must agree
+    if ok and q and len(q['events']) >= 2: ok = q['snr'] >= 5 and abs(q['mean_depth'] - sp['mean_depth']) < 0.5 * sp['mean_depth']
     done[key] = dict(tic=tic, period=r['period_days'], depth=r['depth_ppm'], p=r['p_combined'], products={x['author']: [x['mean_depth'], x['err'], x['snr'], len(x['events'])] for x in res}, passes=ok)
     print(key, 'PASS' if ok else 'fail', done[key]['products'], flush=True)
     json.dump(done, open('vetted.json', 'w'), indent=1)

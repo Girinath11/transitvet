@@ -1,7 +1,7 @@
 import numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 plt.rcParams.update({'font.size': 8.5, 'axes.spines.top': False, 'axes.spines.right': False})
-C = [('354944123_18.908', 'TOI-4342, P = 18.908 d', 9, 0.5), ('164767175_5.839', 'HIP 8152, P = 5.839 d', 12, 0.75),
-     ('164767175_40.753', 'HIP 8152, P = 40.753 d', 10, 0.75), ('468979441_1.953', 'TOI-5493, P = 1.953 d (weak)', 6, 0.4)]
+C = [('354944123_18.908', 'TOI-4342, P = 18.908 d', 9, 0.5), ('124573851_9.529', 'TOI-669, P = 9.529 d', 9, 0.6),
+     ('164767175_5.839', 'HIP 8152, P = 5.839 d', 12, 0.75), ('164767175_40.753', 'HIP 8152, P = 40.753 d', 10, 0.75)]
 fig, ax = plt.subplots(2, 2, figsize=(5.6, 4.6)); ax = ax.ravel()
 for a, (k, lab, win, bw) in zip(ax, C):
     lo = 0

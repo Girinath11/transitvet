@@ -22,7 +22,7 @@ The building blocks used here (box least squares, gradient boosting, a patch Tra
 - We test the whole pipeline with synthetic planets, measuring both what the search finds and what the classifier then calls it.
 - We train star-blind models with counterfactual twins (the same star with a planet-shaped or binary-shaped dip) and measure host-star bias directly.
 - We build a star-aware 95% check and our own whitened matched-filter detector.
-- We release an open web dashboard and scores for 4,408 open TESS signals, and run a blind search of planet-host stars that gives four new candidates.
+- We release an open web dashboard and scores for 4,408 open TESS signals, and run a blind search of planet-host stars that gives six new candidates.
 
 All positive outputs are planet candidates, not confirmed planets.
 
@@ -30,7 +30,7 @@ All positive outputs are planet candidates, not confirmed planets.
 
 Shallue and Vanderburg [3] fed global (whole orbit) and local (around the dip) views to a convolutional network on Kepler DR24 (accuracy 0.960); Yu et al. [4] and Tey et al. [5] moved it to TESS (PR-AUC 0.965 on full-frame images). ExoMiner [6] added the diagnostics a human vetter uses and validated 301 Kepler planets. ExoMiner++ [7] extends this to TESS 2-minute data and publishes scores for all TESS signals; it is our main external comparison.
 
-Transformers have also been applied to vetting [8]. Mamba-2 [9] is a newer state-space model whose cost grows only linearly with sequence length. In the vetting papers we read, we did not find it applied to folded light curves. Conformal prediction [10], [11] gives prediction sets with a coverage guarantee that does not depend on the model. ExoVeil [12] used it to rank transit detections; we use its class-conditional form to give a separate guarantee for planets and for false signals. Unlike most vetting papers, we also inject planets through the full pipeline, since a found planet that is then called a false alarm is still lost.
+Transformers have also been applied to vetting [8]. Mamba-2 [9] is a newer state-space model whose cost grows only linearly with sequence length. In the vetting papers we read, we did not find it applied to folded light curves. Conformal prediction [10], [11] gives prediction sets with a coverage guarantee that does not depend on the model. ExoVeil [12] used it to rank transit detections; we use its class-conditional form to give a separate guarantee for planets and for false signals. We also inject planets through the full pipeline, since a found planet later called a false alarm is still lost.
 
 # System Methodology and Workflow
 
@@ -219,7 +219,7 @@ The call on a recovered planet depends strongly on the host star. On 7 stars who
 
 ## A Star-Aware 95% Check
 
-One pair of cut-offs promises 95% only on average over stars, so before seeing test stars we fixed three host groups by TIC temperature (cool below 5,500 K, mid, hot from 6,500 K) and computed the cut-offs of ({{conf}}) separately in each group. On test stars the global check kept only 88.6% of planets on hot TESS stars (5 of 44 dropped); the star-aware check raises every group to at least 94%. The cost is human review: with only 2 calibration planets on hot stars, a planet can never be ruled out there, so every hot-star signal goes to a person (TESS: 611 instead of 318 sent to a person). In a fresh injection test (48 planets found), the global check dropped 13 and the star-aware check 8, none on hot stars.
+One pair of cut-offs promises 95% only on average over stars, so before seeing test stars we fixed three host groups by TIC temperature (cool below 5,500 K, mid, hot from 6,500 K) and computed the cut-offs of ({{conf}}) separately in each group. On test stars the global check kept only 88.6% of planets on hot TESS stars (5 of 44 dropped); the star-aware check raises every group to at least 94%. The cost is human review: with only 2 calibration planets on hot stars, a planet can never be ruled out there, so every hot-star signal goes to a person (TESS: 611 instead of 318 sent to a person). In a fresh injection test the global check dropped 13 planets and the star-aware check 8.
 
 ## Star-Blind Training with Counterfactual Twins
 
@@ -227,7 +227,7 @@ The host effect above means the models partly judge the star, not the dip. We gi
 
 EQ|twin|\mathcal{L} = \mathcal{L}_{\mathrm{real}} + \lambda\,\mathcal{L}_{\mathrm{twin}} + \mu \max\!\left(0,\, m - (z^{+} - z^{-})\right)
 
-where $z^{\pm}$ are the twins' logits. We measure the host bias as $H$, the AUC with which an injected planet's score separates planet hosts from false-alarm hosts ($H = 0.5$: star-blind). Through the full tool on 74 test stars (67 recovered planets), planets kept on false-alarm hosts rose from 38% to 57% (planet hosts 63% to 60%) and $H$ fell from 0.72 to 0.60; a control fine-tuned without twins did not change. The cost is a TESS PR-AUC of 0.938 instead of 0.950, so the tool shows this star-blind score as a second opinion. Injection training is not new [20], [21]; same-star pairs, the pair loss and $H$ are our additions.
+where $z^{\pm}$ are the twins' logits. We measure the host bias as $H$, the AUC with which an injected planet's score separates planet hosts from false-alarm hosts ($H = 0.5$: star-blind). Through the full tool on 74 test stars, planets kept on false-alarm hosts rose from 38% to 57% (planet hosts 63% to 60%) and $H$ fell from 0.72 to 0.60; a control without twins did not change. The cost is a TESS PR-AUC of 0.938 instead of 0.950, so the tool shows this star-blind score as a second opinion. Injection training is not new [20], [21]; same-star pairs, the pair loss and $H$ are our additions.
 
 ## Our Detector: A Whitened Matched Filter
 
@@ -239,30 +239,32 @@ which is standard normal at a wrong period in white noise. On inverted light cur
 
 ## Model Set v5: Gaia DR3, Cross-Conformal Check and TLS
 
-The released tool now gives the TESS model Gaia DR3 inputs [22] (RUWE, image shape, binary flag): test PR-AUC 0.957 against 0.948 for gradient boosting (difference +0.009, 95% interval 0.002 to 0.016) and 0.961 combined, though the host-bias index of gradient boosting rises from 0.74 to 0.80. Over 20 random half splits the split check sent 67 to 542 test signals to a person; cross-conformal prediction [23] over 5 folds is steady (216 to 245). With only 5 hot-star validation planets, we cross-fitted the whole stack to score all 1,502 training and validation signals out of fold (47 hot-star planets) and calibrated the planet side per star group: test planets kept 98.3% (hot stars 93.2%, was 84.1%), false signals 95.9%, 262 sent to a person. Transit Least Squares [24] gave no clear gain over BLS (37 against 41 of 160 injected planets at a 10% false-alarm rate).
+The released TESS model uses Gaia DR3 inputs [22] (RUWE, image shape, binary flag): gradient boosting PR-AUC 0.957 against 0.948 (difference +0.009, interval 0.002 to 0.016), 0.961 combined, though its host-bias index rises from 0.74 to 0.80. Over 20 random half splits the split check sent 67 to 542 test signals to a person; cross-conformal prediction [23] over 5 folds is steady (216 to 245). With only 5 hot-star validation planets, we cross-fitted the whole stack to score all 1,502 training and validation signals out of fold (47 hot-star planets) and calibrated the planet side per star group: test planets kept 98.3% (hot stars 93.2%, was 84.1%), false signals 95.9%, 262 sent to a person. TLS [24] gave no gain over BLS (37 against 41 of 160 injected planets at 10% false alarms).
 
 ## Open Signals and a Blind Search for New Candidates
 
-We scored all 4,408 TESS signals still open on 1 November 2026; 1,304 are strong candidates, frozen on 17 November 2026 as a forward test. To look for unlisted planets, we also ran the tool on bright TESS stars (T below 11.5) that already have a known planet; in the first 143 stars, 345 signals match no known planet or TOI. A signal was kept only if the tool called it a candidate (or it looked clean by eye) and it appeared at a similar depth in two of three separate light-curve versions (SPOC, QLP [25], TESS-SPOC [26]). Four survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342, whose two known planets orbit in 5.54 and 10.69 days [27]; all nine transits from 2019 to 2025 show it, with no secondary eclipse. To the best of our knowledge none of the four has been reported; they are candidates needing follow-up.
+We scored all 4,408 TESS signals still open on 1 November 2026; 1,304 are strong candidates, frozen on 17 November 2026 as a forward test. To look for unlisted planets, we also ran the tool on bright TESS stars (T below 11.5) that already have a known planet; in the first 294 stars, 670 signals match no known planet or TOI. A signal was kept only if the tool called it a candidate (or it looked clean by eye) and it appeared at a similar depth in two of three separate light-curve versions (SPOC, QLP [25], TESS-SPOC [26]), always including QLP. Six survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342, whose two known planets orbit in 5.54 and 10.69 days [27]; all nine transits from 2019 to 2025 show it, with no secondary eclipse. A 9.529-day signal on TOI-669 is just as clear in all ten transits. To the best of our knowledge none of the six has been reported; they are candidates needing follow-up.
 
 TABLE|New Candidates from the Blind Search (Depth from SPOC Data)
 | Star | Period (d) | Depth (ppm) | SNR | Size (R⊕) | Grade |
 |---|---|---|---|---|---|
 | TOI-4342 | 18.908 | 1300 ± 90 | 14.4 | 2.3 | strong |
+| TOI-669 | 9.529 | 433 ± 44 | 9.8 | 2.3 | strong |
 | HIP 8152 | 5.839 | 190 ± 20 | 9.7 | 1.5 | moderate |
 | HIP 8152 | 40.753 | 540 ± 40 | 13.6 | 2.7 | moderate |
 | TOI-5493 | 1.953 | 184 ± 27 | 6.8 | 1.7 | weak |
+| KELT-11 | 51.05 or 357.4 | 218 ± 18 | 12.0 | 4.9 | weak |
 
 
 # Discussion
 
-Official labels used some of the same evidence as our context inputs, so part of the gain measures agreement with official vetting. The search needs three dips and periods above 0.6 days, and pixel checks cannot resolve neighbours within one TESS pixel (21 arcsec).
+Official labels share some evidence with our context inputs, so part of the gain measures agreement with official vetting. The search needs three dips and periods above 0.6 days, and pixel checks cannot resolve neighbours within one TESS pixel (21 arcsec).
 
 # Conclusion and Future Scope
 
-Under a strict protocol (split by star, choices on validation stars), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and flags signals it cannot place. Injections expose a host-star effect, which star-blind twin training cuts; a star-aware check repairs hot-star coverage; our matched filter equals BLS at equal false-alarm rate. A blind search of 143 planet hosts gave four new candidates, led by an 18.9-day signal on TOI-4342. Future work: follow-up of the new candidates, single-dip signals and a growing forward test. Code, dashboard and scores: github.com/Girinath11/transitvet, transitvet.streamlit.app.
+Under a strict protocol (split by star, choices on validation stars), TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A class-conditional conformal check holds 95% coverage for both classes and flags signals it cannot place. Injections expose a host-star effect, which star-blind twin training cuts; a star-aware check repairs hot-star coverage; our matched filter equals BLS at equal false-alarm rate. A blind search of 294 planet hosts gave six new candidates, led by signals at 18.9 days on TOI-4342 and 9.5 days on TOI-669. Next: follow-up of the candidates. Code, dashboard and scores: github.com/Girinath11/transitvet, transitvet.streamlit.app.
 
-ACK|We thank our guide, the Department of ECE, Karunya Institute of Technology and Sciences, and the ExoMiner++ team for publishing their scores. We use Kepler and TESS data from MAST (funded by the NASA Science Mission Directorate), the NASA Exoplanet Archive and ExoFOP (operated by Caltech under contract with NASA), and ESA Gaia data processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) was used to help write code and edit the text; the authors checked all code, numbers and text and take full responsibility for the content.
+ACK|We thank our guide, the Department of ECE, Karunya Institute of Technology and Sciences, and the ExoMiner++ team for publishing their scores. We use Kepler and TESS data from MAST (funded by the NASA Science Mission Directorate), the NASA Exoplanet Archive and ExoFOP (operated by Caltech under contract with NASA), and ESA Gaia data processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) helped write code and edit text; the authors checked all of it and take full responsibility.
 
 REF|W. J. Borucki et al., "Kepler planet-detection mission: introduction and first results," *Science*, vol. 327, no. 5968, pp. 977–980, 2010.
 REF|G. R. Ricker et al., "Transiting Exoplanet Survey Satellite," *J. Astron. Telesc. Instrum. Syst.*, vol. 1, no. 1, p. 014003, 2015.
