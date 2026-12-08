@@ -50,7 +50,7 @@ All 6,910 TOIs with SPOC 2-minute data, on 6,611 stars, were processed with no f
 
 The processing chain is drawn in Fig. 1.
 
-FIG|fig_pipeline.png|full|Processing chain. Three scorers are fused by logistic regression; the fused score drives the verdict, while a second, conformally calibrated fusion drives the reject option. Transit fit, timing check and detection chance are reported but never alter the score.
+FIG|fig_block_journal.png|full|Block diagram of the system. A: the detection front end turns the light curve $f(t)$ into candidate periodic signals $(P, t_0, D)$. B: three scorers read the folded views and features. C: their log-odds are fused into $p$, and a conformal layer decides keep, drop or defer. Transit fit, timing check and detection chance are reported to the user but never alter the score.
 
 - **Cleaning.** Only cadences with a zero quality flag are used, and TESS data are averaged into 30-minute bins so that both missions share one sampling rate.
 - **Detrending.** Before searching, stellar and instrumental trends are divided out by a robust biweight smoother with a 1-day window (wōtan) [18]; only positive excursions beyond 5 robust standard deviations are clipped, so transits survive. The folded views instead use AstroNet's piecewise spline, which keeps them identical to that model's inputs.

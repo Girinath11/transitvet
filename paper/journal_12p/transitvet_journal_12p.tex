@@ -112,9 +112,9 @@ The processing chain is drawn in Fig.~1.
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/fig_pipeline.png}
-\caption{Processing chain. Three scorers are fused by logistic regression; the fused score drives the verdict, while a second, conformally calibrated fusion drives the reject option. Transit fit, timing check and detection chance are reported but never alter the score.}
-\label{fig:pipeline}
+\includegraphics[width=0.95\textwidth]{figures/fig_block_journal.png}
+\caption{Block diagram of the system. A: the detection front end turns the light curve $f(t)$ into candidate periodic signals $(P, t_0, D)$. B: three scorers read the folded views and features. C: their log-odds are fused into $p$, and a conformal layer decides keep, drop or defer. Transit fit, timing check and detection chance are reported to the user but never alter the score.}
+\label{fig:block_journal}
 \end{figure*}
 \begin{itemize}
 \item \textbf{Cleaning.} Only cadences with a zero quality flag are used, and TESS data are averaged into \mbox{30-minute} bins so that both missions share one sampling rate.
