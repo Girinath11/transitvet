@@ -11,5 +11,5 @@ on 761 bright (Tmag < 11.5) TESS stars that host a confirmed or known planet (TO
    (K2 data for K2-266) are the eye checks.
 4. `vetted.json` holds every lead checked and the outcome.
 
-Results (first 311 stars): TOI-4342 18.908 d, TOI-669 9.529 d and WASP-166 40.53 or 81.05 d (strong; two WASP-166 dips were noted by Kostov et al. 2025), HIP 8152 5.839 d and 40.753 d (moderate), TOI-5493 1.953 d and KELT-11 51.05 or 357.4 d (weak).
+Results (first 317 stars): TOI-4342 18.908 d, TOI-669 9.529 d and WASP-166 40.53 or 81.05 d (strong; two WASP-166 dips were noted by Kostov et al. 2025), HIP 8152 5.839 d and 40.753 d (moderate), TOI-5493 1.953 d and KELT-11 51.05 or 357.4 d (weak).
 These are candidates, not planets. Submitting them to ExoFOP as CTOIs is the authors' decision.

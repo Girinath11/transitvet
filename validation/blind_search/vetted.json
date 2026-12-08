@@ -906,5 +906,32 @@
   },
   "passes": true,
   "note": "WASP-166 (TOI-576): 4 dips 2019-2026 ~460 ppm, P=40.53 or 81.05 d (all k even); 2 of these dips (S62, S89) noted as possible 2nd planet by Kostov et al. 2025 arXiv:2506.05631 without period"
+ },
+ "384888319_13.3637": {
+  "tic": "384888319",
+  "period": 13.36373,
+  "depth": 463.5,
+  "p": 0.969,
+  "products": {
+   "SPOC": [
+    472,
+    62,
+    7.6,
+    3
+   ],
+   "QLP": [
+    45,
+    61,
+    0.7,
+    3
+   ],
+   "TESS-SPOC": [
+    368,
+    65,
+    5.6,
+    3
+   ]
+  },
+  "passes": false
  }
 }
