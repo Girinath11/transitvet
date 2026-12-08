@@ -44,6 +44,7 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Tey', '2023'): from_conf('Tey'),
     ('TeyB', '2023'): 'E. Tey et al., "TESS discovery of twin planets near 2:1 resonance around early M dwarf TOI 4342," *Astron. J.*, vol. 165, no. 3, p. 93, 2023.',
     ('AkanaMurphy', '2023'): 'J. M. Akana Murphy et al., "The TESS-Keck Survey. XVI. Mass measurements for 12 planets in eight systems," *Astron. J.*, vol. 166, p. 153, 2023.',
+    ('Kostov', '2025'): 'V. B. Kostov et al., "The TESS Ten Thousand Catalog: 10,001 uniformly-vetted and -validated eclipsing binary stars detected in full-frame image data by machine learning and analyzed by citizen scientists," arXiv:2506.05631, 2025.',
     ('Parc', '2026'): 'L. Parc et al., "Densities of small planets around the M dwarfs TOI-4336 A and TOI-4342 with ESPRESSO," *Astron. Astrophys.*, accepted, arXiv:2601.22115, 2026.',
     ('Huang', '2020'): 'C. X. Huang et al., "Photometry of 10 million stars from the first two years of TESS full frame images: Part I," *Res. Notes AAS*, vol. 4, no. 11, p. 204, 2020.',
     ('Caldwell', '2020'): 'D. A. Caldwell et al., "TESS Science Processing Operations Center FFI target list products," *Res. Notes AAS*, vol. 4, no. 11, p. 201, 2020.',
