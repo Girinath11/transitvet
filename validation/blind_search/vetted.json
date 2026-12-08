@@ -1,0 +1,513 @@
+{
+ "354944123_18.9081": {
+  "tic": "354944123",
+  "period": 18.9081,
+  "depth": 1037.3,
+  "p": 0.983,
+  "products": {
+   "SPOC": [
+    1299,
+    90,
+    14.4,
+    8
+   ],
+   "QLP": [
+    991,
+    107,
+    9.3,
+    7
+   ],
+   "TESS-SPOC": [
+    981,
+    137,
+    7.2,
+    5
+   ]
+  },
+  "passes": true
+ },
+ "374180079_4.0660": {
+  "tic": "374180079",
+  "period": 4.066,
+  "passes": false,
+  "note": "absent in K2 data: blend"
+ },
+ "164767175_5.8393": {
+  "tic": "164767175",
+  "period": 5.83927,
+  "depth": 180.8,
+  "p": 0.988,
+  "products": {
+   "SPOC": [
+    190,
+    20,
+    9.7,
+    22
+   ],
+   "QLP": [
+    200,
+    27,
+    7.4,
+    14
+   ],
+   "TESS-SPOC": [
+    135,
+    35,
+    3.8,
+    7
+   ]
+  },
+  "passes": true
+ },
+ "164767175_40.7532": {
+  "tic": "164767175",
+  "period": 40.75317,
+  "depth": 549.1,
+  "p": 0.99,
+  "products": {
+   "SPOC": [
+    537,
+    39,
+    13.6,
+    3
+   ],
+   "QLP": [
+    534,
+    68,
+    7.9,
+    2
+   ],
+   "TESS-SPOC": [
+    216,
+    68,
+    3.2,
+    1
+   ]
+  },
+  "passes": true
+ },
+ "63898957_10.2143": {
+  "tic": "63898957",
+  "period": 10.2143,
+  "passes": true,
+  "note": "known: corrected period of TOI-261 c (catalogue 13.04)"
+ },
+ "229747848_347.2735": {
+  "tic": "229747848",
+  "period": 347.2735,
+  "passes": false,
+  "note": "products disagree"
+ },
+ "229747848_228.3674": {
+  "tic": "229747848",
+  "period": 228.3674,
+  "passes": false,
+  "note": "products disagree"
+ },
+ "234345288_79.3829": {
+  "tic": "234345288",
+  "period": 79.3829,
+  "passes": false,
+  "note": "products disagree"
+ },
+ "347332255_13.8360": {
+  "tic": "347332255",
+  "period": 13.836,
+  "passes": false,
+  "note": "HD 110067 resonant chain: known planet at wrong period"
+ },
+ "354944123_98.8313": {
+  "tic": "354944123",
+  "period": 98.8313,
+  "passes": false,
+  "note": "alias of 18.9 d events"
+ },
+ "354944123_79.7476": {
+  "tic": "354944123",
+  "period": 79.7476,
+  "passes": false,
+  "note": "alias / overlaps known"
+ },
+ "355867695_28.0944": {
+  "tic": "355867695",
+  "period": 28.0944,
+  "passes": false,
+  "note": "dips overlap known planet c transits"
+ },
+ "468979441_1.9526": {
+  "tic": "468979441",
+  "period": 1.95262,
+  "depth": 197.8,
+  "p": 0.883,
+  "products": {
+   "SPOC": [
+    184,
+    27,
+    6.8,
+    70
+   ],
+   "QLP": [
+    204,
+    31,
+    6.5,
+    76
+   ],
+   "TESS-SPOC": [
+    208,
+    27,
+    7.6,
+    69
+   ]
+  },
+  "passes": true,
+  "note": "weak: ~200 ppm, 6.5-7.6 sigma in each of 3 products"
+ },
+ "136916387_37.4694": {
+  "tic": "136916387",
+  "period": 37.46941,
+  "depth": 128.9,
+  "p": 0.738,
+  "products": {
+   "SPOC": [
+    117,
+    17,
+    6.8,
+    3
+   ],
+   "QLP": [
+    264,
+    57,
+    4.6,
+    2
+   ],
+   "TESS-SPOC": [
+    25,
+    28,
+    0.9,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "453211454_20.7538": {
+  "tic": "453211454",
+  "period": 20.75381,
+  "depth": 223.6,
+  "p": 0.75,
+  "products": {
+   "SPOC": [
+    217,
+    20,
+    10.6,
+    5
+   ],
+   "QLP": [
+    35,
+    23,
+    1.5,
+    6
+   ],
+   "TESS-SPOC": [
+    44,
+    23,
+    1.9,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "261257684_64.9798": {
+  "tic": "261257684",
+  "period": 64.9798,
+  "depth": 691.9,
+  "p": 0.968,
+  "products": {
+   "SPOC": [
+    684,
+    75,
+    9.1,
+    4
+   ],
+   "QLP": [
+    263,
+    99,
+    2.7,
+    3
+   ],
+   "TESS-SPOC": [
+    232,
+    102,
+    2.3,
+    3
+   ]
+  },
+  "passes": false
+ },
+ "356867115_199.8742": {
+  "tic": "356867115",
+  "period": 199.87423,
+  "depth": 1130.7,
+  "p": 0.955,
+  "products": {
+   "SPOC": [
+    1168,
+    71,
+    16.4,
+    3
+   ],
+   "QLP": [
+    71,
+    68,
+    1.1,
+    5
+   ],
+   "TESS-SPOC": [
+    347,
+    75,
+    4.6,
+    3
+   ]
+  },
+  "passes": false
+ },
+ "356867115_167.0338": {
+  "tic": "356867115",
+  "period": 167.03378,
+  "depth": 1398.2,
+  "p": 0.97,
+  "products": {
+   "SPOC": [
+    1351,
+    86,
+    15.7,
+    3
+   ],
+   "QLP": [
+    697,
+    112,
+    6.2,
+    3
+   ],
+   "TESS-SPOC": [
+    884,
+    112,
+    7.9,
+    2
+   ]
+  },
+  "passes": false,
+  "note": "TOI-1301: 6 long-period signals built from a few single dips; products disagree in size/sign; ExoMiner++ 0.00"
+ },
+ "356867115_245.8473": {
+  "tic": "356867115",
+  "period": 245.84728,
+  "depth": 1292.9,
+  "p": 0.902,
+  "products": {
+   "SPOC": [
+    996,
+    84,
+    11.9,
+    3
+   ],
+   "QLP": [
+    674,
+    129,
+    5.2,
+    3
+   ],
+   "TESS-SPOC": [
+    -736,
+    80,
+    -9.2,
+    3
+   ]
+  },
+  "passes": false,
+  "note": "TOI-1301: 6 long-period signals built from a few single dips; products disagree in size/sign; ExoMiner++ 0.00"
+ },
+ "307809773_44.0096": {
+  "tic": "307809773",
+  "period": 44.00958,
+  "depth": 263.9,
+  "p": 0.607,
+  "products": {
+   "SPOC": [
+    252,
+    27,
+    9.4,
+    4
+   ],
+   "QLP": [
+    77,
+    40,
+    1.9,
+    3
+   ],
+   "TESS-SPOC": [
+    2,
+    33,
+    0.1,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "431810418_17.7274": {
+  "tic": "431810418",
+  "period": 17.72735,
+  "depth": 412.6,
+  "p": 0.914,
+  "products": {
+   "SPOC": [
+    450,
+    47,
+    9.7,
+    4
+   ],
+   "QLP": [
+    352,
+    49,
+    7.2,
+    4
+   ],
+   "TESS-SPOC": [
+    333,
+    45,
+    7.4,
+    4
+   ]
+  },
+  "passes": false,
+  "note": "one dip fell on TOI-5968 b transit (pipeline missed b); after masking b only 4 sigma in QLP/TESS-SPOC"
+ },
+ "141186075_458.6475": {
+  "tic": "141186075",
+  "period": 458.64754,
+  "depth": 238.1,
+  "p": 0.952,
+  "products": {
+   "SPOC": [
+    201,
+    14,
+    14.3,
+    3
+   ],
+   "QLP": [
+    -21,
+    18,
+    -1.2,
+    3
+   ],
+   "TESS-SPOC": [
+    29,
+    38,
+    0.8,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "22221375_53.3672": {
+  "tic": "22221375",
+  "period": 53.36721,
+  "depth": 107.2,
+  "p": 0.854,
+  "products": {
+   "SPOC": [
+    89,
+    16,
+    5.7,
+    3
+   ],
+   "QLP": [
+    72,
+    22,
+    3.3,
+    2
+   ],
+   "TESS-SPOC": [
+    100,
+    36,
+    2.8,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "201248411_81.3194": {
+  "tic": "201248411",
+  "period": 81.31943,
+  "depth": 1153.4,
+  "p": 0.815,
+  "products": {
+   "SPOC": [
+    1151,
+    56,
+    20.6,
+    3
+   ],
+   "QLP": [
+    289,
+    58,
+    5.0,
+    2
+   ],
+   "TESS-SPOC": [
+    118,
+    71,
+    1.7,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "351601843_128.5692": {
+  "tic": "351601843",
+  "period": 128.56924,
+  "depth": 1087.9,
+  "p": 0.936,
+  "products": {
+   "SPOC": [
+    970,
+    107,
+    9.1,
+    3
+   ],
+   "QLP": [
+    -671,
+    357,
+    -1.9,
+    1
+   ],
+   "TESS-SPOC": [
+    188,
+    166,
+    1.1,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "422655579_74.4045": {
+  "tic": "422655579",
+  "period": 74.40448,
+  "depth": 477.2,
+  "p": 0.509,
+  "products": {
+   "SPOC": [
+    549,
+    65,
+    8.4,
+    2
+   ],
+   "QLP": [
+    109,
+    82,
+    1.3,
+    1
+   ]
+  },
+  "passes": false
+ }
+}

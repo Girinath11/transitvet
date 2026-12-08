@@ -42,6 +42,11 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('Salinas', '2023'): from_conf('Salinas'),
     ('Shallue', '2018'): from_conf('Shallue'),
     ('Tey', '2023'): from_conf('Tey'),
+    ('TeyB', '2023'): 'E. Tey et al., "TESS discovery of twin planets near 2:1 resonance around early M dwarf TOI 4342," *Astron. J.*, vol. 165, no. 3, p. 93, 2023.',
+    ('AkanaMurphy', '2023'): 'J. M. Akana Murphy et al., "The TESS-Keck Survey. XVI. Mass measurements for 12 planets in eight systems," *Astron. J.*, vol. 166, p. 153, 2023.',
+    ('Parc', '2026'): 'L. Parc et al., "Densities of small planets around the M dwarfs TOI-4336 A and TOI-4342 with ESPRESSO," *Astron. Astrophys.*, accepted, arXiv:2601.22115, 2026.',
+    ('Huang', '2020'): 'C. X. Huang et al., "Photometry of 10 million stars from the first two years of TESS full frame images: Part I," *Res. Notes AAS*, vol. 4, no. 11, p. 204, 2020.',
+    ('Caldwell', '2020'): 'D. A. Caldwell et al., "TESS Science Processing Operations Center FFI target list products," *Res. Notes AAS*, vol. 4, no. 11, p. 201, 2020.',
     ('Valizadegan', '2022'): from_conf('ExoMiner: A highly'),
     ('Valizadegan', '2025'): from_conf('ExoMiner++'),
     ('Vovk', '2005'): from_conf('Vovk'),
@@ -80,6 +85,7 @@ fig_map = {f: str(i + 1) for i, f in enumerate(fig_labels[:len(figs_in_order)])}
 
 
 def cites(t):
+    t = t.replace('Tey et al. 2023a', 'Tey et al. 2023').replace('Tey et al. (2023a)', 'Tey et al. (2023)').replace('Tey et al. 2023b', 'TeyB et al. 2023').replace('Akana Murphy et al. 2023', 'AkanaMurphy et al. 2023')
     t = re.sub(r'\(BLS; Kovács et al\. 2002\)', lambda m: f'(BLS) [{num(("Kovács", "2002"))}]', t)
     t = re.sub(r'\(TLS; Hippke & Heller 2019\)', lambda m: f'(TLS) [{num(("HippkeHeller", "2019"))}]', t)
     # parenthetical groups: (Shallue & Vanderburg 2018), (Yu et al. 2019; Tey et al. 2023), (Gaia Collaboration 2018)
