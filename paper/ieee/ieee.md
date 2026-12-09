@@ -243,7 +243,7 @@ The released TESS model uses Gaia DR3 inputs [22] (RUWE, image shape, binary fla
 
 ## Open Signals and a Blind Search for New Candidates
 
-Scores for all 4,408 TESS signals open on 1 November 2026 (1,304 strong candidates) were frozen on 17 November 2026 as a forward test. We also searched bright TESS stars (T below 11.5) that already host a planet; in 760 such stars, 1,722 signals match no known planet or TOI. Kept signals had to appear at a similar depth in SPOC and QLP [25] data (TESS-SPOC [26] as a third check). Thirteen survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342 (planets at 5.54 and 10.69 days [27]) in all nine transits. TOI-669 (9.529 days) and TOI-257 (6.583 days) are nearly as clear. On WASP-166 two single dips were noted before [28]; four dips now give a period of 40.53 or 81.05 days. To our knowledge the rest are unreported.
+Scores for all 4,408 TESS signals open on 1 November 2026 (1,304 strong candidates) were frozen on 17 November 2026 as a forward test. We also searched bright TESS stars (T below 11.5) that already host a planet; in 760 such stars, 1,722 signals match no known planet or TOI. Kept signals had to appear at a similar depth in SPOC and QLP [25] data (TESS-SPOC [26] as a third check). Thirteen survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342 (planets at 5.54 and 10.69 days [27]) in all nine transits. TOI-669 (9.529 days) and TOI-257 (6.583 days) are nearly as clear. On WASP-166 two single dips were noted before [28]; four dips now give a period of 40.53 or 81.05 days. None is listed on ExoFOP (9 December 2026).
 
 TABLE|New Candidates from the Blind Search (Depth from SPOC Data)
 | Star | Period (d) | Depth (ppm) | SNR | Size (R⊕) | Grade |
