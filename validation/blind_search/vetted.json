@@ -1422,5 +1422,425 @@
    ]
   },
   "passes": false
+ },
+ "201793781_98.8446": {
+  "tic": "201793781",
+  "period": 98.84464,
+  "depth": 255.2,
+  "p": 0.839,
+  "products": {
+   "SPOC": [
+    229,
+    25,
+    9.1,
+    3
+   ],
+   "QLP": [
+    152,
+    37,
+    4.2,
+    2
+   ],
+   "TESS-SPOC": [
+    93,
+    35,
+    2.7,
+    1
+   ]
+  },
+  "passes": false
+ },
+ "240968774_3.1541": {
+  "tic": "240968774",
+  "period": 3.15413,
+  "depth": 517.0,
+  "p": 0.956,
+  "products": {
+   "SPOC": [
+    580,
+    64,
+    9.1,
+    24
+   ],
+   "QLP": [
+    537,
+    91,
+    5.9,
+    14
+   ],
+   "TESS-SPOC": [
+    638,
+    87,
+    7.4,
+    13
+   ]
+  },
+  "passes": true,
+  "note": "TOI-1467 (M dwarf, R*=0.491, b 5.971 d, Mistry 2024 PASA 41, 30). MODERATE. 24 events, odd 567 / even 507, halves 478/595+-88, no dip at phase 1/3, 1/2, 2/3 (19, 16, 75 +-60 ppm), duration ~1 h fits star, ~1.3 Re. SPOC 9.1 sig, QLP 5.9, TESS-SPOC 7.4.",
+  "grade": "moderate"
+ },
+ "158002130_114.3514": {
+  "tic": "158002130",
+  "period": 114.35139,
+  "depth": 402.6,
+  "p": 0.899,
+  "products": {
+   "SPOC": [
+    358,
+    51,
+    7.0,
+    4
+   ],
+   "QLP": [
+    -56,
+    81,
+    -0.7,
+    2
+   ],
+   "TESS-SPOC": [
+    -155,
+    54,
+    -2.9,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "154089169_111.5987": {
+  "tic": "154089169",
+  "period": 111.59873,
+  "depth": 528.5,
+  "p": 0.9,
+  "products": {
+   "SPOC": [
+    563,
+    60,
+    9.4,
+    4
+   ],
+   "QLP": [
+    183,
+    72,
+    2.5,
+    4
+   ],
+   "TESS-SPOC": [
+    237,
+    61,
+    3.9,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "62483237_118.3099": {
+  "tic": "62483237",
+  "period": 118.30986,
+  "depth": 867.5,
+  "p": 0.986,
+  "products": {
+   "SPOC": [
+    698,
+    63,
+    11.1,
+    3
+   ],
+   "QLP": [
+    371,
+    59,
+    6.2,
+    2
+   ],
+   "TESS-SPOC": [
+    -101,
+    103,
+    -1.0,
+    1
+   ]
+  },
+  "passes": false,
+  "note": "TOI-139. Passed 3-product test but rejected by hand: only 3 dips (2023-2025), TESS-SPOC sees none, a 374+-72 ppm dip also at phase 2/3 and the star shows many irregular signals (known b at 11.07 d not even recovered): noise/systematics."
+ },
+ "188646744_18.2925": {
+  "tic": "188646744",
+  "period": 18.29253,
+  "depth": 89.5,
+  "p": 0.706,
+  "products": {
+   "SPOC": [
+    80,
+    8,
+    10.1,
+    7
+   ],
+   "QLP": [
+    41,
+    8,
+    5.0,
+    11
+   ],
+   "TESS-SPOC": [
+    24,
+    7,
+    3.5,
+    11
+   ]
+  },
+  "passes": true,
+  "grade": "weak",
+  "note": "TOI-5807 (F star 6816 K, R*1.65; b 14.242 d validated Collier 2026). WEAK. SPOC 80+-8 (10 sig), 6 of 7 events 90-140 ppm, odd 79 / even 102, halves 100/69+-14, no dip at phases 1/3, 1/2, 2/3; QLP 41+-8 (5 sig) and TESS-SPOC 24+-7 shallower. ~1.9 Re. Ratio to b 1.284."
+ },
+ "435339847_36.0738": {
+  "tic": "435339847",
+  "period": 36.07379,
+  "depth": 932.2,
+  "p": 0.971,
+  "products": {
+   "SPOC": [
+    674,
+    85,
+    7.9,
+    3
+   ],
+   "QLP": [
+    804,
+    118,
+    6.8,
+    3
+   ],
+   "TESS-SPOC": [
+    659,
+    86,
+    7.6,
+    3
+   ]
+  },
+  "passes": false,
+  "note": "K2-77. Passed 3-product test (3 TESS dips, ~1000 ppm, 8.4 h) but rejected: continuous 70.8 d K2 C4 EVEREST photometry (box error 35 ppm) shows no ~1000 ppm 8 h dip at any phase (only a partial edge feature at 2299.29 whose partner 36.07 d earlier is 81 ppm). Signal absent in K2 -> not on K2-77 (neighbour or systematics). Also 8.4 h too long for the K dwarf."
+ },
+ "435339847_12.7828": {
+  "tic": "435339847",
+  "period": 12.78278,
+  "depth": 899.3,
+  "p": 0.938,
+  "products": {
+   "SPOC": [
+    683,
+    96,
+    7.1,
+    6
+   ],
+   "QLP": [
+    -81,
+    135,
+    -0.6,
+    5
+   ],
+   "TESS-SPOC": [
+    278,
+    98,
+    2.8,
+    6
+   ]
+  },
+  "passes": false
+ },
+ "234994474_39.5027": {
+  "tic": "234994474",
+  "period": 39.50267,
+  "depth": 810.4,
+  "p": 0.817,
+  "products": {
+   "SPOC": [
+    1086,
+    75,
+    14.5,
+    3
+   ],
+   "QLP": [
+    -999,
+    178,
+    -5.6,
+    2
+   ]
+  },
+  "passes": false
+ },
+ "120255950_64.4507": {
+  "tic": "120255950",
+  "period": 64.45069,
+  "depth": 718.2,
+  "p": 0.891,
+  "products": {
+   "SPOC": [
+    752,
+    108,
+    6.9,
+    3
+   ],
+   "QLP": [
+    723,
+    107,
+    6.8,
+    4
+   ],
+   "TESS-SPOC": [
+    580,
+    89,
+    6.5,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "159873822_50.9176": {
+  "tic": "159873822",
+  "period": 50.91764,
+  "depth": 1818.4,
+  "p": 0.919,
+  "products": {
+   "SPOC": [
+    1254,
+    81,
+    15.5,
+    3
+   ],
+   "QLP": [
+    -163,
+    130,
+    -1.3,
+    2
+   ],
+   "TESS-SPOC": [
+    80,
+    93,
+    0.9,
+    2
+   ]
+  },
+  "passes": false
+ },
+ "262746281_27.4524": {
+  "tic": "262746281",
+  "period": 27.45239,
+  "depth": 334.9,
+  "p": 0.951,
+  "products": {
+   "SPOC": [
+    314,
+    40,
+    7.9,
+    4
+   ],
+   "QLP": [
+    243,
+    52,
+    4.7,
+    4
+   ],
+   "TESS-SPOC": [
+    314,
+    39,
+    8.1,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "408469564_12.9947": {
+  "tic": "408469564",
+  "period": 12.99471,
+  "depth": 140.4,
+  "p": 0.861,
+  "products": {
+   "SPOC": [
+    105,
+    19,
+    5.4,
+    7
+   ],
+   "QLP": [
+    82,
+    21,
+    3.9,
+    7
+   ],
+   "TESS-SPOC": [
+    74,
+    19,
+    3.8,
+    7
+   ]
+  },
+  "passes": false
+ },
+ "461239485_1.1992": {
+  "tic": "461239485",
+  "period": 1.19918,
+  "depth": 1922.6,
+  "p": 0.88,
+  "products": {
+   "SPOC": [
+    1988,
+    163,
+    12.2,
+    9
+   ]
+  },
+  "passes": false
+ },
+ "456945304_24.2213": {
+  "tic": "456945304",
+  "period": 24.22128,
+  "depth": 1174.1,
+  "p": 0.885,
+  "products": {
+   "SPOC": [
+    1059,
+    75,
+    14.1,
+    4
+   ],
+   "QLP": [
+    182,
+    90,
+    2.0,
+    4
+   ],
+   "TESS-SPOC": [
+    -1803,
+    83,
+    -21.8,
+    4
+   ]
+  },
+  "passes": false
+ },
+ "9989136_15.8013": {
+  "tic": "9989136",
+  "period": 15.80129,
+  "depth": 572.5,
+  "p": 0.932,
+  "products": {
+   "SPOC": [
+    648,
+    47,
+    13.8,
+    4
+   ],
+   "QLP": [
+    111,
+    45,
+    2.5,
+    3
+   ],
+   "TESS-SPOC": [
+    53,
+    34,
+    1.5,
+    4
+   ]
+  },
+  "passes": false
  }
 }
