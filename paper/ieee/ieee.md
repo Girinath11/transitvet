@@ -22,7 +22,7 @@ The building blocks used here (box least squares, gradient boosting, a patch Tra
 - We test the whole pipeline with synthetic planets, measuring both what the search finds and what the classifier then calls it.
 - We train star-blind models with counterfactual twins (the same star with a planet-shaped or binary-shaped dip) and measure host-star bias directly.
 - We build a star-aware 95% check and our own whitened matched-filter detector.
-- We release an open web dashboard and scores for 4,408 open TESS signals, and run a blind search of planet-host stars that gives nine new candidates.
+- We release an open web dashboard and scores for 4,408 open TESS signals, and run a blind search of planet-host stars that gives 13 new candidates.
 
 All positive outputs are planet candidates, not confirmed planets.
 
@@ -243,7 +243,7 @@ The released TESS model uses Gaia DR3 inputs [22] (RUWE, image shape, binary fla
 
 ## Open Signals and a Blind Search for New Candidates
 
-Scores for all 4,408 TESS signals open on 1 November 2026 (1,304 strong candidates) were frozen on 17 November 2026 as a forward test. We also searched bright TESS stars (T below 11.5) that already host a planet; in the first 467 stars, 1,056 signals match no known planet or TOI. Kept signals had to be called candidates (or look clean by eye) and appear at a similar depth in SPOC and QLP [25] data (TESS-SPOC [26] as a third check). Nine survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342 (planets at 5.54 and 10.69 days [27]) in all nine transits. A 9.529-day signal on TOI-669 is as clear in all ten transits, and a shallow 6.583-day one on TOI-257 [29] shows in 15 of 17. On WASP-166 two single dips were noted before [28]; four dips now give a period of 40.53 or 81.05 days. To our knowledge the rest are unreported.
+Scores for all 4,408 TESS signals open on 1 November 2026 (1,304 strong candidates) were frozen on 17 November 2026 as a forward test. We also searched bright TESS stars (T below 11.5) that already host a planet; in 760 such stars, 1,722 signals match no known planet or TOI. Kept signals had to appear at a similar depth in SPOC and QLP [25] data (TESS-SPOC [26] as a third check). Thirteen survive (Table VI). The best is an 18.908-day dip on the M dwarf TOI-4342 (planets at 5.54 and 10.69 days [27]) in all nine transits. TOI-669 (9.529 days) and TOI-257 (6.583 days) are nearly as clear. On WASP-166 two single dips were noted before [28]; four dips now give a period of 40.53 or 81.05 days. To our knowledge the rest are unreported.
 
 TABLE|New Candidates from the Blind Search (Depth from SPOC Data)
 | Star | Period (d) | Depth (ppm) | SNR | Size (R⊕) | Grade |
@@ -251,21 +251,25 @@ TABLE|New Candidates from the Blind Search (Depth from SPOC Data)
 | TOI-4342 | 18.908 | 1300 ± 90 | 14.4 | 2.3 | strong |
 | TOI-669 | 9.529 | 433 ± 44 | 9.8 | 2.3 | strong |
 | TOI-257 | 6.583 | 104 ± 8 | 13.3 | 2.1 | strong |
+| WASP-166 | 40.53 or 81.05 | 460 ± 29 | 16.0 | 3.4 | strong |
 | HIP 8152 | 5.839 | 190 ± 20 | 9.7 | 1.5 | moderate |
 | HIP 8152 | 40.753 | 540 ± 40 | 13.6 | 2.7 | moderate |
 | TOI-5997 | 14.216 | 342 ± 27 | 12.8 | 1.4 | moderate |
+| TOI-1467 | 3.154 | 580 ± 64 | 9.1 | 1.3 | moderate |
 | TOI-5493 | 1.953 | 184 ± 27 | 6.8 | 1.7 | weak |
 | KELT-11 | 51.05 or 357.4 | 218 ± 18 | 12.0 | 4.9 | weak |
-| WASP-166 | 40.53 or 81.05 | 460 ± 29 | 16.0 | 3.4 | strong |
+| TOI-5807 | 18.293 | 80 ± 8 | 10.1 | 1.6 | weak |
+| TOI-1824 | 32.237 | 219 ± 29 | 7.6 | 1.3 | weak |
+| Gliese 12 | 9.648 | 584 ± 76 | 7.7 | 0.7 | weak |
 
 
 # Discussion
 
-Official labels share some evidence with our context inputs, so part of the gain measures agreement with official vetting. The search needs three dips and periods over 0.6 d; pixel checks cannot split neighbours within 21 arcsec.
+Official labels share evidence with our context inputs, so part of the gain is agreement with vetters. The search needs three dips and periods over 0.6 d; pixel checks cannot split neighbours within 21 arcsec.
 
 # Conclusion and Future Scope
 
-Split by star, TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A conformal check holds 95% coverage per class and abstains when unsure. Twin training cuts a host-star effect, a star-aware check repairs hot-star coverage, and our matched filter equals BLS at equal false-alarm rate. A blind search of 467 planet hosts gave nine new candidates, led by TOI-4342 at 18.9 days; they need follow-up. Code, dashboard and scores: github.com/Girinath11/transitvet, transitvet.streamlit.app.
+Split by star, TransitVet reaches a PR-AUC of 0.963 on Kepler and 0.950 on TESS, within the uncertainty of ExoMiner++ on shared TESS signals. A conformal check holds 95% coverage per class and abstains when unsure. Twin training cuts a host-star effect, a star-aware check repairs hot-star coverage, and our matched filter equals BLS at equal false-alarm rate. A blind search of 760 planet hosts gave 13 new candidates, led by TOI-4342 at 18.9 days; they need follow-up. Code and scores: github.com/Girinath11/transitvet.
 
 ACK|We thank our guide, the Department of ECE, Karunya Institute of Technology and Sciences, and the ExoMiner++ team for publishing their scores. We use Kepler and TESS data from MAST (funded by NASA), the NASA Exoplanet Archive, ExoFOP, and ESA Gaia data processed by the Gaia DPAC. An AI assistant (Claude, Anthropic) helped write code and edit text; the authors checked all of it and take full responsibility.
 
@@ -297,4 +301,3 @@ REF|C. X. Huang et al., "Photometry of 10 million stars from the first two years
 REF|D. A. Caldwell et al., "TESS Science Processing Operations Center FFI target list products," *Res. Notes AAS*, vol. 4, no. 11, p. 201, 2020.
 REF|E. Tey et al., "TESS discovery of twin planets near 2:1 resonance around early M dwarf TOI 4342," *Astron. J.*, vol. 165, no. 3, p. 93, 2023.
 REF|V. B. Kostov et al., "The TESS Ten Thousand Catalog: 10,001 uniformly-vetted and -validated eclipsing binary stars detected in full-frame image data by machine learning and analyzed by citizen scientists," arXiv:2506.05631, 2025.
-REF|B. C. Addison et al., "TOI-257b (HD 19916b): A warm sub-Saturn orbiting an evolved F-type star," *Mon. Not. R. Astron. Soc.*, vol. 502, p. 3704, 2021.

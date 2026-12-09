@@ -46,6 +46,7 @@ REFS = {   # key: (first author surname, year) as cited in the manuscript
     ('AkanaMurphy', '2023'): 'J. M. Akana Murphy et al., "The TESS-Keck Survey. XVI. Mass measurements for 12 planets in eight systems," *Astron. J.*, vol. 166, p. 153, 2023.',
     ('Addison', '2021'): 'B. C. Addison et al., "TOI-257b (HD 19916b): A warm sub-Saturn orbiting an evolved F-type star," *Mon. Not. R. Astron. Soc.*, vol. 502, no. 3, p. 3704, 2021.',
     ('Collier', '2026'): 'M. Collier et al., "Assessing the impact of high-resolution imaging on statistical validation of TESS planet candidates," arXiv:2608.21560, 2026.',
+    ('Kuzuhara', '2024'): 'M. Kuzuhara et al., "Gliese 12 b: A temperate Earth-sized planet at 12 pc ideal for atmospheric transmission spectroscopy," *Astrophys. J. Lett.*, vol. 967, p. L21, 2024.',
     ('Kostov', '2025'): 'V. B. Kostov et al., "The TESS Ten Thousand Catalog: 10,001 uniformly-vetted and -validated eclipsing binary stars detected in full-frame image data by machine learning and analyzed by citizen scientists," arXiv:2506.05631, 2025.',
     ('Parc', '2026'): 'L. Parc et al., "Densities of small planets around the M dwarfs TOI-4336 A and TOI-4342 with ESPRESSO," *Astron. Astrophys.*, accepted, arXiv:2601.22115, 2026.',
     ('Huang', '2020'): 'C. X. Huang et al., "Photometry of 10 million stars from the first two years of TESS full frame images: Part I," *Res. Notes AAS*, vol. 4, no. 11, p. 204, 2020.',

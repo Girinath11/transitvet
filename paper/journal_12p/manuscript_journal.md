@@ -9,7 +9,7 @@ date: "Manuscript draft, 8 December 2026"
 
 # Abstract
 
-A high score from an automatic exoplanet vetter is only useful if one knows when to believe it. We study this question on Kepler DR24 and labelled TESS objects of interest with an open system that fuses three learned scorers (gradient-boosted trees, a masked-pretrained patch Transformer and a bidirectional Mamba-2 network), with every choice made on validation stars. The fused score attains a precision-recall AUC of 0.963 on Kepler and 0.961 on TESS. We then examine three sources of misplaced trust. First, uncertainty: a class-conditional conformal layer, made stable by cross-conformal calibration and temperature-aware by cross-fitting the whole stack, keeps 98.3 per cent of TESS test planets, 93.2 per cent on hot stars against 84.1 per cent for a pooled rule, and passes the rest to a human. Second, host-star shortcuts: synthetic planets injected end to end are judged by the star they sit on; training on counterfactual twin pairs, one star carrying either a planet-shaped or a binary-shaped dip, lowers a host-bias index from 0.72 to 0.60, at a measured cost in accuracy. Third, the detector: an autoregressive whitened matched filter with CFAR normalisation matches box least squares at a fixed false-alarm rate with a far more meaningful threshold. A blind search of 467 planet-host stars adds nine new transit candidates, the clearest at 18.9 d around TOI-4342 and 9.5 d around TOI-669; code and models are public.
+A high score from an automatic exoplanet vetter is only useful if one knows when to believe it. We study this question on Kepler DR24 and labelled TESS objects of interest with an open system that fuses three learned scorers (gradient-boosted trees, a masked-pretrained patch Transformer and a bidirectional Mamba-2 network), with every choice made on validation stars. The fused score attains a precision-recall AUC of 0.963 on Kepler and 0.961 on TESS. We then examine three sources of misplaced trust. First, uncertainty: a class-conditional conformal layer, made stable by cross-conformal calibration and temperature-aware by cross-fitting the whole stack, keeps 98.3 per cent of TESS test planets, 93.2 per cent on hot stars against 84.1 per cent for a pooled rule, and passes the rest to a human. Second, host-star shortcuts: synthetic planets injected end to end are judged by the star they sit on; training on counterfactual twin pairs, one star carrying either a planet-shaped or a binary-shaped dip, lowers a host-bias index from 0.72 to 0.60, at a measured cost in accuracy. Third, the detector: an autoregressive whitened matched filter with CFAR normalisation matches box least squares at a fixed false-alarm rate with a far more meaningful threshold. A blind search of 760 planet-host stars adds 13 new transit candidates, the clearest at 18.9 d around TOI-4342 and 9.5 d around TOI-669; code and models are public.
 
 **Keywords:** exoplanet vetting; uncertainty quantification; conformal prediction; matched filtering; shortcut learning; Kepler; TESS
 
@@ -28,7 +28,7 @@ The work makes the following contributions.
 3. **End-to-end injection and a host-bias measure.** Synthetic transits pass through search and vetting together; a rank statistic, the host-bias index, quantifies how much a call depends on the host (Sections 6 and 3.10).
 4. **Counterfactual twin training** that targets that dependence directly, with its accuracy trade-off mapped (Sections 3.10 and 5.11).
 5. **A detection-theoretic search** (autoregressive whitening, matched filter, CFAR) compared with BLS at equal false-alarm rate (Sections 3.9 and 5.10).
-6. **Released software, a forward test** on 4,408 unresolved TESS objects of interest (TOIs) **and a blind search** of planet-host stars that yields nine new candidates (Sections 7 and 8).
+6. **Released software, a forward test** on 4,408 unresolved TESS objects of interest (TOIs) **and a blind search** of planet-host stars that yields 13 new candidates (Sections 7 and 8).
 
 To the best of our knowledge, same-star twin pairs trained with a pairwise margin loss, and an index that measures host-star bias, have not been used for transit vetting before. Throughout, a positive output is a planet candidate and not a discovery. Because conformal methods have already been used for transit detection (ExoVeil; Priyanshu 2026), we do not claim priority for that idea.
 
@@ -426,42 +426,43 @@ All three models scored these planets low, and removing the Gaia inputs made the
 
 # 7 Open TESS signals, a forward test and a blind search
 
-Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score ≥ 0.5, three or more transits, conformal keep). ExoMiner++ also scores 2,502 of them; the two place 72 per cent on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives. The sample is still far too small to judge.
+Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score ≥ 0.5, three or more transits, conformal keep). ExoMiner++ also scores 2,502 of them; the two place 72 per cent on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives.
 
-We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet, where more transiting planets are likely. On the first 467 stars it found 1,873 signals; 1,056 matched no TOI or archived planet on the star by period (one third to three times) or by transit time, and 60 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP (Huang et al. 2020) and TESS-SPOC (Caldwell et al. 2020), with catalogued planets masked, and had to reach 7σ in SPOC and 5σ at a similar depth in QLP, the product made by a separate pipeline. Fifty failed, among them known planets found at a wrong period (LHS 1140, HD 110067), dips seen in one product only, the rotation period of AU Mic, and a K2-266 signal absent from K2 photometry. On TOI-261 the tool finds 10.21 d, in line with a later revision of the catalogued 13.04 d.
+We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet, where more transiting planets are likely. On 760 of 761 such stars (one could not be downloaded) it found 2,939 signals; 1,722 matched no TOI or archived planet on the star by period (one third to three times) or by transit time, and 87 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP (Huang et al. 2020) and TESS-SPOC (Caldwell et al. 2020), with catalogued planets masked, and had to reach 7σ in SPOC and 5σ at a similar depth in QLP, the product made by a separate pipeline. Seventy-three failed, among them known planets found at a wrong period (LHS 1140, HD 110067), dips seen in one product only, the rotation period of AU Mic, and a K2-266 signal absent from K2 photometry.
 
-**Table 12.** New signals passing every check (467 stars searched). Depths in ppm (1σ) measured separately in each product with known planets masked; σ is the SPOC SNR. TIC 354944123, 124573851, 200723869, 164767175, 39516274, 468979441, 55092869 and 408310006. *Period uncertain (see text).
+**Table 12.** New signals passing every check (760 stars searched). Depths in ppm (1σ) measured separately in each product with known planets masked; σ is the SPOC SNR. TIC 354944123, 124573851, 200723869, 408310006, 164767175, 39516274, 240968774, 468979441, 55092869, 188646744, 142387023 and 52005579. *Period uncertain (see text).
 
 | Star | P (d) | SPOC | QLP | TESS-SPOC | σ | Grade |
 |---|---|---|---|---|---|---|
 | TOI-4342 | 18.908 | 1300±90 | 990±110 | 980±140 | 14.4 | strong |
 | TOI-669 | 9.529 | 433±44 | 514±47 | 466±50 | 9.8 | strong |
 | TOI-257 | 6.583 | 104±8 | 120±12 | 97±11 | 13.3 | strong |
+| WASP-166 | 40.53* | 460±29 | 466±31 | 477±44 | 16.0 | strong |
 | HIP 8152 | 5.839 | 190±20 | 200±27 | 135±35 | 9.7 | moderate |
 | HIP 8152 | 40.753 | 540±40 | 530±70 | 220±70 | 13.6 | moderate |
 | TOI-5997 | 14.216 | 342±27 | 350±34 | 273±27 | 12.8 | moderate |
+| TOI-1467 | 3.154 | 580±64 | 537±91 | 638±87 | 9.1 | moderate |
 | TOI-5493 | 1.953 | 184±27 | 204±31 | 208±27 | 6.8 | weak |
 | KELT-11 | 51.05* | 218±18 | 174±29 | 245±50 | 12.0 | weak |
-| WASP-166 | 40.53* | 460±29 | 466±31 | 477±44 | 16.0 | strong |
+| TOI-5807 | 18.293 | 80±8 | 41±8 | 24±7 | 10.1 | weak |
+| TOI-1824 | 32.237 | 219±29 | 260±33 | 193±31 | 7.6 | weak |
+| Gliese 12 | 9.648 | 584±76 | 436±80 | 609±77 | 7.7 | weak |
 
 ![Four of the new signals in Table 12 folded at their periods, from SPOC (filled) and QLP (open) data separately, with catalogued planets masked.](../figures/fig_newcands_2x2.png){width=92%}
 
-The clearest new signal is on TOI-4342, an M dwarf with sub-Neptunes at 5.54 and 10.69 d (Tey et al. 2023b): all nine transits from 2019 to 2025 dip, with no dip at half or one third of the period and no secondary eclipse (Table 12, Figure 5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d (Parc et al. 2026). TOI-669, with a sub-Neptune at 3.95 d (Akana Murphy et al. 2023), shows 9.529 d dips in all ten transits, 11σ in QLP alone, odd and even alike. TOI-257, an evolved F star with a warm sub-Saturn at 18.39 d (Addison et al. 2021), shows a shallow 6.583 d dip in 15 of 17 transits and in all three products. TOI-5997 adds 14.216 d beside a planet validated at 5.66 d (Collier et al. 2026); its data halves differ at 2.6σ. Sizes are about 2.3 (TOI-4342), 2.3 (TOI-669), 2.1 (TOI-257), 1.5 and 2.7 (HIP 8152), 1.4 (TOI-5997) and 1.7 Earth radii (TOI-5493). KELT-11, an evolved noisy star, shows three dips, so 357.4 d is also possible. On WASP-166, two single dips were noted by Kostov et al. (2025); we find four, which fix the period at 40.53 or 81.05 d. None of the nine is in the TOI table or the NASA Exoplanet Archive (9 December 2026), and apart from the two WASP-166 dips, to the best of our knowledge none is published. They remain candidates: difference images could not localise them, so a nearby eclipsing binary is not excluded.
+The clearest new signal is on TOI-4342, an M dwarf with sub-Neptunes at 5.54 and 10.69 d (Tey et al. 2023b): all nine transits from 2019 to 2025 dip, with no dip at half or one third of the period and no secondary eclipse (Table 12, Figure 5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d (Parc et al. 2026). TOI-669, with a sub-Neptune at 3.95 d (Akana Murphy et al. 2023), shows 9.529 d dips in all ten transits, 11σ in QLP alone, odd and even alike. TOI-257, an evolved F star with a warm sub-Saturn at 18.39 d (Addison et al. 2021), shows a shallow 6.583 d dip in 15 of 17 transits and in all three products. TOI-5997 adds 14.216 d beside a validated 5.66 d planet; its data halves differ at 2.6σ. TOI-1467 adds a 1.3 Earth-radius signal at 3.154 d in 24 transits. On Gliese 12, host of a temperate Earth-sized planet at 12.76 d (Kuzuhara et al. 2024), a 9.648 d, 0.7 Earth-radius signal appears in all three products, though its data halves differ at 3σ. Other sizes are about 2.3 (TOI-4342, TOI-669), 2.1 (TOI-257), 1.5 and 2.7 (HIP 8152), 1.4 (TOI-5997, TOI-1824), 1.6 (TOI-5807) and 1.7 Earth radii (TOI-5493). KELT-11, an evolved noisy star, shows three dips, so 357.4 d is also possible. On WASP-166, two single dips were noted by Kostov et al. (2025); we find four, which fix the period at 40.53 or 81.05 d. None of the 13 is in the TOI table or the NASA Exoplanet Archive (9 December 2026), and apart from the two WASP-166 dips, to the best of our knowledge none is published. They remain candidates: difference images could not localise them, so a nearby eclipsing binary is not excluded.
 
-# 8 The tool
+# 8 Discussion and limits
 
-TransitVet is MIT-licensed. Its Streamlit dashboard turns a KIC or TIC number or an uploaded light curve into a plain-language report card per signal. Run from scratch on 48 unseen test stars, it made 35 firm calls on 43 labelled signals found, 32 of them right, and sent 8 to a person.
-
-# 9 Discussion and limits
-
-- **Labels share our checks.** Official dispositions used some of the same evidence as our context inputs, so part of their gain measures agreement with official vetting.
-- **TESS is small.** With 2,502 labelled signals, TESS intervals are wide, and newer architectures did not beat the CNN at this size.
+- **The tool.** The MIT-licensed dashboard turns a KIC or TIC number or a light curve into a plain report card; on 48 unseen test stars it made 35 firm calls, 32 right.
+- **Labels share our checks.** Official dispositions used some of our context evidence, so part of the gain is agreement with vetters.
+- **TESS is small.** With 2,502 labelled signals, TESS intervals are wide.
 - **Host-star effect.** H stays near 0.6; lowering it further costs accuracy (Section 5.12). Kepler has too few hot-star calibration planets for a star-aware check.
-- **Search limits.** Periods under 0.6 d and signals with fewer than three transits are out of reach, and below an expected signal-to-noise ratio near 10 BLS, TLS and the matched filter all lose most planets. The detector and TLS tests use only 19 and 34 stars.
+- **Search limits.** Periods under 0.6 d and signals with fewer than three transits are out of reach, and below an expected signal-to-noise ratio near 10 BLS, TLS and the matched filter all lose most planets.
 
-# 10 Conclusions
+# 9 Conclusions
 
-With stars kept apart across training, tuning and testing, our fused scorer reaches PR-AUC 0.963 on Kepler and 0.961 on TESS, statistically level with ExoMiner++ where the two overlap. A cross-fitted, temperature-grouped conformal layer keeps 98.3 per cent of TESS test planets, 93.2 per cent around hot stars, and abstains openly on the rest. End-to-end injections reveal that verdicts lean on the host star; counterfactual twin training reduces that lean at a measured cost. On the detection side, whitening plus matched filtering gives a threshold whose meaning holds from star to star, though neither it nor TLS outperforms BLS in sensitivity. Run blind on bright planet hosts, the same tool, with one extra cross-product test, yields nine new candidates, the clearest at 18.9 d around TOI-4342 and 9.5 d around TOI-669.
+With stars kept apart across training, tuning and testing, our fused scorer reaches PR-AUC 0.963 on Kepler and 0.961 on TESS, statistically level with ExoMiner++ where the two overlap. A cross-fitted, temperature-grouped conformal layer keeps 98.3 per cent of TESS test planets, 93.2 per cent around hot stars, and abstains openly on the rest. End-to-end injections reveal that verdicts lean on the host star; counterfactual twin training reduces that lean at a measured cost. Whitened matched filtering gives a threshold that means the same on every star, but no sensitivity gain over BLS. Run blind on bright planet hosts, the same tool, with one extra cross-product test, yields 13 new candidates, the clearest at 18.9 d around TOI-4342 and 9.5 d around TOI-669.
 
 # Acknowledgements
 
@@ -473,7 +474,7 @@ NumPy, SciPy, pandas, scikit-learn, PyTorch, Astropy, astroquery, lightkurve, w�
 
 # Data availability
 
-The code, trained models, validation scripts, the scores for the 4,408 open TESS signals and the weekly forward-test tally are available at https://github.com/Girinath11/transitvet. The web dashboard is at https://transitvet.streamlit.app and the project website at https://girinath11.github.io/transitvet. All input data are public at MAST and the NASA Exoplanet Archive.
+The code, trained models, validation scripts, the open-signal scores and the forward-test tally are available at https://github.com/Girinath11/transitvet. The web dashboard is at https://transitvet.streamlit.app. All input data are public at MAST and the NASA Exoplanet Archive.
 
 # References
 
@@ -484,7 +485,6 @@ The code, trained models, validation scripts, the scores for the 4,408 open TESS
 - Cabrera J., et al., 2014, ApJ, 781, 18
 - Carter J. A., Yee J. C., Eastman J., Gaudi B. S., Winn J. N., 2008, ApJ, 689, 499
 - Chaushev A., et al., 2019, MNRAS, 488, 5232
-- Collier M., et al., 2026, arXiv:2608.21560
 - Coughlin J. L., et al., 2016, ApJS, 224, 12
 - Dao T., Gu A., 2024, in Proc. 41st International Conference on Machine Learning, PMLR 235 (arXiv:2405.21060)
 - Dattilo A., et al., 2019, AJ, 157, 169
@@ -496,6 +496,7 @@ The code, trained models, validation scripts, the scores for the 4,408 open TESS
 - Huang C. X., et al., 2020, Research Notes of the AAS, 4, 204
 - Jenkins J. M., 2002, ApJ, 575, 493
 - Kostov V. B., et al., 2025, arXiv:2506.05631
+- Kuzuhara M., et al., 2024, ApJ, 967, L21
 - Kovács G., Zucker S., Mazeh T., 2002, A&A, 391, 369
 - Kreidberg L., 2015, PASP, 127, 1161
 - Lei J., G'Sell M., Rinaldo A., Tibshirani R. J., Wasserman L., 2018, J. Am. Stat. Assoc., 113, 1094
