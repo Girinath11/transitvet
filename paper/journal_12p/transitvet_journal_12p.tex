@@ -712,80 +712,80 @@ The verdict on a recovered injection depended heavily on which star carried it:
 All three models scored these planets low, and removing the Gaia inputs made the score lower, not higher; the cause is not established. A planet around such a star may be missed by the score even when the search finds it, which motivates Sections~III-J and V-I. The dashboard turns the recovery curve into each star's chance of catching planets of 1, 2 and 4 Earth radii, with this caveat.
 
 \section{Open TESS Signals, a Forward Test and a Blind Search}
-Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score $\geq$ 0.5, three or more transits, conformal keep). ExoMiner++ also scores 2,502 of them; the two place 72\% on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives.
+Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score $\geq$ 0.5, three or more transits, conformal keep). We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives.
 
-We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet, where more transiting planets are likely. On 760 of 761 such stars (one could not be downloaded) it found 2,939 signals; 1,722 matched no TOI or archived planet on the star by period (one third to three times) or by transit time, and 87 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP \cite{r27} and TESS-SPOC \cite{r28}, with catalogued planets masked, and had to reach 7$\sigma$ in SPOC and 5$\sigma$ at a similar depth in QLP, the product made by a separate pipeline. Seventy-three failed, among them known planets found at a wrong period (LHS 1140, HD 110067), dips seen in one product only, the rotation period of AU Mic, and a K2-266 signal absent from K2 photometry.
+We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet. On 760 of 761 such stars (one could not be downloaded) it found 2,939 signals; 1,722 matched no TOI or archived planet on the star by period or transit time, and 87 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP \cite{r27} and TESS-SPOC \cite{r28}, with catalogued planets masked, and had to reach 7$\sigma$ in SPOC and 5$\sigma$ at a similar depth in QLP, the product made by a separate pipeline. Seventy-three failed, mostly dips seen in one product only, known planets at a wrong period, or stellar rotation.
 
-\begin{table}[!htbp]
-\caption{New signals passing every check (760 stars searched). Depths in ppm (1$\sigma$) measured separately in each product with known planets masked; $\sigma$ is the SPOC SNR. TIC 354944123, 124573851, 200723869, 408310006, 164767175, 39516274, 240968774, 468979441, 55092869, 188646744, 142387023 and 52005579. *Period uncertain (see text)}
+\begin{table*}[tp]
+\caption{New signals passing every check (760 stars searched). Period P, mid-transit time T0 (BJD\_TDB $-$ 2457000), depth and duration T14 from a transit-model fit to SPOC two-minute data with known planets masked; brackets give the 1$\sigma$ error in the last digits. SNR is measured separately in SPOC/QLP/TESS-SPOC. *Period uncertain (see text)}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\sbox\tvtab{\begin{tabular}{lcccccl}
+\sbox\tvtab{\begin{tabular}{lcccccll}
 \hline
-\textbf{Star} & \textbf{P (d)} & \textbf{SPOC} & \textbf{QLP} & \textbf{TESS-SPOC} & \textbf{$\sigma$} & \textbf{Grade} \\
+\textbf{Star} & \textbf{TIC} & \textbf{P (d)} & \textbf{T0} & \textbf{Depth (ppm)} & \textbf{T14 (h)} & \textbf{SNR} & \textbf{Grade} \\
 \hline
-\mbox{TOI-4342} & 18.908 & 1300$\pm$90 & 990$\pm$110 & 980$\pm$140 & 14.4 & strong \\
-\mbox{TOI-669} & 9.529 & 433$\pm$44 & 514$\pm$47 & 466$\pm$50 & 9.8 & strong \\
-\mbox{TOI-257} & 6.583 & 104$\pm$8 & 120$\pm$12 & 97$\pm$11 & 13.3 & strong \\
-\mbox{WASP-166} & 40.53* & 460$\pm$29 & 466$\pm$31 & 477$\pm$44 & 16.0 & strong \\
-HIP 8152 & 5.839 & 190$\pm$20 & 200$\pm$27 & 135$\pm$35 & 9.7 & moderate \\
-HIP 8152 & 40.753 & 540$\pm$40 & 530$\pm$70 & 220$\pm$70 & 13.6 & moderate \\
-\mbox{TOI-5997} & 14.216 & 342$\pm$27 & 350$\pm$34 & 273$\pm$27 & 12.8 & moderate \\
-\mbox{TOI-1467} & 3.154 & 580$\pm$64 & 537$\pm$91 & 638$\pm$87 & 9.1 & moderate \\
-\mbox{TOI-5493} & 1.953 & 184$\pm$27 & 204$\pm$31 & 208$\pm$27 & 6.8 & weak \\
-\mbox{KELT-11} & 51.05* & 218$\pm$18 & 174$\pm$29 & 245$\pm$50 & 12.0 & weak \\
-\mbox{TOI-5807} & 18.293 & 80$\pm$8 & 41$\pm$8 & 24$\pm$7 & 10.1 & weak \\
-\mbox{TOI-1824} & 32.237 & 219$\pm$29 & 260$\pm$33 & 193$\pm$31 & 7.6 & weak \\
-Gliese 12 & 9.648 & 584$\pm$76 & 436$\pm$80 & 609$\pm$77 & 7.7 & weak \\
+\mbox{TOI-4342} & 354944123 & 18.908231(53) & 3131.4643(24) & 1045$\pm$207 & 2.44$\pm$0.18 & 14/9/7 & strong \\
+\mbox{TOI-669} & 124573851 & 9.529260(53) & 2275.2099(37) & 498$\pm$115 & 2.85$\pm$0.29 & 10/11/9 & strong \\
+\mbox{TOI-257} & 200723869 & 6.582683(24) & 2123.9002(40) & 109$\pm$22 & 4.18$\pm$0.19 & 14/10/9 & strong \\
+\mbox{WASP-166} & 408310006 & 40.52553(11)* & 2998.9283(24) & 510$\pm$62 & 5.74$\pm$0.14 & 16/15/11 & strong \\
+HIP 8152 & 164767175 & 5.839281(24) & 3956.5396(45) & 191$\pm$43 & 3.24$\pm$0.27 & 10/7/4 & moderate \\
+HIP 8152 & 164767175 & 40.75354(25) & 4275.9164(69) & 613$\pm$105 & 6.25$\pm$0.53 & 14/8/3 & moderate \\
+\mbox{TOI-5997} & 39516274 & 14.216047(46) & 2744.0662(24) & 328$\pm$49 & 3.07$\pm$0.13 & 13/10/10 & moderate \\
+\mbox{TOI-1467} & 240968774 & 3.1541305(64) & 2887.1635(16) & 587$\pm$140 & 1.17$\pm$0.09 & 9/6/7 & moderate \\
+\mbox{TOI-5493} & 468979441 & 1.952597(18) & 2557.5802(42) & 179$\pm$40 & 2.28$\pm$0.20 & 7/6/8 & weak \\
+\mbox{KELT-11} & 55092869 & 51.05043(41)* & 3728.4603(37) & 187$\pm$29 & 4.45$\pm$0.21 & 12/6/5 & weak \\
+\mbox{TOI-5807} & 188646744 & 18.29147(26) & 3364.7732(51) & 145$\pm$34 & 7.79$\pm$0.33 & 10/5/4 & weak \\
+\mbox{TOI-1824} & 142387023 & 32.23764(37) & 2612.5876(63) & 246$\pm$61 & 4.43$\pm$0.44 & 8/8/6 & weak \\
+Gliese 12 & 52005579 & 9.647842(41) & 2853.5724(26) & 570$\pm$131 & 1.18$\pm$0.15 & 8/6/8 & weak \\
 \hline
 \end{tabular}}
-\ifdim\wd\tvtab>\columnwidth\setlength{\tabcolsep}{2.5pt}\sbox\tvtab{\begin{tabular}{lcccccl}
+\ifdim\wd\tvtab>\textwidth\setlength{\tabcolsep}{2.5pt}\sbox\tvtab{\begin{tabular}{lcccccll}
 \hline
-\textbf{Star} & \textbf{P (d)} & \textbf{SPOC} & \textbf{QLP} & \textbf{TESS-SPOC} & \textbf{$\sigma$} & \textbf{Grade} \\
+\textbf{Star} & \textbf{TIC} & \textbf{P (d)} & \textbf{T0} & \textbf{Depth (ppm)} & \textbf{T14 (h)} & \textbf{SNR} & \textbf{Grade} \\
 \hline
-\mbox{TOI-4342} & 18.908 & 1300$\pm$90 & 990$\pm$110 & 980$\pm$140 & 14.4 & strong \\
-\mbox{TOI-669} & 9.529 & 433$\pm$44 & 514$\pm$47 & 466$\pm$50 & 9.8 & strong \\
-\mbox{TOI-257} & 6.583 & 104$\pm$8 & 120$\pm$12 & 97$\pm$11 & 13.3 & strong \\
-\mbox{WASP-166} & 40.53* & 460$\pm$29 & 466$\pm$31 & 477$\pm$44 & 16.0 & strong \\
-HIP 8152 & 5.839 & 190$\pm$20 & 200$\pm$27 & 135$\pm$35 & 9.7 & moderate \\
-HIP 8152 & 40.753 & 540$\pm$40 & 530$\pm$70 & 220$\pm$70 & 13.6 & moderate \\
-\mbox{TOI-5997} & 14.216 & 342$\pm$27 & 350$\pm$34 & 273$\pm$27 & 12.8 & moderate \\
-\mbox{TOI-1467} & 3.154 & 580$\pm$64 & 537$\pm$91 & 638$\pm$87 & 9.1 & moderate \\
-\mbox{TOI-5493} & 1.953 & 184$\pm$27 & 204$\pm$31 & 208$\pm$27 & 6.8 & weak \\
-\mbox{KELT-11} & 51.05* & 218$\pm$18 & 174$\pm$29 & 245$\pm$50 & 12.0 & weak \\
-\mbox{TOI-5807} & 18.293 & 80$\pm$8 & 41$\pm$8 & 24$\pm$7 & 10.1 & weak \\
-\mbox{TOI-1824} & 32.237 & 219$\pm$29 & 260$\pm$33 & 193$\pm$31 & 7.6 & weak \\
-Gliese 12 & 9.648 & 584$\pm$76 & 436$\pm$80 & 609$\pm$77 & 7.7 & weak \\
+\mbox{TOI-4342} & 354944123 & 18.908231(53) & 3131.4643(24) & 1045$\pm$207 & 2.44$\pm$0.18 & 14/9/7 & strong \\
+\mbox{TOI-669} & 124573851 & 9.529260(53) & 2275.2099(37) & 498$\pm$115 & 2.85$\pm$0.29 & 10/11/9 & strong \\
+\mbox{TOI-257} & 200723869 & 6.582683(24) & 2123.9002(40) & 109$\pm$22 & 4.18$\pm$0.19 & 14/10/9 & strong \\
+\mbox{WASP-166} & 408310006 & 40.52553(11)* & 2998.9283(24) & 510$\pm$62 & 5.74$\pm$0.14 & 16/15/11 & strong \\
+HIP 8152 & 164767175 & 5.839281(24) & 3956.5396(45) & 191$\pm$43 & 3.24$\pm$0.27 & 10/7/4 & moderate \\
+HIP 8152 & 164767175 & 40.75354(25) & 4275.9164(69) & 613$\pm$105 & 6.25$\pm$0.53 & 14/8/3 & moderate \\
+\mbox{TOI-5997} & 39516274 & 14.216047(46) & 2744.0662(24) & 328$\pm$49 & 3.07$\pm$0.13 & 13/10/10 & moderate \\
+\mbox{TOI-1467} & 240968774 & 3.1541305(64) & 2887.1635(16) & 587$\pm$140 & 1.17$\pm$0.09 & 9/6/7 & moderate \\
+\mbox{TOI-5493} & 468979441 & 1.952597(18) & 2557.5802(42) & 179$\pm$40 & 2.28$\pm$0.20 & 7/6/8 & weak \\
+\mbox{KELT-11} & 55092869 & 51.05043(41)* & 3728.4603(37) & 187$\pm$29 & 4.45$\pm$0.21 & 12/6/5 & weak \\
+\mbox{TOI-5807} & 188646744 & 18.29147(26) & 3364.7732(51) & 145$\pm$34 & 7.79$\pm$0.33 & 10/5/4 & weak \\
+\mbox{TOI-1824} & 142387023 & 32.23764(37) & 2612.5876(63) & 246$\pm$61 & 4.43$\pm$0.44 & 8/8/6 & weak \\
+Gliese 12 & 52005579 & 9.647842(41) & 2853.5724(26) & 570$\pm$131 & 1.18$\pm$0.15 & 8/6/8 & weak \\
 \hline
 \end{tabular}}\fi
-\ifdim\wd\tvtab>\columnwidth
-\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xcccccl}
+\ifdim\wd\tvtab>\textwidth
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xcccccll}
 \hline
-\textbf{Star} & \textbf{P (d)} & \textbf{SPOC} & \textbf{QLP} & \textbf{TESS-SPOC} & \textbf{$\sigma$} & \textbf{Grade} \\
+\textbf{Star} & \textbf{TIC} & \textbf{P (d)} & \textbf{T0} & \textbf{Depth (ppm)} & \textbf{T14 (h)} & \textbf{SNR} & \textbf{Grade} \\
 \hline
-\mbox{TOI-4342} & 18.908 & 1300$\pm$90 & 990$\pm$110 & 980$\pm$140 & 14.4 & strong \\
-\mbox{TOI-669} & 9.529 & 433$\pm$44 & 514$\pm$47 & 466$\pm$50 & 9.8 & strong \\
-\mbox{TOI-257} & 6.583 & 104$\pm$8 & 120$\pm$12 & 97$\pm$11 & 13.3 & strong \\
-\mbox{WASP-166} & 40.53* & 460$\pm$29 & 466$\pm$31 & 477$\pm$44 & 16.0 & strong \\
-HIP 8152 & 5.839 & 190$\pm$20 & 200$\pm$27 & 135$\pm$35 & 9.7 & moderate \\
-HIP 8152 & 40.753 & 540$\pm$40 & 530$\pm$70 & 220$\pm$70 & 13.6 & moderate \\
-\mbox{TOI-5997} & 14.216 & 342$\pm$27 & 350$\pm$34 & 273$\pm$27 & 12.8 & moderate \\
-\mbox{TOI-1467} & 3.154 & 580$\pm$64 & 537$\pm$91 & 638$\pm$87 & 9.1 & moderate \\
-\mbox{TOI-5493} & 1.953 & 184$\pm$27 & 204$\pm$31 & 208$\pm$27 & 6.8 & weak \\
-\mbox{KELT-11} & 51.05* & 218$\pm$18 & 174$\pm$29 & 245$\pm$50 & 12.0 & weak \\
-\mbox{TOI-5807} & 18.293 & 80$\pm$8 & 41$\pm$8 & 24$\pm$7 & 10.1 & weak \\
-\mbox{TOI-1824} & 32.237 & 219$\pm$29 & 260$\pm$33 & 193$\pm$31 & 7.6 & weak \\
-Gliese 12 & 9.648 & 584$\pm$76 & 436$\pm$80 & 609$\pm$77 & 7.7 & weak \\
+\mbox{TOI-4342} & 354944123 & 18.908231(53) & 3131.4643(24) & 1045$\pm$207 & 2.44$\pm$0.18 & 14/9/7 & strong \\
+\mbox{TOI-669} & 124573851 & 9.529260(53) & 2275.2099(37) & 498$\pm$115 & 2.85$\pm$0.29 & 10/11/9 & strong \\
+\mbox{TOI-257} & 200723869 & 6.582683(24) & 2123.9002(40) & 109$\pm$22 & 4.18$\pm$0.19 & 14/10/9 & strong \\
+\mbox{WASP-166} & 408310006 & 40.52553(11)* & 2998.9283(24) & 510$\pm$62 & 5.74$\pm$0.14 & 16/15/11 & strong \\
+HIP 8152 & 164767175 & 5.839281(24) & 3956.5396(45) & 191$\pm$43 & 3.24$\pm$0.27 & 10/7/4 & moderate \\
+HIP 8152 & 164767175 & 40.75354(25) & 4275.9164(69) & 613$\pm$105 & 6.25$\pm$0.53 & 14/8/3 & moderate \\
+\mbox{TOI-5997} & 39516274 & 14.216047(46) & 2744.0662(24) & 328$\pm$49 & 3.07$\pm$0.13 & 13/10/10 & moderate \\
+\mbox{TOI-1467} & 240968774 & 3.1541305(64) & 2887.1635(16) & 587$\pm$140 & 1.17$\pm$0.09 & 9/6/7 & moderate \\
+\mbox{TOI-5493} & 468979441 & 1.952597(18) & 2557.5802(42) & 179$\pm$40 & 2.28$\pm$0.20 & 7/6/8 & weak \\
+\mbox{KELT-11} & 55092869 & 51.05043(41)* & 3728.4603(37) & 187$\pm$29 & 4.45$\pm$0.21 & 12/6/5 & weak \\
+\mbox{TOI-5807} & 188646744 & 18.29147(26) & 3364.7732(51) & 145$\pm$34 & 7.79$\pm$0.33 & 10/5/4 & weak \\
+\mbox{TOI-1824} & 142387023 & 32.23764(37) & 2612.5876(63) & 246$\pm$61 & 4.43$\pm$0.44 & 8/8/6 & weak \\
+Gliese 12 & 52005579 & 9.647842(41) & 2853.5724(26) & 570$\pm$131 & 1.18$\pm$0.15 & 8/6/8 & weak \\
 \hline
 \end{tabularx}
 \else\usebox\tvtab\fi
-\end{table}
+\end{table*}
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_newcands_2x2.png}
 \caption{Four of the new signals in Table~IX folded at their periods, from SPOC (filled) and QLP (open) data separately, with catalogued planets masked.}
 \label{fig:newcands_2x2}
 \end{figure}
-The clearest new signal is on \mbox{TOI-4342}, an M dwarf with sub-Neptunes at 5.54 and 10.69 d \cite{r29}: all nine transits from 2019 to 2025 dip, with no dip at half or one third of the period and no secondary eclipse (Table~IX, Fig.~5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d \cite{r30}. \mbox{TOI-669}, with a sub-Neptune at 3.95 d \cite{r31}, shows 9.529 d dips in all ten transits, 11$\sigma$ in QLP alone, odd and even alike. \mbox{TOI-257}, an evolved F star with a warm sub-Saturn at 18.39 d \cite{r32}, shows a shallow 6.583 d dip in 15 of 17 transits and in all three products. \mbox{TOI-5997} adds 14.216 d beside a validated 5.66 d planet; its data halves differ at 2.6$\sigma$. \mbox{TOI-1467} adds a 1.3 Earth-radius signal at 3.154 d in 24 transits. On Gliese 12, host of a temperate Earth-sized planet at 12.76 d \cite{r33}, a 9.648 d, 0.7 Earth-radius signal appears in all three products, though its data halves differ at 3$\sigma$. Other sizes are about 2.3 (\mbox{TOI-4342}, \mbox{TOI-669}), 2.1 (\mbox{TOI-257}), 1.5 and 2.7 (HIP 8152), 1.4 (\mbox{TOI-5997}, \mbox{TOI-1824}), 1.6 (\mbox{TOI-5807}) and 1.7 Earth radii (\mbox{TOI-5493}). \mbox{KELT-11}, an evolved noisy star, shows three dips, so 357.4 d is also possible. On \mbox{WASP-166}, two single dips were noted by Kostov et al.\ \cite{r34}; we find four, which fix the period at 40.53 or 81.05 d. None of the 13 is in the TOI table, the ExoFOP community list or the NASA Exoplanet Archive (9 December 2026), and apart from the two \mbox{WASP-166} dips, to the best of our knowledge none is published. They remain candidates: difference images could not localise them, so a nearby eclipsing binary is not excluded.
+The clearest new signal is on \mbox{TOI-4342}, an M dwarf with sub-Neptunes at 5.54 and 10.69 d \cite{r29}: all nine transits dip, with no dip at half or one third of the period and no secondary eclipse (Table~IX, Fig.~5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d \cite{r30}. \mbox{TOI-669}, with a sub-Neptune at 3.95 d \cite{r31}, shows 9.529 d dips in all ten transits, 11$\sigma$ in QLP alone. \mbox{TOI-257}, an evolved F star with a warm sub-Saturn at 18.39 d \cite{r32}, shows a shallow 6.583 d dip in 15 of 17 transits. \mbox{TOI-5997} adds 14.216 d beside a validated 5.66 d planet; its data halves differ at 2.6$\sigma$. \mbox{TOI-1467} adds a 1.3 Earth-radius signal at 3.154 d in 24 transits. On Gliese 12, host of a temperate Earth-sized planet at 12.76 d \cite{r33}, a 9.648 d, 0.7 Earth-radius signal appears in all three products, though its data halves differ at 3$\sigma$. \mbox{KELT-11}, an evolved noisy star, shows three dips, so 357.4 d is also possible. On \mbox{WASP-166}, two single dips were noted by Kostov et al.\ \cite{r34}; we find four, which fix the period at 40.53 or 81.05 d. None of the 13 is in the TOI table, the ExoFOP community list or the NASA Exoplanet Archive (9 December 2026), and apart from the two \mbox{WASP-166} dips, to the best of our knowledge none is published. They remain candidates: difference images cannot exclude a nearby eclipsing binary.
 
 \section{Discussion and Limits}
 \begin{itemize}

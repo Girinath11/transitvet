@@ -426,31 +426,31 @@ All three models scored these planets low, and removing the Gaia inputs made the
 
 # 7 Open TESS signals, a forward test and a blind search
 
-Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score ≥ 0.5, three or more transits, conformal keep). ExoMiner++ also scores 2,502 of them; the two place 72 per cent on the same side of 0.5. We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives.
+Every TOI still unresolved on 1 November 2026 (4,408 in total) was scored; 1,304 meet all three conditions of a strong candidate (fused score ≥ 0.5, three or more transits, conformal keep). We froze these calls on 17 November 2026, and a weekly script compares them with NASA's latest TOI table. So far 10 have been resolved: of the 6 we scored at 0.5 or above, 5 became planets; all 4 scored below 0.5 became false positives.
 
-We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet, where more transiting planets are likely. On 760 of 761 such stars (one could not be downloaded) it found 2,939 signals; 1,722 matched no TOI or archived planet on the star by period (one third to three times) or by transit time, and 87 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP (Huang et al. 2020) and TESS-SPOC (Caldwell et al. 2020), with catalogued planets masked, and had to reach 7σ in SPOC and 5σ at a similar depth in QLP, the product made by a separate pipeline. Seventy-three failed, among them known planets found at a wrong period (LHS 1140, HD 110067), dips seen in one product only, the rotation period of AU Mic, and a K2-266 signal absent from K2 photometry.
+We also ran the unchanged pipeline on bright TESS stars (T < 11.5) that already host a planet. On 760 of 761 such stars (one could not be downloaded) it found 2,939 signals; 1,722 matched no TOI or archived planet on the star by period or transit time, and 87 passed the tool's own rules or a looser eye-check list. Each was then measured again in three separately processed light-curve products, SPOC two-minute data, QLP (Huang et al. 2020) and TESS-SPOC (Caldwell et al. 2020), with catalogued planets masked, and had to reach 7σ in SPOC and 5σ at a similar depth in QLP, the product made by a separate pipeline. Seventy-three failed, mostly dips seen in one product only, known planets at a wrong period, or stellar rotation.
 
-**Table 12.** New signals passing every check (760 stars searched). Depths in ppm (1σ) measured separately in each product with known planets masked; σ is the SPOC SNR. TIC 354944123, 124573851, 200723869, 408310006, 164767175, 39516274, 240968774, 468979441, 55092869, 188646744, 142387023 and 52005579. *Period uncertain (see text).
+**Table 12.** New signals passing every check (760 stars searched). Period P, mid-transit time T0 (BJD_TDB − 2457000), depth and duration T14 from a transit-model fit to SPOC two-minute data with known planets masked; brackets give the 1σ error in the last digits. SNR is measured separately in SPOC/QLP/TESS-SPOC. *Period uncertain (see text).
 
-| Star | P (d) | SPOC | QLP | TESS-SPOC | σ | Grade |
-|---|---|---|---|---|---|---|
-| TOI-4342 | 18.908 | 1300±90 | 990±110 | 980±140 | 14.4 | strong |
-| TOI-669 | 9.529 | 433±44 | 514±47 | 466±50 | 9.8 | strong |
-| TOI-257 | 6.583 | 104±8 | 120±12 | 97±11 | 13.3 | strong |
-| WASP-166 | 40.53* | 460±29 | 466±31 | 477±44 | 16.0 | strong |
-| HIP 8152 | 5.839 | 190±20 | 200±27 | 135±35 | 9.7 | moderate |
-| HIP 8152 | 40.753 | 540±40 | 530±70 | 220±70 | 13.6 | moderate |
-| TOI-5997 | 14.216 | 342±27 | 350±34 | 273±27 | 12.8 | moderate |
-| TOI-1467 | 3.154 | 580±64 | 537±91 | 638±87 | 9.1 | moderate |
-| TOI-5493 | 1.953 | 184±27 | 204±31 | 208±27 | 6.8 | weak |
-| KELT-11 | 51.05* | 218±18 | 174±29 | 245±50 | 12.0 | weak |
-| TOI-5807 | 18.293 | 80±8 | 41±8 | 24±7 | 10.1 | weak |
-| TOI-1824 | 32.237 | 219±29 | 260±33 | 193±31 | 7.6 | weak |
-| Gliese 12 | 9.648 | 584±76 | 436±80 | 609±77 | 7.7 | weak |
+| Star | TIC | P (d) | T0 | Depth (ppm) | T14 (h) | SNR | Grade |
+|---|---|---|---|---|---|---|---|
+| TOI-4342 | 354944123 | 18.908231(53) | 3131.4643(24) | 1045±207 | 2.44±0.18 | 14/9/7 | strong |
+| TOI-669 | 124573851 | 9.529260(53) | 2275.2099(37) | 498±115 | 2.85±0.29 | 10/11/9 | strong |
+| TOI-257 | 200723869 | 6.582683(24) | 2123.9002(40) | 109±22 | 4.18±0.19 | 14/10/9 | strong |
+| WASP-166 | 408310006 | 40.52553(11)* | 2998.9283(24) | 510±62 | 5.74±0.14 | 16/15/11 | strong |
+| HIP 8152 | 164767175 | 5.839281(24) | 3956.5396(45) | 191±43 | 3.24±0.27 | 10/7/4 | moderate |
+| HIP 8152 | 164767175 | 40.75354(25) | 4275.9164(69) | 613±105 | 6.25±0.53 | 14/8/3 | moderate |
+| TOI-5997 | 39516274 | 14.216047(46) | 2744.0662(24) | 328±49 | 3.07±0.13 | 13/10/10 | moderate |
+| TOI-1467 | 240968774 | 3.1541305(64) | 2887.1635(16) | 587±140 | 1.17±0.09 | 9/6/7 | moderate |
+| TOI-5493 | 468979441 | 1.952597(18) | 2557.5802(42) | 179±40 | 2.28±0.20 | 7/6/8 | weak |
+| KELT-11 | 55092869 | 51.05043(41)* | 3728.4603(37) | 187±29 | 4.45±0.21 | 12/6/5 | weak |
+| TOI-5807 | 188646744 | 18.29147(26) | 3364.7732(51) | 145±34 | 7.79±0.33 | 10/5/4 | weak |
+| TOI-1824 | 142387023 | 32.23764(37) | 2612.5876(63) | 246±61 | 4.43±0.44 | 8/8/6 | weak |
+| Gliese 12 | 52005579 | 9.647842(41) | 2853.5724(26) | 570±131 | 1.18±0.15 | 8/6/8 | weak |
 
 ![Four of the new signals in Table 12 folded at their periods, from SPOC (filled) and QLP (open) data separately, with catalogued planets masked.](../figures/fig_newcands_2x2.png){width=92%}
 
-The clearest new signal is on TOI-4342, an M dwarf with sub-Neptunes at 5.54 and 10.69 d (Tey et al. 2023b): all nine transits from 2019 to 2025 dip, with no dip at half or one third of the period and no secondary eclipse (Table 12, Figure 5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d (Parc et al. 2026). TOI-669, with a sub-Neptune at 3.95 d (Akana Murphy et al. 2023), shows 9.529 d dips in all ten transits, 11σ in QLP alone, odd and even alike. TOI-257, an evolved F star with a warm sub-Saturn at 18.39 d (Addison et al. 2021), shows a shallow 6.583 d dip in 15 of 17 transits and in all three products. TOI-5997 adds 14.216 d beside a validated 5.66 d planet; its data halves differ at 2.6σ. TOI-1467 adds a 1.3 Earth-radius signal at 3.154 d in 24 transits. On Gliese 12, host of a temperate Earth-sized planet at 12.76 d (Kuzuhara et al. 2024), a 9.648 d, 0.7 Earth-radius signal appears in all three products, though its data halves differ at 3σ. Other sizes are about 2.3 (TOI-4342, TOI-669), 2.1 (TOI-257), 1.5 and 2.7 (HIP 8152), 1.4 (TOI-5997, TOI-1824), 1.6 (TOI-5807) and 1.7 Earth radii (TOI-5493). KELT-11, an evolved noisy star, shows three dips, so 357.4 d is also possible. On WASP-166, two single dips were noted by Kostov et al. (2025); we find four, which fix the period at 40.53 or 81.05 d. None of the 13 is in the TOI table, the ExoFOP community list or the NASA Exoplanet Archive (9 December 2026), and apart from the two WASP-166 dips, to the best of our knowledge none is published. They remain candidates: difference images could not localise them, so a nearby eclipsing binary is not excluded.
+The clearest new signal is on TOI-4342, an M dwarf with sub-Neptunes at 5.54 and 10.69 d (Tey et al. 2023b): all nine transits dip, with no dip at half or one third of the period and no secondary eclipse (Table 12, Figure 5); a radial-velocity study of that star reports only a probably non-transiting candidate at 47.5 d (Parc et al. 2026). TOI-669, with a sub-Neptune at 3.95 d (Akana Murphy et al. 2023), shows 9.529 d dips in all ten transits, 11σ in QLP alone. TOI-257, an evolved F star with a warm sub-Saturn at 18.39 d (Addison et al. 2021), shows a shallow 6.583 d dip in 15 of 17 transits. TOI-5997 adds 14.216 d beside a validated 5.66 d planet; its data halves differ at 2.6σ. TOI-1467 adds a 1.3 Earth-radius signal at 3.154 d in 24 transits. On Gliese 12, host of a temperate Earth-sized planet at 12.76 d (Kuzuhara et al. 2024), a 9.648 d, 0.7 Earth-radius signal appears in all three products, though its data halves differ at 3σ. KELT-11, an evolved noisy star, shows three dips, so 357.4 d is also possible. On WASP-166, two single dips were noted by Kostov et al. (2025); we find four, which fix the period at 40.53 or 81.05 d. None of the 13 is in the TOI table, the ExoFOP community list or the NASA Exoplanet Archive (9 December 2026), and apart from the two WASP-166 dips, to the best of our knowledge none is published. They remain candidates: difference images cannot exclude a nearby eclipsing binary.
 
 # 8 Discussion and limits
 
