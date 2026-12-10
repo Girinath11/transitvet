@@ -279,7 +279,7 @@ def show_result(res, key):
 
 
 st.markdown(UI.HERO, unsafe_allow_html=True)
-tab1, tab4, tab2, tab3 = st.tabs(['One star', 'Open TESS candidates', 'Batch', 'About the models'])
+tab1, tab5, tab4, tab2, tab3 = st.tabs(['One star', 'New candidates we found', 'Open TESS candidates', 'Batch', 'About the models'])
 
 EXAMPLES = [('TIC 1333933', 'Known hot Jupiter (TOI-7719.01)', 'saved run, ~1 min walkthrough'),
             ('TIC 184952758', 'A dip that comes from a nearby star', 'saved run, ~1 min walkthrough'),
@@ -534,6 +534,47 @@ with tab2:
             st.caption(f"From latitude {SITE['lat']:.2f}, longitude {SITE['lon']:.2f} ({SITE.get('place') or 'your site'}), {SITE['aperture_cm']:.0f} cm telescope. Sorted by date; 'clear' dips first are the best targets.")
             st.dataframe(pl, hide_index=True, width='stretch')
         st.download_button('Download ranked table (CSV)', allt.to_csv(index=False), 'transitvet_batch.csv', on_click='ignore')
+
+with tab5:
+    _here5 = os.path.dirname(__file__)
+    _bs = os.path.join(_here5, 'validation', 'blind_search')
+    st.markdown('**13 new transit candidates found by TransitVet in a blind search of 760 bright TESS stars that already host a planet.** '
+                'Each repeating dip was found by this same pipeline, then measured again in three separately processed versions of the '
+                'TESS data (SPOC, QLP, TESS-SPOC) with the known planets masked, and fitted with a transit model. To the best of our '
+                'knowledge none is in the TOI list, the ExoFOP community list or the NASA Exoplanet Archive (checked 9 December 2026). '
+                'They are **candidates, not confirmed planets**: a nearby eclipsing binary star is not ruled out, and confirmation needs '
+                'telescope follow-up.')
+    try:
+        nc = pd.read_csv(os.path.join(_bs, 'TransitVet_CTOI_table.csv'), dtype={'TIC': str})
+    except OSError:
+        nc = None
+    if nc is not None:
+        k5 = st.columns(4)
+        k5[0].metric('Stars searched', '760'); k5[1].metric('New candidates', f'{len(nc)}')
+        k5[2].metric('Strong', f"{int((nc.Grade == 'strong').sum())}"); k5[3].metric('Smaller than 2 Earth sizes', f"{int((nc.Radius_Earth_approx.astype(float) < 2).sum())}")
+        g = st.selectbox('Show', ['All', 'strong', 'moderate', 'weak'], key='nc_grade')
+        v5 = nc if g == 'All' else nc[nc.Grade == g]
+        v5 = v5.assign(analyse='https://transitvet.streamlit.app/?star=TIC+' + v5.TIC)
+        st.dataframe(v5[['Star', 'analyse', 'Grade', 'Period_days', 'Period_err_days', 'Epoch_BJD_TDB', 'Depth_ppm', 'Depth_err_ppm',
+                         'Duration_hours', 'Radius_Earth_approx', 'Transits_fitted', 'Next_transits', 'Note']],
+                     hide_index=True, width='stretch', height=420,
+                     column_config={'analyse': st.column_config.LinkColumn('TIC (click to analyse live)', display_text=r'TIC\+(\d+)'),
+                                    'Period_days': st.column_config.NumberColumn('orbit (days)', format='%.6f'), 'Period_err_days': st.column_config.NumberColumn('± (days)', format='%.6f'),
+                                    'Epoch_BJD_TDB': st.column_config.NumberColumn('mid-transit (BJD)', format='%.4f'),
+                                    'Depth_ppm': 'depth (ppm)', 'Depth_err_ppm': '± (ppm)', 'Duration_hours': 'duration (h)',
+                                    'Radius_Earth_approx': 'size (Earth = 1)', 'Transits_fitted': 'transits', 'Next_transits': 'next predicted transits (UTC)'})
+        st.caption('Click a TIC number to run the full analysis on that star yourself (opens in a new tab); the new signal appears next to the '
+                   'known planets. WASP-166 and KELT-11 have uncertain periods (81.05 d and 357.4 d are also possible). Every check is in '
+                   'validation/blind_search/ (vetted.json) in the repository.')
+        pick = st.selectbox('See the light curve of one candidate', [f"{r.Star}, {float(r.Period_days):.3f} d ({r.Grade})" for r in nc.itertuples()], key='nc_pick')
+        r5 = nc.iloc[[f"{r.Star}, {float(r.Period_days):.3f} d ({r.Grade})" for r in nc.itertuples()].index(pick)]
+        fn = os.path.join(_bs, 'fit_figures', f"TransitVet_{r5.Star.replace(' ', '-')}_P{float(r5.Period_days):.3f}.png")
+        if os.path.exists(fn):
+            st.image(fn, caption='Real TESS data folded at the candidate period (grey: 2-minute points, black: binned), with the fitted transit (red).')
+        st.write(f"**Next predicted transits:** {r5.Next_transits}")
+        st.caption(r5.Note)
+        with open(os.path.join(_bs, 'TransitVet_CTOI_table.csv'), 'rb') as fh:
+            st.download_button('Download the table (CSV)', fh.read(), 'TransitVet_new_candidates.csv', 'text/csv')
 
 with tab4:
     st.markdown('**4,408 TESS signals that are still open on ExoFOP, scored with these models.** They are candidates for follow-up, not '
