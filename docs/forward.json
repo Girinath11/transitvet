@@ -1,31 +1,41 @@
 {
  "frozen": "2026-11-17",
- "checked": "2026-12-14",
+ "checked": "2026-12-21",
  "scored": 4408,
- "resolved": 10,
+ "resolved": 42,
  "summary": {
   "score >= 0.5": {
-   "n": 6,
-   "planets": 5,
-   "false_alarms": 1
+   "n": 16,
+   "planets": 10,
+   "false_alarms": 6
   },
   "score < 0.5": {
-   "n": 4,
+   "n": 26,
    "planets": 0,
-   "false_alarms": 4
+   "false_alarms": 26
   },
   "strong (candidate + keep)": {
-   "n": 3,
-   "planets": 3,
-   "false_alarms": 0
+   "n": 7,
+   "planets": 6,
+   "false_alarms": 1
   },
   "drop": {
-   "n": 2,
+   "n": 19,
    "planets": 0,
-   "false_alarms": 2
+   "false_alarms": 19
   }
  },
  "rows": [
+  {
+   "toi": "2079.01",
+   "tic": 224298134,
+   "now": "CP",
+   "planet": true,
+   "score": 0.996,
+   "verdict": "candidate",
+   "check": "keep",
+   "exominer": 0.985
+  },
   {
    "toi": "3686.01",
    "tic": 13533330,
@@ -57,6 +67,16 @@
    "exominer": 0.778
   },
   {
+   "toi": "5300.01",
+   "tic": 267215820,
+   "now": "CP",
+   "planet": true,
+   "score": 0.985,
+   "verdict": "candidate",
+   "check": "keep",
+   "exominer": null
+  },
+  {
    "toi": "5728.01",
    "tic": 219875976,
    "now": "CP",
@@ -65,6 +85,66 @@
    "verdict": "candidate",
    "check": "keep",
    "exominer": 0.965
+  },
+  {
+   "toi": "5131.01",
+   "tic": 350043412,
+   "now": "FP",
+   "planet": false,
+   "score": 0.945,
+   "verdict": "candidate",
+   "check": "keep",
+   "exominer": 0.472
+  },
+  {
+   "toi": "1699.01",
+   "tic": 22705558,
+   "now": "CP",
+   "planet": true,
+   "score": 0.911,
+   "verdict": "candidate",
+   "check": "keep",
+   "exominer": 0.982
+  },
+  {
+   "toi": "2665.01",
+   "tic": 186936449,
+   "now": "CP",
+   "planet": true,
+   "score": 0.874,
+   "verdict": "candidate",
+   "check": "needs a human",
+   "exominer": 0.986
+  },
+  {
+   "toi": "1216.01",
+   "tic": 141527965,
+   "now": "FP",
+   "planet": false,
+   "score": 0.87,
+   "verdict": "candidate",
+   "check": "needs a human",
+   "exominer": 0.012
+  },
+  {
+   "toi": "7384.01",
+   "tic": 192833836,
+   "now": "CP",
+   "planet": true,
+   "score": 0.841,
+   "verdict": "candidate",
+   "check": "needs a human",
+   "exominer": null
+  },
+  {
+   "toi": "2755.01",
+   "tic": 148004811,
+   "now": "FP",
+   "planet": false,
+   "score": 0.823,
+   "verdict": "candidate",
+   "check": "needs a human",
+   "exominer": null
   },
   {
    "toi": "3533.01",
@@ -87,6 +167,26 @@
    "exominer": 0.997
   },
   {
+   "toi": "6458.01",
+   "tic": 2507547,
+   "now": "FP",
+   "planet": false,
+   "score": 0.712,
+   "verdict": "candidate",
+   "check": "needs a human",
+   "exominer": 0.755
+  },
+  {
+   "toi": "3212.01",
+   "tic": 316236118,
+   "now": "FP",
+   "planet": false,
+   "score": 0.515,
+   "verdict": "uncertain",
+   "check": "needs a human",
+   "exominer": 0.074
+  },
+  {
    "toi": "4874.01",
    "tic": 463754499,
    "now": "FP",
@@ -107,6 +207,126 @@
    "exominer": 0.063
   },
   {
+   "toi": "785.01",
+   "tic": 374829238,
+   "now": "FP",
+   "planet": false,
+   "score": 0.435,
+   "verdict": "uncertain",
+   "check": "needs a human",
+   "exominer": 0.018
+  },
+  {
+   "toi": "970.01",
+   "tic": 174599051,
+   "now": "FP",
+   "planet": false,
+   "score": 0.433,
+   "verdict": "uncertain",
+   "check": "needs a human",
+   "exominer": 0.523
+  },
+  {
+   "toi": "1976.01",
+   "tic": 329888006,
+   "now": "FP",
+   "planet": false,
+   "score": 0.401,
+   "verdict": "uncertain",
+   "check": "needs a human",
+   "exominer": 0.569
+  },
+  {
+   "toi": "1869.01",
+   "tic": 299780329,
+   "now": "FP",
+   "planet": false,
+   "score": 0.273,
+   "verdict": "false alarm",
+   "check": "needs a human",
+   "exominer": 0.875
+  },
+  {
+   "toi": "2355.01",
+   "tic": 124515764,
+   "now": "FP",
+   "planet": false,
+   "score": 0.173,
+   "verdict": "false alarm",
+   "check": "needs a human",
+   "exominer": null
+  },
+  {
+   "toi": "1954.01",
+   "tic": 466113537,
+   "now": "FP",
+   "planet": false,
+   "score": 0.134,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.01
+  },
+  {
+   "toi": "2541.01",
+   "tic": 31054498,
+   "now": "FP",
+   "planet": false,
+   "score": 0.11,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "3014.01",
+   "tic": 383806208,
+   "now": "FP",
+   "planet": false,
+   "score": 0.098,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.285
+  },
+  {
+   "toi": "2955.01",
+   "tic": 464326872,
+   "now": "FP",
+   "planet": false,
+   "score": 0.083,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.002
+  },
+  {
+   "toi": "1588.01",
+   "tic": 50120414,
+   "now": "FP",
+   "planet": false,
+   "score": 0.079,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.042
+  },
+  {
+   "toi": "2476.01",
+   "tic": 43868600,
+   "now": "FP",
+   "planet": false,
+   "score": 0.076,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "2896.01",
+   "tic": 310537530,
+   "now": "FP",
+   "planet": false,
+   "score": 0.074,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.651
+  },
+  {
    "toi": "5345.01",
    "tic": 96165095,
    "now": "FP",
@@ -117,6 +337,86 @@
    "exominer": null
   },
   {
+   "toi": "2869.01",
+   "tic": 409264172,
+   "now": "FP",
+   "planet": false,
+   "score": 0.061,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "2720.01",
+   "tic": 169448297,
+   "now": "FP",
+   "planet": false,
+   "score": 0.05,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "1960.01",
+   "tic": 318828309,
+   "now": "FP",
+   "planet": false,
+   "score": 0.042,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.011
+  },
+  {
+   "toi": "2998.01",
+   "tic": 34737413,
+   "now": "FP",
+   "planet": false,
+   "score": 0.04,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.023
+  },
+  {
+   "toi": "1620.01",
+   "tic": 378291076,
+   "now": "FP",
+   "planet": false,
+   "score": 0.035,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "2960.01",
+   "tic": 462072242,
+   "now": "FP",
+   "planet": false,
+   "score": 0.034,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.014
+  },
+  {
+   "toi": "2882.01",
+   "tic": 142405475,
+   "now": "FP",
+   "planet": false,
+   "score": 0.023,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": null
+  },
+  {
+   "toi": "3231.01",
+   "tic": 280857321,
+   "now": "FP",
+   "planet": false,
+   "score": 0.019,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.003
+  },
+  {
    "toi": "5443.01",
    "tic": 400515645,
    "now": "FP",
@@ -125,6 +425,26 @@
    "verdict": "false alarm",
    "check": "drop",
    "exominer": null
+  },
+  {
+   "toi": "3800.01",
+   "tic": 21291176,
+   "now": "FP",
+   "planet": false,
+   "score": 0.019,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.135
+  },
+  {
+   "toi": "2051.01",
+   "tic": 375850439,
+   "now": "FP",
+   "planet": false,
+   "score": 0.01,
+   "verdict": "false alarm",
+   "check": "drop",
+   "exominer": 0.064
   }
  ]
 }
